@@ -19,6 +19,30 @@ import { APP_CONFIG } from '../../constants/appConfig';
 import { ROUTES } from '../../constants/routes';
 import { formatPhoneLink } from '../../utils/formatters';
 
+const HIGHLIGHT_CARDS = [
+  {
+    icon: CheckCircle2,
+    title: 'Direct Owner Calling',
+    description:
+      'Owner phone numbers are shown only so renters can call directly for tempo availability and fare.',
+    delayClass: '',
+  },
+  {
+    icon: Lock,
+    title: 'No Payment Data Stored',
+    description:
+      'Zero brokerage platform — we never ask for or store your UPI, card, or bank details.',
+    delayClass: '[animation-delay:110ms]',
+  },
+  {
+    icon: SlidersHorizontal,
+    title: 'Full Owner Control',
+    description:
+      'Edit, pause (Inactive), or delete your listed tempos anytime from My Vehicles.',
+    delayClass: '[animation-delay:220ms]',
+  },
+];
+
 const POLICY_SECTIONS = [
   {
     icon: Users,
@@ -107,35 +131,22 @@ export function PrivacyPolicy() {
 
       {/* Quick Highlights */}
       <section className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div className="rounded-2xl border border-border-light bg-white p-4 shadow-sm">
-          <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-secondary">
-            <CheckCircle2 size={18} />
-          </div>
-          <h2 className="text-[13px] font-bold text-secondary">Direct Owner Calling</h2>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            Owner phone numbers are shown only so renters can call directly for tempo availability and fare.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-border-light bg-white p-4 shadow-sm">
-          <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-secondary">
-            <Lock size={18} />
-          </div>
-          <h2 className="text-[13px] font-bold text-secondary">No Payment Data Stored</h2>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            Zero brokerage platform — we never ask for or store your UPI, card, or bank details.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-border-light bg-white p-4 shadow-sm">
-          <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-secondary">
-            <SlidersHorizontal size={18} />
-          </div>
-          <h2 className="text-[13px] font-bold text-secondary">Full Owner Control</h2>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            Edit, pause (Inactive), or delete your listed tempos anytime from My Vehicles.
-          </p>
-        </div>
+        {HIGHLIGHT_CARDS.map((card) => {
+          const IconComponent = card.icon;
+          return (
+            <div
+              key={card.title}
+              className={`group relative overflow-hidden rounded-2xl border border-border-light bg-white p-4 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up ${card.delayClass}`}
+            >
+              <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out group-hover:scale-x-100" />
+              <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-secondary transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-primary">
+                <IconComponent size={18} />
+              </div>
+              <h2 className="text-[13px] font-bold text-secondary">{card.title}</h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted">{card.description}</p>
+            </div>
+          );
+        })}
       </section>
 
       {/* Policy Sections */}

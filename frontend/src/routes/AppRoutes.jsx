@@ -9,6 +9,7 @@ import { MyVehicles } from '../pages/MyVehicles/MyVehicles';
 import { Reviews } from '../pages/Reviews/Reviews';
 import { Settings } from '../pages/Settings/Settings';
 import { PrivacyPolicy } from '../pages/PrivacyPolicy/PrivacyPolicy';
+import { TermsConditions } from '../pages/TermsConditions/TermsConditions';
 
 export function AppRoutes() {
   return (
@@ -23,6 +24,7 @@ export function AppRoutes() {
       <Route path={ROUTES.ADD_REVIEW} element={<Reviews />} />
       <Route path={ROUTES.SETTINGS} element={<Settings />} />
       <Route path={ROUTES.PRIVACY_POLICY} element={<PrivacyPolicy />} />
+      <Route path={ROUTES.TERMS_CONDITIONS} element={<TermsConditions />} />
       <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
     </Routes>
   );

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   ArrowUp,
   CheckCircle2,
@@ -25,6 +26,16 @@ const OFFICE_ADDRESS = 'Adajan, Surat, Gujarat 395009';
 export function Footer() {
   const navigate = useNavigate();
   const { merchant, setFilters, requireMerchantAuth } = useAppContext();
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowScrollTop(window.scrollY > 80);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const fleetTypes = VEHICLE_CATEGORIES.filter((cat) => cat !== 'All').slice(0, 6);
   const serviceAreas = SURAT_AREAS.filter((area) => area !== 'All Areas');
@@ -279,21 +290,27 @@ export function Footer() {
             <Link to={ROUTES.PRIVACY_POLICY} onClick={scrollToTop} className="transition hover:text-white">
               Privacy Policy
             </Link>
-            <Link to={ROUTES.SETTINGS} onClick={scrollToTop} className="transition hover:text-white">
+            <Link to={ROUTES.TERMS_CONDITIONS} onClick={scrollToTop} className="transition hover:text-white">
               Terms &amp; Conditions
             </Link>
-            <button
-              type="button"
-              onClick={scrollToTop}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-gray-200 transition hover:border-primary hover:text-primary"
-              aria-label="Scroll back to top"
-            >
-              <span>Top</span>
-              <ArrowUp size={13} />
-            </button>
           </div>
         </div>
       </div>
+
+      {/* Floating Round Back-to-Top Button */}
+      <button
+        type="button"
+        onClick={scrollToTop}
+        aria-label="Scroll back to top"
+        title="Back to top"
+        className={`fixed bottom-6 right-6 z-40 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 border-white/20 bg-primary text-secondary shadow-[0_8px_22px_rgba(255,185,0,0.35)] transition-all duration-300 hover:-translate-y-1 hover:bg-primary-hover active:scale-95 ${
+          showScrollTop
+            ? 'pointer-events-auto translate-y-0 opacity-100'
+            : 'pointer-events-none translate-y-3 opacity-0'
+        }`}
+      >
+        <ArrowUp size={18} strokeWidth={2.5} />
+      </button>
     </footer>
   );
 }
