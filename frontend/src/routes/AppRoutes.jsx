@@ -11,6 +11,7 @@ import { Settings } from '../pages/Settings/Settings';
 import { PrivacyPolicy } from '../pages/PrivacyPolicy/PrivacyPolicy';
 import { TermsConditions } from '../pages/TermsConditions/TermsConditions';
 import { About } from '../pages/About/About';
+import { Contact } from '../pages/Contact/Contact';
 
 export function AppRoutes() {
   return (
@@ -27,6 +28,7 @@ export function AppRoutes() {
       <Route path={ROUTES.PRIVACY_POLICY} element={<PrivacyPolicy />} />
       <Route path={ROUTES.TERMS_CONDITIONS} element={<TermsConditions />} />
       <Route path={ROUTES.ABOUT} element={<About />} />
+      <Route path={ROUTES.CONTACT} element={<Contact />} />
       <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
     </Routes>
   );

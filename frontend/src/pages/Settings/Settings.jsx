@@ -119,7 +119,7 @@ export function Settings() {
         <button
           type="button"
           className="flex w-full cursor-pointer items-center justify-between border-0 border-b border-border-light bg-white px-4 py-3.5 text-left text-[13px] font-medium text-secondary"
-          onClick={() => setActiveModal('contact')}
+          onClick={() => navigate(ROUTES.CONTACT)}
         >
           <span className="flex items-center gap-3">
             <Phone size={18} />
@@ -206,20 +206,6 @@ export function Settings() {
       </Modal>
 
       {/* Info Modals */}
-      <Modal
-        open={activeModal === 'contact'}
-        title="Contact Us"
-        onClose={() => setActiveModal(null)}
-      >
-        <p className="text-sm leading-relaxed text-gray-700">
-          <strong>Office:</strong> Surat, Gujarat 395009
-          <br />
-          <strong>Phone:</strong> +91 98765 43210
-          <br />
-          <strong>Email:</strong> support@happytraveller.in
-        </p>
-      </Modal>
-
       <Modal
         open={activeModal === 'logout'}
         title="Logout"

@@ -11,4 +11,5 @@ export const ROUTES = {
   PRIVACY_POLICY: '/privacy-policy',
   TERMS_CONDITIONS: '/terms-and-conditions',
   ABOUT: '/about',
+  CONTACT: '/contact',
 };
