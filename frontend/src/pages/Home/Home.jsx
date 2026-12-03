@@ -25,11 +25,14 @@ import { Loader } from '../../components/common/Loader';
 import { SearchBar } from '../../components/common/SearchBar';
 import { SectionHeading } from '../../components/common/SectionHeading';
 import { VehicleCard } from '../../components/vehicle/VehicleCard';
-import { VEHICLE_IMAGES } from '../../constants/images';
+import { GoogleBusinessCard } from '../../components/vehicle/GoogleBusinessCard';
 import { APP_CONFIG } from '../../constants/appConfig';
-import { FAQ_ITEMS, SURAT_AREAS, VEHICLE_CATEGORIES } from '../../constants/mockData';
+import { VEHICLE_IMAGES } from '../../constants/images';
+import { FAQ_ITEMS, SURAT_AREAS } from '../../constants/mockData';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
+
+const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
 
 const POPULAR_CATEGORIES = [
   {
@@ -102,7 +105,24 @@ const HOW_IT_WORKS_STEPS = [
 
 export function Home() {
   const navigate = useNavigate();
-  const { vehicles, vehiclesLoading, reviews, setFilters, requireMerchantAuth } = useAppContext();
+  const {
+    selectedLocation,
+    selectedCity,
+    setIsLocationPopupOpen,
+    vehicles,
+    vehicleTypes,
+    dbVehicleTypes,
+    googleBusinesses,
+    googleStatus,
+    vehiclesLoading,
+    reviews,
+    setFilters,
+    requireMerchantAuth,
+  } = useAppContext();
+
+  const heroVehicleTypeOptions = ['All', ...vehicleTypes];
+
+  const locationTitle = selectedLocation.city || selectedCity;
   const [heroSearch, setHeroSearch] = useState({
     query: '',
     area: 'All Areas',
@@ -181,32 +201,61 @@ export function Home() {
 
         <div className="px-[var(--mobile-container-padding)]">
           <SectionHeading
-            title="Nearby Tempos"
+            title={`Tempo Rentals in ${locationTitle}`}
+            subtitle="Find trusted tempo rental services near your selected location."
             actionLabel="View All"
             actionTo={ROUTES.NEARBY_TEMPOS}
           />
           <div className="flex flex-col gap-3">
             {vehiclesLoading ? (
-              <Loader label="Loading nearby tempos..." />
-            ) : homeVehicles.length === 0 ? (
-              <EmptyState
-                title="No Tempos Available Yet"
-                description="Tap + Add below to list the first tempo."
-                action={
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
-                  >
-                    + Add Your Tempo
-                  </Button>
-                }
-              />
+              <Loader label={`Searching tempos in ${locationTitle}...`} />
             ) : (
               <>
-                {homeVehicles.map((vehicle) => (
-                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
-                ))}
+                {homeVehicles.length > 0 && (
+                  <>
+                    <div className="text-xs font-bold text-secondary">
+                      Happy Traveller Vehicles ({activeVehicles.length})
+                    </div>
+                    {homeVehicles.map((vehicle) => (
+                      <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                    ))}
+                  </>
+                )}
+
+                {googleBusinesses.length > 0 && (
+                  <div className="mt-2 flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-secondary">
+                        Other Nearby Rental Businesses ({googleBusinesses.length})
+                      </span>
+                      <span className="text-[10px] text-muted">Powered by Google</span>
+                    </div>
+                    {googleBusinesses.slice(0, 6).map((biz) => (
+                      <GoogleBusinessCard key={biz.id} business={biz} />
+                    ))}
+                  </div>
+                )}
+
+                {homeVehicles.length === 0 && googleBusinesses.length === 0 && (
+                  <EmptyState
+                    title="No tempo rentals found in this area."
+                    description={
+                      googleStatus?.error
+                        ? googleStatus.error
+                        : 'Try searching nearby areas or selecting another city.'
+                    }
+                    action={
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => setIsLocationPopupOpen(true)}
+                      >
+                        Change Location
+                      </Button>
+                    }
+                  />
+                )}
+
                 {activeVehicles.length > 15 && (
                   <div className="pt-2">
                     <Button
@@ -248,7 +297,7 @@ export function Home() {
           {/* Left Ambient Gradient Scrim for guaranteed text readability */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#111318] via-[#111318]/85 via-[38%] to-transparent" />
 
-          <div className="relative mx-auto w-full max-w-[var(--desktop-container-max-width)] px-6 pb-28 pt-14 xl:pb-32 xl:pt-16">
+          <div className="relative mx-auto w-full max-w-[var(--desktop-container-max-width)] px-6 pb-24 pt-14 xl:pb-28 xl:pt-16">
             <div className="max-w-[560px]">
               <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-secondary shadow-sm">
                 <Truck size={14} /> Tempo Rental Near You
@@ -288,19 +337,19 @@ export function Home() {
         {/* Floating Segmented Search & Filter Bar */}
         <form
           onSubmit={handleHeroSearchSubmit}
-          className="relative z-10 -mt-14 mb-12 rounded-3xl border border-border-light bg-white p-3.5 shadow-[0_22px_54px_rgba(17,17,17,0.15)] ring-1 ring-black/5"
+          className="relative z-10 -mt-11 mb-12 rounded-3xl border border-border-light bg-white p-2.5 shadow-[0_20px_50px_rgba(17,17,17,0.14)] ring-1 ring-black/5"
         >
-          <div className="grid grid-cols-[1.3fr_1fr_1fr_0.95fr_auto] items-center gap-2">
+          <div className="grid grid-cols-[1.3fr_1fr_1fr_0.95fr_auto] items-center gap-1.5">
             {/* Search Query */}
             <label
               htmlFor="heroQuery"
-              className="group flex cursor-text items-center gap-3.5 rounded-2xl px-4 py-3 transition hover:bg-body-bg focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40"
+              className="group flex cursor-text items-center gap-3 rounded-2xl px-3.5 py-2.5 transition hover:bg-body-bg focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40"
             >
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <Search size={19} />
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
+                <Search size={16} />
               </span>
               <div className="min-w-0 flex-1">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">
+                <span className="block text-[10.5px] font-bold uppercase tracking-wider text-muted">
                   Search Tempo
                 </span>
                 <input
@@ -311,20 +360,20 @@ export function Home() {
                     setHeroSearch((prev) => ({ ...prev, query: e.target.value }))
                   }
                   placeholder="Area or owner name..."
-                  className="mt-0.5 w-full border-0 bg-transparent text-sm font-semibold text-secondary placeholder:font-normal placeholder:text-muted focus:outline-none"
+                  className="mt-0.5 w-full border-0 bg-transparent text-[13px] font-semibold text-secondary placeholder:font-normal placeholder:text-muted focus:outline-none"
                 />
               </div>
             </label>
 
             {/* Pickup Area */}
-            <div className="group relative flex items-center gap-3.5 border-l border-border-light px-4 py-3 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <MapPin size={19} />
+            <div className="group relative flex items-center gap-3 border-l border-border-light px-3.5 py-2.5 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
+                <MapPin size={16} />
               </span>
               <div className="min-w-0 flex-1">
                 <label
                   htmlFor="heroArea"
-                  className="block text-[11px] font-bold uppercase tracking-wider text-muted"
+                  className="block text-[10.5px] font-bold uppercase tracking-wider text-muted"
                 >
                   Pickup Area
                 </label>
@@ -335,7 +384,7 @@ export function Home() {
                     onChange={(e) =>
                       setHeroSearch((prev) => ({ ...prev, area: e.target.value }))
                     }
-                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-sm font-semibold text-secondary focus:outline-none"
+                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-[13px] font-semibold text-secondary focus:outline-none"
                   >
                     {SURAT_AREAS.map((area) => (
                       <option key={area} value={area}>
@@ -344,7 +393,7 @@ export function Home() {
                     ))}
                   </select>
                   <ChevronDown
-                    size={16}
+                    size={15}
                     className="pointer-events-none absolute right-0 text-muted"
                   />
                 </div>
@@ -352,14 +401,14 @@ export function Home() {
             </div>
 
             {/* Vehicle Type */}
-            <div className="group relative flex items-center gap-3.5 border-l border-border-light px-4 py-3 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <Truck size={19} />
+            <div className="group relative flex items-center gap-3 border-l border-border-light px-3.5 py-2.5 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
+                <Truck size={16} />
               </span>
               <div className="min-w-0 flex-1">
                 <label
                   htmlFor="heroVehicleType"
-                  className="block text-[11px] font-bold uppercase tracking-wider text-muted"
+                  className="block text-[10.5px] font-bold uppercase tracking-wider text-muted"
                 >
                   Vehicle Type
                 </label>
@@ -370,16 +419,16 @@ export function Home() {
                     onChange={(e) =>
                       setHeroSearch((prev) => ({ ...prev, vehicleType: e.target.value }))
                     }
-                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-sm font-semibold text-secondary focus:outline-none"
+                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-[13px] font-semibold text-secondary focus:outline-none"
                   >
-                    {VEHICLE_CATEGORIES.map((type) => (
+                    {heroVehicleTypeOptions.map((type) => (
                       <option key={type} value={type}>
                         {type === 'All' ? 'Any vehicle' : type}
                       </option>
                     ))}
                   </select>
                   <ChevronDown
-                    size={16}
+                    size={15}
                     className="pointer-events-none absolute right-0 text-muted"
                   />
                 </div>
@@ -387,14 +436,14 @@ export function Home() {
             </div>
 
             {/* Min Rating */}
-            <div className="group relative flex items-center gap-3.5 border-l border-border-light px-4 py-3 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <Star size={19} />
+            <div className="group relative flex items-center gap-3 border-l border-border-light px-3.5 py-2.5 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
+                <Star size={16} />
               </span>
               <div className="min-w-0 flex-1">
                 <label
                   htmlFor="heroRating"
-                  className="block text-[11px] font-bold uppercase tracking-wider text-muted"
+                  className="block text-[10.5px] font-bold uppercase tracking-wider text-muted"
                 >
                   Min Rating
                 </label>
@@ -405,14 +454,14 @@ export function Home() {
                     onChange={(e) =>
                       setHeroSearch((prev) => ({ ...prev, minRating: Number(e.target.value) }))
                     }
-                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-sm font-semibold text-secondary focus:outline-none"
+                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-[13px] font-semibold text-secondary focus:outline-none"
                   >
                     <option value={0}>All ratings</option>
                     <option value={4.5}>4.5+ stars</option>
                     <option value={5}>5.0 stars</option>
                   </select>
                   <ChevronDown
-                    size={16}
+                    size={15}
                     className="pointer-events-none absolute right-0 text-muted"
                   />
                 </div>
@@ -422,9 +471,9 @@ export function Home() {
             {/* Submit Button */}
             <button
               type="submit"
-              className="inline-flex h-[66px] cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-primary px-8 text-[15px] font-bold whitespace-nowrap text-secondary shadow-[0_8px_22px_rgba(255,185,0,0.38)] transition hover:bg-primary-hover active:scale-[0.98]"
+              className="inline-flex h-[56px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-7 text-sm font-bold whitespace-nowrap text-secondary shadow-[0_8px_20px_rgba(255,185,0,0.35)] transition hover:bg-primary-hover active:scale-[0.98]"
             >
-              <Search size={18} strokeWidth={2.5} />
+              <Search size={17} strokeWidth={2.4} />
               <span>Search Tempo</span>
             </button>
           </div>
@@ -433,8 +482,8 @@ export function Home() {
         {/* Featured Nearby Tempos */}
         <section className="pb-12 pt-2">
           <SectionHeading
-            title="Featured Nearby Tempos"
-            subtitle="Direct owner phone numbers with verified ratings"
+            title={`Tempo Rentals in ${locationTitle}`}
+            subtitle="Find trusted tempo rental services near your selected location."
             actionLabel="View All Tempos"
             actionTo={ROUTES.NEARBY_TEMPOS}
           />
@@ -457,29 +506,60 @@ export function Home() {
             </div>
           )}
           {vehiclesLoading ? (
-            <Loader label="Loading featured tempos..." />
-          ) : featuredFiltered.length === 0 ? (
-            <EmptyState
-              title="No Tempos Available Yet"
-              description="Register as a merchant and add your tempo to display it here."
-              action={
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
-                >
-                  + Add Your Tempo
-                </Button>
-              }
-            />
+            <Loader label={`Searching tempos in ${locationTitle}...`} />
           ) : (
             <>
-              <div className="grid grid-cols-3 gap-5 xl:grid-cols-4">
-                {featuredFiltered.map((vehicle) => (
-                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
-                ))}
-              </div>
-              {activeVehicles.length > 15 && (
+              {featuredFiltered.length > 0 && (
+                <>
+                  <div className="mb-3 text-sm font-bold text-secondary">
+                    Happy Traveller Vehicles ({featuredFiltered.length})
+                  </div>
+                  <div className="grid grid-cols-3 gap-5 xl:grid-cols-4">
+                    {featuredFiltered.map((vehicle) => (
+                      <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {googleBusinesses.length > 0 && (
+                <div className="mt-8">
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="text-sm font-bold text-secondary">
+                      Other Nearby Rental Businesses ({googleBusinesses.length})
+                    </span>
+                    <span className="text-xs text-muted">Source: Google Places</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-5 xl:grid-cols-4">
+                    {googleBusinesses.slice(0, 6).map((biz) => (
+                      <GoogleBusinessCard key={biz.id} business={biz} />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {featuredFiltered.length === 0 && googleBusinesses.length === 0 && (
+                <EmptyState
+                  title="No tempo rentals found in this area."
+                  description={
+                    googleStatus?.error
+                      ? googleStatus.error
+                      : 'Try selecting another city or adding your tempo.'
+                  }
+                  action={
+                    <Button
+                      variant="primary"
+                      size="md"
+                      onClick={() => setIsLocationPopupOpen(true)}
+                    >
+                      Change Location
+                    </Button>
+                  }
+                />
+              )}
+            </>
+          )}
+          {activeVehicles.length > 15 && (
                 <div className="mt-6 flex justify-center">
                   <Button
                     variant="outline"
@@ -490,8 +570,6 @@ export function Home() {
                   </Button>
                 </div>
               )}
-            </>
-          )}
         </section>
 
         {/* Tempo Rental Across Surat */}
@@ -572,6 +650,17 @@ export function Home() {
           <div className="grid grid-cols-4 gap-5">
             {POPULAR_CATEGORIES.map((category, idx) => {
               const count = activeVehicles.filter((v) => v.vehicleType === category.name).length;
+              const meta = dbVehicleTypes.find(
+                (t) => t.name.toLowerCase() === category.name.toLowerCase()
+              );
+              const cardImage = meta?.image
+                ? meta.image.startsWith('/uploads/')
+                  ? `${BACKEND_ORIGIN}${meta.image}`
+                  : meta.image
+                : category.image;
+              const cardCapacity = meta?.default_capacity || category.capacity;
+              const cardDesc = meta?.description || category.useCase;
+
               return (
                 <button
                   key={category.name}
@@ -585,13 +674,13 @@ export function Home() {
                 >
                   <div className="relative h-[135px] w-full overflow-hidden bg-gray-100">
                     <img
-                      src={category.image}
+                      src={cardImage}
                       alt={category.name}
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
                     <span className="absolute left-3 bottom-3 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-secondary shadow-sm">
-                      {category.capacity}
+                      {cardCapacity}
                     </span>
                     <span className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-secondary shadow-sm transition group-hover:bg-primary">
                       <ArrowUpRight size={15} />
@@ -605,8 +694,8 @@ export function Home() {
                         {count > 0 ? `${count} active` : 'Available'}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-muted">
-                      {category.useCase}
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">
+                      {cardDesc}
                     </p>
                   </div>
                 </button>
@@ -638,7 +727,6 @@ export function Home() {
           </div>
 
           <div className="relative grid grid-cols-3 gap-6">
-            {/* Subtle connector line behind cards */}
             <div className="pointer-events-none absolute left-[16%] right-[16%] top-12 hidden border-t-2 border-dashed border-primary/40 lg:block" />
 
             {HOW_IT_WORKS_STEPS.map((item, idx) => {
@@ -670,7 +758,7 @@ export function Home() {
                           className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                             isHighlight
                               ? 'bg-primary/20 text-primary'
-                              : 'bg-white text-muted border border-border-light'
+                              : 'border border-border-light bg-white text-muted'
                           }`}
                         >
                           {item.badge}
@@ -740,7 +828,6 @@ export function Home() {
 
           <div className="relative mx-auto max-w-[var(--desktop-container-max-width)] px-6">
             <div className="grid grid-cols-[0.82fr_1.18fr] items-start gap-12">
-              {/* Left Info Column */}
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
                   <HelpCircle size={13} /> Frequently Asked Questions
@@ -773,7 +860,6 @@ export function Home() {
                 </div>
               </div>
 
-              {/* Right Dark Accordion List */}
               <div className="flex flex-col gap-3">
                 {FAQ_ITEMS.map((item, idx) => {
                   const isOpen = openFaqIndex === idx;

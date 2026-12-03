@@ -14,25 +14,46 @@ export function VehicleForm({
   onSubmit,
   submitLabel = 'Submit Details',
 }) {
-  const { vehicleTypes, addVehicleType } = useAppContext();
+  const { vehicleTypes, dbVehicleTypes } = useAppContext();
   const typeOptions = [...vehicleTypes, OTHER_OPTION];
 
   const initialType = initialValues?.vehicleType || vehicleTypes[0] || 'Mini Tempo';
   const isCustomInitial = Boolean(initialType && !vehicleTypes.includes(initialType));
+  const matchedInitialMeta = dbVehicleTypes.find(
+    (t) => t.name.toLowerCase() === String(initialType).toLowerCase()
+  );
 
+  const [capacityEdited, setCapacityEdited] = useState(Boolean(initialValues?.vehicleCapacity));
   const [values, setValues] = useState({
     ownerName: initialValues?.ownerName || '',
     mobileNumber: initialValues?.mobileNumber || '',
     address: initialValues?.address || '',
     vehicleType: isCustomInitial ? OTHER_OPTION : initialType,
     customVehicleType: isCustomInitial ? initialType : '',
-    vehicleCapacity: initialValues?.vehicleCapacity || '',
+    vehicleCapacity:
+      initialValues?.vehicleCapacity || matchedInitialMeta?.default_capacity || '',
   });
   const [photos, setPhotos] = useState(initialValues?.photos || []);
   const [errors, setErrors] = useState({});
 
   const handleChange = (field, val) => {
-    setValues((prev) => ({ ...prev, [field]: val }));
+    if (field === 'vehicleCapacity') {
+      setCapacityEdited(true);
+    }
+
+    if (field === 'vehicleType' && !capacityEdited) {
+      const matched = dbVehicleTypes.find(
+        (t) => t.name.toLowerCase() === String(val).toLowerCase()
+      );
+      setValues((prev) => ({
+        ...prev,
+        vehicleType: val,
+        vehicleCapacity: matched?.default_capacity || '',
+      }));
+    } else {
+      setValues((prev) => ({ ...prev, [field]: val }));
+    }
+
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }));
     }
@@ -60,7 +81,6 @@ export function VehicleForm({
     let finalVehicleType = values.vehicleType;
     if (values.vehicleType === OTHER_OPTION) {
       finalVehicleType = values.customVehicleType.trim();
-      addVehicleType(finalVehicleType);
     }
 
     onSubmit?.({

@@ -31,13 +31,31 @@ CREATE TABLE IF NOT EXISTS merchants (
   INDEX idx_merchants_location (latitude, longitude)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 2. Vehicles Table (Tempos & Commercial Travel Vehicles)
+-- 2. Vehicle Types Table (Admin-managed Tempo Categories)
+CREATE TABLE IF NOT EXISTS vehicle_types (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(80) NOT NULL,
+  default_capacity VARCHAR(50) DEFAULT NULL,
+  description VARCHAR(500) DEFAULT NULL,
+  image VARCHAR(255) DEFAULT NULL,
+  status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_vehicle_types_name (name),
+  INDEX idx_vehicle_types_status (status),
+  INDEX idx_vehicle_types_sort (sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 3. Vehicles Table (Tempos & Commercial Travel Vehicles)
 CREATE TABLE IF NOT EXISTS vehicles (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   merchant_id INT UNSIGNED NOT NULL,
+  vehicle_type_id INT UNSIGNED DEFAULT NULL,
   vehicle_name VARCHAR(150) NOT NULL,
   vehicle_type VARCHAR(80) NOT NULL,
-  vehicle_number VARCHAR(30) NOT NULL,
+  vehicle_number VARCHAR(30) DEFAULT NULL,
   vehicle_capacity VARCHAR(50) NOT NULL,
   description TEXT DEFAULT NULL,
   vehicle_photos JSON DEFAULT NULL,
@@ -52,6 +70,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
   PRIMARY KEY (id),
   UNIQUE KEY uq_vehicles_number (vehicle_number),
   INDEX idx_vehicles_merchant (merchant_id),
+  INDEX idx_vehicles_type_id (vehicle_type_id),
   INDEX idx_vehicles_type (vehicle_type),
   INDEX idx_vehicles_city_area (city, area),
   INDEX idx_vehicles_status (status),
@@ -59,6 +78,10 @@ CREATE TABLE IF NOT EXISTS vehicles (
   CONSTRAINT fk_vehicles_merchant
     FOREIGN KEY (merchant_id) REFERENCES merchants(id)
     ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT fk_vehicles_type
+    FOREIGN KEY (vehicle_type_id) REFERENCES vehicle_types(id)
+    ON DELETE SET NULL
     ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -96,4 +119,32 @@ CREATE TABLE IF NOT EXISTS admins (
   PRIMARY KEY (id),
   UNIQUE KEY uq_admins_email (email),
   INDEX idx_admins_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 6. Site Settings Table (Global SEO, Social, Contact & Scripts Configuration)
+CREATE TABLE IF NOT EXISTS site_settings (
+  id TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  seo_title VARCHAR(200) NOT NULL DEFAULT 'Happy Traveller | Tempo Rental Near You',
+  seo_description TEXT DEFAULT NULL,
+  seo_keywords TEXT DEFAULT NULL,
+  site_name VARCHAR(120) NOT NULL DEFAULT 'Happy Traveller',
+  site_logo VARCHAR(255) DEFAULT NULL,
+  share_banner VARCHAR(255) DEFAULT NULL,
+  site_favicon VARCHAR(255) DEFAULT NULL,
+  facebook_url VARCHAR(255) DEFAULT NULL,
+  twitter_url VARCHAR(255) DEFAULT NULL,
+  instagram_url VARCHAR(255) DEFAULT NULL,
+  linkedin_url VARCHAR(255) DEFAULT NULL,
+  youtube_url VARCHAR(255) DEFAULT NULL,
+  contact_email VARCHAR(150) DEFAULT NULL,
+  contact_phone VARCHAR(30) DEFAULT NULL,
+  office_address VARCHAR(255) DEFAULT NULL,
+  show_developed_by TINYINT(1) NOT NULL DEFAULT 1,
+  developed_by_text VARCHAR(150) DEFAULT NULL,
+  developed_by_link VARCHAR(255) DEFAULT NULL,
+  header_scripts MEDIUMTEXT DEFAULT NULL,
+  footer_scripts MEDIUMTEXT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

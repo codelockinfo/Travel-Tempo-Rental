@@ -25,9 +25,9 @@ import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 import { formatPhoneLink } from '../../utils/formatters';
 
-const SUPPORT_PHONE = '+91 98765 43210';
-const SUPPORT_EMAIL = 'support@happytraveller.in';
-const OFFICE_ADDRESS = 'Adajan, Surat, Gujarat 395009';
+const DEFAULT_SUPPORT_PHONE = '+91 98765 43210';
+const DEFAULT_SUPPORT_EMAIL = 'support@happytraveller.in';
+const DEFAULT_OFFICE_ADDRESS = 'Adajan, Surat, Gujarat 395009';
 
 const TOPIC_OPTIONS = [
   'Looking for a Tempo on Rent',
@@ -37,36 +37,41 @@ const TOPIC_OPTIONS = [
   'General Inquiry',
 ];
 
-const CONTACT_CARDS = [
-  {
-    icon: Phone,
-    title: 'Call Support',
-    value: SUPPORT_PHONE,
-    subtext: 'Daily: 6:00 AM – 11:00 PM',
-    href: formatPhoneLink(SUPPORT_PHONE),
-    delayClass: '',
-  },
-  {
-    icon: Mail,
-    title: 'Email Us',
-    value: SUPPORT_EMAIL,
-    subtext: 'Response within 24 hours',
-    href: `mailto:${SUPPORT_EMAIL}`,
-    delayClass: '[animation-delay:110ms]',
-  },
-  {
-    icon: MapPin,
-    title: 'Surat Office',
-    value: OFFICE_ADDRESS,
-    subtext: 'Serving all Surat zones',
-    href: null,
-    delayClass: '[animation-delay:220ms]',
-  },
-];
-
 export function Contact() {
   const navigate = useNavigate();
-  const { requireMerchantAuth } = useAppContext();
+  const { siteSettings, requireMerchantAuth } = useAppContext();
+
+  const supportPhone = siteSettings?.contact_phone || DEFAULT_SUPPORT_PHONE;
+  const supportEmail = siteSettings?.contact_email || DEFAULT_SUPPORT_EMAIL;
+  const officeAddress = siteSettings?.office_address || DEFAULT_OFFICE_ADDRESS;
+  const brandName = siteSettings?.site_name || APP_CONFIG.appName;
+
+  const contactCards = [
+    {
+      icon: Phone,
+      title: 'Call Support',
+      value: supportPhone,
+      subtext: 'Daily: 6:00 AM – 11:00 PM',
+      href: formatPhoneLink(supportPhone),
+      delayClass: '',
+    },
+    {
+      icon: Mail,
+      title: 'Email Us',
+      value: supportEmail,
+      subtext: 'Response within 24 hours',
+      href: `mailto:${supportEmail}`,
+      delayClass: '[animation-delay:110ms]',
+    },
+    {
+      icon: MapPin,
+      title: 'Surat Office',
+      value: officeAddress,
+      subtext: 'Serving all Surat zones',
+      href: null,
+      delayClass: '[animation-delay:220ms]',
+    },
+  ];
 
   const areaOptions = [
     ...SURAT_AREAS.filter((area) => area !== 'All Areas'),
@@ -135,7 +140,7 @@ export function Contact() {
               <Headphones size={13} /> {APP_CONFIG.defaultCity} Support Desk
             </span>
             <h1 className="text-2xl font-bold leading-snug text-white lg:text-4xl">
-              Contact <span className="text-primary">{APP_CONFIG.appName}</span>
+              Contact <span className="text-primary">{brandName}</span>
             </h1>
             <p className="mt-2 max-w-[600px] text-xs leading-relaxed text-gray-300 lg:text-sm">
               Need help finding a tempo on rent or listing your vehicle in {APP_CONFIG.defaultCity}? Reach out to our local team directly by phone, email, or the inquiry form below.
@@ -143,13 +148,13 @@ export function Contact() {
           </div>
 
           <div className="flex flex-wrap gap-2.5 lg:shrink-0">
-            <a href={formatPhoneLink(SUPPORT_PHONE)}>
+            <a href={formatPhoneLink(supportPhone)}>
               <Button variant="primary" size="md" icon={<Phone size={15} />}>
                 Call Support
               </Button>
             </a>
             <a
-              href={`mailto:${SUPPORT_EMAIL}`}
+              href={`mailto:${supportEmail}`}
               className="inline-flex h-[42px] items-center justify-center gap-2 rounded-full border-[1.5px] border-white/25 bg-white/5 px-[18px] text-[13px] font-semibold whitespace-nowrap text-white transition hover:border-primary hover:bg-primary/10 hover:text-primary"
             >
               <Mail size={15} />
@@ -161,7 +166,7 @@ export function Contact() {
 
       {/* 3 Animated Quick Contact Cards */}
       <section className="mb-5 grid grid-cols-1 gap-3.5 md:grid-cols-3">
-        {CONTACT_CARDS.map((card) => {
+        {contactCards.map((card) => {
           const IconComponent = card.icon;
           const cardBody = (
             <div
@@ -217,9 +222,9 @@ export function Contact() {
                 Your inquiry regarding <strong>{form.topic}</strong> ({form.area}) has been noted. For urgent tempo availability, you can also call our support desk directly.
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2.5">
-                <a href={formatPhoneLink(SUPPORT_PHONE)}>
+                <a href={formatPhoneLink(supportPhone)}>
                   <Button variant="primary" size="sm" icon={<Phone size={14} />}>
-                    Call {SUPPORT_PHONE}
+                    Call {supportPhone}
                   </Button>
                 </a>
                 <Button variant="outline" size="sm" onClick={handleReset}>

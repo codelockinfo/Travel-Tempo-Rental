@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { pool } = require('../config/db');
+const { findOrCreateVehicleType } = require('./vehicleTypeModel');
 
 const UPLOADS_VEHICLES_DIR = path.resolve(__dirname, '../../uploads/vehicles');
 
@@ -159,17 +160,30 @@ async function listMerchantVehicles(merchantId) {
 
 async function createVehicle(merchantId, payload) {
   const storedPhotos = persistBase64Photos(payload.vehicle_photos);
-  const vehicleName = (payload.vehicle_name || payload.vehicle_type || '').trim();
+  const vehicleTypeName = payload.vehicle_type.trim();
+  const matchedType = await findOrCreateVehicleType(
+    vehicleTypeName,
+    payload.vehicle_capacity
+  );
+  const vehicleName = (payload.vehicle_name || '').trim() || vehicleTypeName;
+
+  const cleanNumber =
+    payload.vehicle_number && String(payload.vehicle_number).trim()
+      ? String(payload.vehicle_number).trim().toUpperCase()
+      : null;
 
   const [result] = await pool.query(
     `INSERT INTO vehicles (
-       merchant_id, vehicle_name, vehicle_capacity,
+       merchant_id, vehicle_type_id, vehicle_name, vehicle_type, vehicle_number, vehicle_capacity,
        description, vehicle_photos, city, area, address, status
      )
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
     [
       merchantId,
+      matchedType ? matchedType.id : null,
       vehicleName,
+      matchedType ? matchedType.name : vehicleTypeName,
+      cleanNumber,
       payload.vehicle_capacity.trim(),
       payload.description ? payload.description.trim() : null,
       JSON.stringify(storedPhotos),
@@ -192,12 +206,17 @@ async function updateMerchantVehicle(id, merchantId, payload) {
   const fields = [];
   const params = [];
 
-  if (payload.vehicle_name !== undefined || payload.vehicle_type !== undefined) {
-    const nextName = (payload.vehicle_name || payload.vehicle_type || '').trim();
-    if (nextName) {
-      fields.push('vehicle_name = ?');
-      params.push(nextName);
-    }
+  if (payload.vehicle_type !== undefined) {
+    const vehicleTypeName = payload.vehicle_type.trim();
+    const matchedType = await findOrCreateVehicleType(
+      vehicleTypeName,
+      payload.vehicle_capacity
+    );
+    fields.push('vehicle_type = ?', 'vehicle_type_id = ?');
+    params.push(
+      matchedType ? matchedType.name : vehicleTypeName,
+      matchedType ? matchedType.id : null
+    );
   }
   if (payload.vehicle_capacity !== undefined) {
     fields.push('vehicle_capacity = ?');

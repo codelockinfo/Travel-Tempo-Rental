@@ -26,6 +26,23 @@ ON DUPLICATE KEY UPDATE
   name = VALUES(name),
   status = VALUES(status);
 
+-- Insert Default Vehicle Types
+INSERT INTO vehicle_types (name, default_capacity, description, status, sort_order)
+VALUES
+  ('Mini Tempo', '750 Kg', 'Compact tempo for narrow city lanes and quick local deliveries.', 'active', 1),
+  ('Tata Ace', '750 Kg', 'Popular Chhota Hathi mini truck for shifting and commercial parcel loads.', 'active', 2),
+  ('Pickup', '1000 Kg', 'Open pickup carrier ideal for hardware, furniture, and medium goods.', 'active', 3),
+  ('12 Ft', '1500 Kg', 'Medium-sized 12 ft carrier suitable for 1-2 BHK shifting and textile goods.', 'active', 4),
+  ('14 Ft', '2500 Kg', 'Spacious 14 ft tempo for heavy commercial cargo and intercity moves.', 'active', 5),
+  ('17 Ft', '3500 Kg', 'Large 17 ft carrier for bulk industrial transport and full home shifting.', 'active', 6),
+  ('Tempo Traveller', '17 Seater', 'AC/Non-AC passenger tempo traveller for family tours, weddings, and group trips.', 'active', 7),
+  ('Goods Tempo', '1000 Kg', 'Reliable commercial goods carrier for Surat local and GIDC logistics.', 'active', 8),
+  ('Urbania', '14 Seater', 'Luxury Force Urbania van with push-back seats for corporate & outstation tours.', 'active', 9)
+ON DUPLICATE KEY UPDATE
+  default_capacity = VALUES(default_capacity),
+  description = VALUES(description),
+  sort_order = VALUES(sort_order);
+
 -- Insert Demo Vehicles (Tempos in Surat, Gujarat)
 INSERT INTO vehicles (id, merchant_id, vehicle_name, vehicle_type, vehicle_number, vehicle_capacity, description, vehicle_photos, city, area, address, latitude, longitude, status, created_at)
 VALUES
@@ -132,3 +149,37 @@ ON DUPLICATE KEY UPDATE
   reviewer_mobile = VALUES(reviewer_mobile),
   rating = VALUES(rating),
   review_text = VALUES(review_text);
+
+UPDATE vehicles v
+INNER JOIN vehicle_types vt ON LOWER(vt.name) = LOWER(v.vehicle_type)
+SET v.vehicle_type_id = vt.id
+WHERE v.vehicle_type_id IS NULL;
+
+-- Insert Default Site Settings
+INSERT INTO site_settings (
+  id,
+  seo_title,
+  seo_description,
+  seo_keywords,
+  site_name,
+  contact_email,
+  contact_phone,
+  office_address,
+  show_developed_by,
+  developed_by_text,
+  developed_by_link
+) VALUES (
+  1,
+  'Happy Traveller | Tempo Rental Near You in Surat',
+  'Book verified local Mini Tempos, Tata Ace, 12-17 Ft carriers, and luxury Tempo Travellers across Surat with direct owner calling and zero brokerage.',
+  'Happy Traveller, tempo rental Surat, mini tempo, Tata Ace, Tempo Traveller, goods carrier',
+  'Happy Traveller',
+  'support@happytraveller.in',
+  '+91 98765 43210',
+  'Adajan, Surat, Gujarat 395009',
+  1,
+  'Codelock Solutions',
+  'https://codelocksolutions.com/'
+)
+ON DUPLICATE KEY UPDATE
+  site_name = VALUES(site_name);

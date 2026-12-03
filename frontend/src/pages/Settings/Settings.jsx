@@ -27,6 +27,7 @@ const LANGUAGES = [
 export function Settings() {
   const navigate = useNavigate();
   const {
+    merchant,
     userProfile,
     setUserProfile,
     language,
@@ -49,22 +50,24 @@ export function Settings() {
     <PageContainer title="Settings">
       <Breadcrumb items={[{ label: 'Settings' }]} />
 
-      <div
-        className="mb-3.5 flex cursor-pointer items-center gap-3 rounded-2xl bg-dark-surface p-4 text-white"
-        onClick={() => setActiveModal('profile')}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => e.key === 'Enter' && setActiveModal('profile')}
-      >
-        <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-secondary">
-          {initials}
+      {merchant && (
+        <div
+          className="mb-3.5 flex cursor-pointer items-center gap-3 rounded-2xl bg-dark-surface p-4 text-white"
+          onClick={() => setActiveModal('profile')}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === 'Enter' && setActiveModal('profile')}
+        >
+          <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-secondary">
+            {initials}
+          </div>
+          <div className="flex-1">
+            <div className="text-[15px] font-bold">{userProfile.name}</div>
+            <div className="text-xs text-gray-300">{userProfile.mobileNumber}</div>
+          </div>
+          <ChevronRight size={18} className="text-gray-400" />
         </div>
-        <div className="flex-1">
-          <div className="text-[15px] font-bold">{userProfile.name}</div>
-          <div className="text-xs text-gray-300">{userProfile.mobileNumber}</div>
-        </div>
-        <ChevronRight size={18} className="text-gray-400" />
-      </div>
+      )}
 
       <div className="overflow-hidden rounded-2xl border border-border-light bg-white">
         <button
@@ -142,7 +145,9 @@ export function Settings() {
 
         <button
           type="button"
-          className="flex w-full cursor-pointer items-center justify-between border-0 border-b border-border-light bg-white px-4 py-3.5 text-left text-[13px] font-medium text-secondary"
+          className={`flex w-full cursor-pointer items-center justify-between border-0 ${
+            merchant ? 'border-b border-border-light' : ''
+          } bg-white px-4 py-3.5 text-left text-[13px] font-medium text-secondary`}
           onClick={() => navigate(ROUTES.TERMS_CONDITIONS)}
         >
           <span className="flex items-center gap-3">
@@ -152,16 +157,18 @@ export function Settings() {
           <ChevronRight size={16} className="text-muted" />
         </button>
 
-        <button
-          type="button"
-          className="flex w-full cursor-pointer items-center justify-between border-0 bg-white px-4 py-3.5 text-left text-[13px] font-medium text-red-600"
-          onClick={() => setActiveModal('logout')}
-        >
-          <span className="flex items-center gap-3">
-            <LogOut size={18} />
-            <span>Logout</span>
-          </span>
-        </button>
+        {merchant && (
+          <button
+            type="button"
+            className="flex w-full cursor-pointer items-center justify-between border-0 bg-white px-4 py-3.5 text-left text-[13px] font-medium text-red-600"
+            onClick={() => setActiveModal('logout')}
+          >
+            <span className="flex items-center gap-3">
+              <LogOut size={18} />
+              <span>Logout</span>
+            </span>
+          </button>
+        )}
       </div>
 
       {/* Edit Profile Modal */}

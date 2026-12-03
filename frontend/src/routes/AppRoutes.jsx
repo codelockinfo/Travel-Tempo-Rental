@@ -16,6 +16,8 @@ import { AdminLogin } from '../pages/Admin/AdminLogin';
 import { AdminDashboard } from '../pages/Admin/AdminDashboard';
 import { AdminMerchants } from '../pages/Admin/AdminMerchants';
 import { AdminMerchantView } from '../pages/Admin/AdminMerchantView';
+import { AdminVehicleTypes } from '../pages/Admin/AdminVehicleTypes';
+import { AdminSettings } from '../pages/Admin/AdminSettings';
 
 export function AppRoutes() {
   return (
@@ -40,6 +42,8 @@ export function AppRoutes() {
       <Route path={ROUTES.ADMIN_DASHBOARD} element={<AdminDashboard />} />
       <Route path={ROUTES.ADMIN_MERCHANTS} element={<AdminMerchants />} />
       <Route path={ROUTES.ADMIN_MERCHANT_DETAIL} element={<AdminMerchantView />} />
+      <Route path={ROUTES.ADMIN_VEHICLE_TYPES} element={<AdminVehicleTypes />} />
+      <Route path={ROUTES.ADMIN_SETTINGS} element={<AdminSettings />} />
 
       <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
     </Routes>
