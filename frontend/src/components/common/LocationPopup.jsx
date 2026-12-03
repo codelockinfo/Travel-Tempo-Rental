@@ -4,7 +4,7 @@ import { useAppContext } from '../../context/AppContext';
 import { fetchLocationAutocomplete, selectPlaceLocation } from '../../services/locationService';
 
 async function reverseGeocode(lat, lon) {
-  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(
+  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=en&lat=${encodeURIComponent(
     lat
   )}&lon=${encodeURIComponent(lon)}`;
   const response = await fetch(url, { headers: { Accept: 'application/json' } });
