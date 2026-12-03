@@ -3,7 +3,9 @@ import { CheckCircle2, Clock, MapPin, Phone, Search, ShieldCheck, Star, Truck } 
 import { useNavigate } from 'react-router-dom';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Button } from '../../components/common/Button';
+import { EmptyState } from '../../components/common/EmptyState';
 import { HeroSlider } from '../../components/common/HeroSlider';
+import { Loader } from '../../components/common/Loader';
 import { SearchBar } from '../../components/common/SearchBar';
 import { SectionHeading } from '../../components/common/SectionHeading';
 import { VehicleCard } from '../../components/vehicle/VehicleCard';
@@ -14,11 +16,11 @@ import { useAppContext } from '../../context/AppContext';
 
 export function Home() {
   const navigate = useNavigate();
-  const { vehicles, reviews, setFilters, requireMerchantAuth } = useAppContext();
+  const { vehicles, vehiclesLoading, reviews, setFilters, requireMerchantAuth } = useAppContext();
   const [heroSearch, setHeroSearch] = useState('');
 
-  const featuredVehicles = vehicles.filter((v) => v.status === 'Active').slice(0, 3);
-  const mobileVehicles = vehicles.filter((v) => v.status === 'Active').slice(0, 2);
+  const activeVehicles = vehicles.filter((v) => v.status === 'Active');
+  const homeVehicles = activeVehicles.slice(0, 15);
 
   const handleSearchSubmit = (query) => {
     setFilters((prev) => ({ ...prev, query: query || '' }));
@@ -47,9 +49,41 @@ export function Home() {
             actionTo={ROUTES.NEARBY_TEMPOS}
           />
           <div className="flex flex-col gap-3">
-            {mobileVehicles.map((vehicle) => (
-              <VehicleCard key={vehicle.id} vehicle={vehicle} />
-            ))}
+            {vehiclesLoading ? (
+              <Loader label="Loading nearby tempos..." />
+            ) : homeVehicles.length === 0 ? (
+              <EmptyState
+                title="No Tempos Available Yet"
+                description="Tap + Add below to list the first tempo."
+                action={
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
+                  >
+                    + Add Your Tempo
+                  </Button>
+                }
+              />
+            ) : (
+              <>
+                {homeVehicles.map((vehicle) => (
+                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                ))}
+                {activeVehicles.length > 15 && (
+                  <div className="pt-2">
+                    <Button
+                      variant="outline"
+                      size="md"
+                      fullWidth
+                      onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
+                    >
+                      View All Tempos ({activeVehicles.length}) →
+                    </Button>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -141,11 +175,42 @@ export function Home() {
             actionLabel="View All Tempos"
             actionTo={ROUTES.NEARBY_TEMPOS}
           />
-          <div className="grid grid-cols-3 gap-5">
-            {featuredVehicles.map((vehicle) => (
-              <VehicleCard key={vehicle.id} vehicle={vehicle} />
-            ))}
-          </div>
+          {vehiclesLoading ? (
+            <Loader label="Loading featured tempos..." />
+          ) : homeVehicles.length === 0 ? (
+            <EmptyState
+              title="No Tempos Available Yet"
+              description="Register as a merchant and add your tempo to display it here."
+              action={
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
+                >
+                  + Add Your Tempo
+                </Button>
+              }
+            />
+          ) : (
+            <>
+              <div className="grid grid-cols-3 gap-5">
+                {homeVehicles.map((vehicle) => (
+                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                ))}
+              </div>
+              {activeVehicles.length > 15 && (
+                <div className="mt-6 flex justify-center">
+                  <Button
+                    variant="outline"
+                    size="md"
+                    onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
+                  >
+                    View All Tempos ({activeVehicles.length}) →
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
         </section>
 
         {/* How It Works */}

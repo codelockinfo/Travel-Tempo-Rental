@@ -55,7 +55,7 @@ export function AddTempo() {
       {!merchant ? (
         <EmptyState
           icon={<Lock size={22} />}
-          title="Merchant Login Required"
+          title=" Login Required"
           description="Please login or register as a merchant to list your tempo."
           action={
             <Button

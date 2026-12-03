@@ -8,6 +8,10 @@ import { AddTempo } from '../pages/AddTempo/AddTempo';
 import { MyVehicles } from '../pages/MyVehicles/MyVehicles';
 import { Reviews } from '../pages/Reviews/Reviews';
 import { Settings } from '../pages/Settings/Settings';
+import { AdminLogin } from '../pages/Admin/AdminLogin';
+import { AdminDashboard } from '../pages/Admin/AdminDashboard';
+import { AdminMerchants } from '../pages/Admin/AdminMerchants';
+import { AdminMerchantView } from '../pages/Admin/AdminMerchantView';
 
 export function AppRoutes() {
   return (
@@ -21,6 +25,14 @@ export function AppRoutes() {
       <Route path={ROUTES.REVIEWS} element={<Reviews />} />
       <Route path={ROUTES.ADD_REVIEW} element={<Reviews />} />
       <Route path={ROUTES.SETTINGS} element={<Settings />} />
+
+      {/* Admin Routes */}
+      <Route path={ROUTES.ADMIN_ROOT} element={<Navigate to={ROUTES.ADMIN_LOGIN} replace />} />
+      <Route path={ROUTES.ADMIN_LOGIN} element={<AdminLogin />} />
+      <Route path={ROUTES.ADMIN_DASHBOARD} element={<AdminDashboard />} />
+      <Route path={ROUTES.ADMIN_MERCHANTS} element={<AdminMerchants />} />
+      <Route path={ROUTES.ADMIN_MERCHANT_DETAIL} element={<AdminMerchantView />} />
+
       <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
     </Routes>
   );

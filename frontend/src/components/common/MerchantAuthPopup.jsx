@@ -92,13 +92,15 @@ export function MerchantAuthPopup() {
         className="max-h-[88vh] w-full max-w-[410px] overflow-y-auto rounded-[20px] bg-white p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 id="merchant-auth-title" className="text-lg font-bold text-secondary">
-              Merchant Account
+              {mode === 'login' ? 'Login' : 'Merchant Register'}
             </h2>
             <p className="text-xs text-muted">
-              Login or register to add &amp; manage your tempo
+              {mode === 'login'
+                ? 'Login to add & manage your tempo'
+                : 'Create a merchant account to list your tempo'}
             </p>
           </div>
           <button
@@ -108,34 +110,6 @@ export function MerchantAuthPopup() {
             className="inline-flex cursor-pointer items-center justify-center rounded-full border-0 bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200"
           >
             <X size={18} />
-          </button>
-        </div>
-
-        {/* Tabs */}
-        <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl bg-gray-100 p-1">
-          <button
-            type="button"
-            onClick={() => {
-              setMode('login');
-              setError('');
-            }}
-            className={`cursor-pointer rounded-lg border-0 py-2 text-xs font-bold transition ${
-              mode === 'login' ? 'bg-primary text-secondary shadow-sm' : 'bg-transparent text-muted'
-            }`}
-          >
-            Merchant Login
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('register');
-              setError('');
-            }}
-            className={`cursor-pointer rounded-lg border-0 py-2 text-xs font-bold transition ${
-              mode === 'register' ? 'bg-primary text-secondary shadow-sm' : 'bg-transparent text-muted'
-            }`}
-          >
-            Register New
           </button>
         </div>
 
@@ -211,6 +185,38 @@ export function MerchantAuthPopup() {
             </Button>
           </form>
         )}
+
+        {/* Bottom Login / Register Toggle */}
+        <div className="mt-4 border-t border-border-light pt-3.5 text-center text-xs text-muted">
+          {mode === 'login' ? (
+            <span>
+              Don&apos;t have a merchant account?{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('register');
+                  setError('');
+                }}
+                className="cursor-pointer border-0 bg-transparent p-0 font-bold text-secondary underline hover:text-primary"
+              >
+                Register New
+              </button>
+            </span>
+          ) : (
+            <span>
+              Already have a merchant account?{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('login');
+                  setError('');
+                }}
+                className="cursor-pointer border-0 bg-transparent p-0 font-bold text-secondary underline hover:text-primary"
+              > Login
+              </button>
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

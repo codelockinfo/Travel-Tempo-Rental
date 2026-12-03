@@ -8,4 +8,9 @@ export const ROUTES = {
   REVIEWS: '/reviews',
   ADD_REVIEW: '/tempo/:id/review',
   SETTINGS: '/settings',
+  ADMIN_ROOT: '/admin',
+  ADMIN_LOGIN: '/admin/login',
+  ADMIN_DASHBOARD: '/admin/dashboard',
+  ADMIN_MERCHANTS: '/admin/merchants',
+  ADMIN_MERCHANT_DETAIL: '/admin/merchants/:id',
 };
