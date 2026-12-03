@@ -12,7 +12,7 @@ export function VehicleDetails({ vehicle }) {
           <div className="text-[11px] font-bold text-secondary">Vehicle Details</div>
           <div className="mt-1 space-y-0.5 text-[13px] text-gray-700">
             <div>Vehicle Type: {vehicle.vehicleName}</div>
-            <div>Vehicle Number: {vehicle.vehicleNumber}</div>
+            
             <div>Capacity: {vehicle.vehicleCapacity}</div>
             <div>Rental for: {vehicle.rentalFor}</div>
           </div>

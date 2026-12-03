@@ -12,18 +12,24 @@ import { VehicleListItem } from '../../components/vehicle/VehicleListItem';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 
-const QUICK_CATEGORIES = ['All', 'Mini Tempo', 'Tata Ace', '14 Ft', '17 Ft', 'Tempo Traveller'];
-
 export function NearbyTempos() {
   const navigate = useNavigate();
   const { vehicles, filters, setFilters } = useAppContext();
   const [searchText, setSearchText] = useState(filters.query || '');
   const [selectedCategory, setSelectedCategory] = useState(filters.vehicleType || 'All');
 
+  const quickCategories = useMemo(() => {
+    const names = vehicles
+      .filter((v) => v.status === 'Active')
+      .map((v) => v.vehicleName)
+      .filter(Boolean);
+    return ['All', ...Array.from(new Set(names))];
+  }, [vehicles]);
+
   const filteredVehicles = useMemo(() => {
     return vehicles.filter((v) => {
       if (v.status !== 'Active') return false;
-      if (selectedCategory !== 'All' && v.vehicleType !== selectedCategory) return false;
+      if (selectedCategory !== 'All' && v.vehicleName !== selectedCategory) return false;
       if (searchText.trim()) {
         const q = searchText.toLowerCase();
         const match =
@@ -53,7 +59,7 @@ export function NearbyTempos() {
       </div>
 
       <div className="mb-3.5 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-        {QUICK_CATEGORIES.map((cat) => (
+        {quickCategories.map((cat) => (
           <VehicleCategoryCard
             key={cat}
             label={cat}

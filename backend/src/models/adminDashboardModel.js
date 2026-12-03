@@ -80,12 +80,12 @@ async function getDashboardSummary(range = 'all') {
 
   const [categoryBreakdown] = await pool.query(
     `SELECT
-       vehicle_type AS category,
+       vehicle_name AS category,
        COUNT(*) AS total,
        COALESCE(SUM(status = 'active'), 0) AS active
      FROM vehicles
      WHERE ${vehicleDateWhere}
-     GROUP BY vehicle_type
+     GROUP BY vehicle_name
      ORDER BY total DESC`
   );
 
@@ -112,8 +112,6 @@ async function getDashboardSummary(range = 'all') {
     `SELECT
        v.id,
        v.vehicle_name,
-       v.vehicle_type,
-       v.vehicle_number,
        v.vehicle_capacity,
        v.city,
        v.area,

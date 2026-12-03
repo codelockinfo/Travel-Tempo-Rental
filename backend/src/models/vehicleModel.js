@@ -47,14 +47,14 @@ async function listPublicVehicles({ search = '', city = '', area = '', vehicleTy
   }
 
   if (vehicleType.trim()) {
-    conditions.push('LOWER(v.vehicle_type) = ?');
+    conditions.push('LOWER(v.vehicle_name) = ?');
     params.push(vehicleType.trim().toLowerCase());
   }
 
   if (search.trim()) {
     const like = `%${search.trim()}%`;
-    conditions.push('(v.vehicle_name LIKE ? OR v.vehicle_type LIKE ? OR v.area LIKE ? OR v.city LIKE ? OR m.name LIKE ?)');
-    params.push(like, like, like, like, like);
+    conditions.push('(v.vehicle_name LIKE ? OR v.area LIKE ? OR v.city LIKE ? OR m.name LIKE ?)');
+    params.push(like, like, like, like);
   }
 
   const whereClause = `WHERE ${conditions.join(' AND ')}`;
@@ -67,8 +67,6 @@ async function listPublicVehicles({ search = '', city = '', area = '', vehicleTy
        v.id,
        v.merchant_id,
        v.vehicle_name,
-       v.vehicle_type,
-       v.vehicle_number,
        v.vehicle_capacity,
        v.description,
        v.vehicle_photos,
@@ -161,25 +159,17 @@ async function listMerchantVehicles(merchantId) {
 
 async function createVehicle(merchantId, payload) {
   const storedPhotos = persistBase64Photos(payload.vehicle_photos);
-  const vehicleName =
-    (payload.vehicle_name || '').trim() || payload.vehicle_type.trim();
-
-  const cleanNumber =
-    payload.vehicle_number && String(payload.vehicle_number).trim()
-      ? String(payload.vehicle_number).trim().toUpperCase()
-      : null;
+  const vehicleName = (payload.vehicle_name || payload.vehicle_type || '').trim();
 
   const [result] = await pool.query(
     `INSERT INTO vehicles (
-       merchant_id, vehicle_name, vehicle_type, vehicle_number, vehicle_capacity,
+       merchant_id, vehicle_name, vehicle_capacity,
        description, vehicle_photos, city, area, address, status
      )
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
     [
       merchantId,
       vehicleName,
-      payload.vehicle_type.trim(),
-      cleanNumber,
       payload.vehicle_capacity.trim(),
       payload.description ? payload.description.trim() : null,
       JSON.stringify(storedPhotos),
@@ -194,7 +184,7 @@ async function createVehicle(merchantId, payload) {
 
 async function updateMerchantVehicle(id, merchantId, payload) {
   const [existingRows] = await pool.query(
-    'SELECT id, vehicle_photos FROM vehicles WHERE id = ? AND merchant_id = ? LIMIT 1',
+    'SELECT id FROM vehicles WHERE id = ? AND merchant_id = ? LIMIT 1',
     [id, merchantId]
   );
   if (!existingRows[0]) return null;
@@ -202,28 +192,16 @@ async function updateMerchantVehicle(id, merchantId, payload) {
   const fields = [];
   const params = [];
 
-  if (payload.vehicle_type !== undefined) {
-    fields.push('vehicle_type = ?');
-    params.push(payload.vehicle_type.trim());
+  if (payload.vehicle_name !== undefined || payload.vehicle_type !== undefined) {
+    const nextName = (payload.vehicle_name || payload.vehicle_type || '').trim();
+    if (nextName) {
+      fields.push('vehicle_name = ?');
+      params.push(nextName);
+    }
   }
   if (payload.vehicle_capacity !== undefined) {
     fields.push('vehicle_capacity = ?');
     params.push(payload.vehicle_capacity.trim());
-  }
-  if (payload.vehicle_name !== undefined) {
-    fields.push('vehicle_name = ?');
-    params.push(payload.vehicle_name.trim());
-  } else if (payload.vehicle_type) {
-    fields.push('vehicle_name = ?');
-    params.push(payload.vehicle_type.trim());
-  }
-  if (payload.vehicle_number !== undefined) {
-    fields.push('vehicle_number = ?');
-    params.push(
-      payload.vehicle_number && String(payload.vehicle_number).trim()
-        ? String(payload.vehicle_number).trim().toUpperCase()
-        : null
-    );
   }
   if (payload.address !== undefined) {
     fields.push('address = ?');
