@@ -27,6 +27,48 @@ import { FAQ_ITEMS, SURAT_AREAS, VEHICLE_CATEGORIES } from '../../constants/mock
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 
+const POPULAR_CATEGORIES = [
+  {
+    name: 'Mini Tempo',
+    capacity: '750–1000 Kg',
+    useCase: 'Ideal for 1BHK house shifting, furniture & quick city parcels.',
+    image: VEHICLE_IMAGES.mini,
+  },
+  {
+    name: 'Tata Ace',
+    capacity: '750 Kg',
+    useCase: 'Compact carrier built for narrow Surat lanes & daily shop loads.',
+    image: VEHICLE_IMAGES.mini,
+  },
+  {
+    name: 'Pickup',
+    capacity: '1250–1500 Kg',
+    useCase: 'Open-body utility pickup for textile bales, hardware & crates.',
+    image: VEHICLE_IMAGES.pickup,
+  },
+  {
+    name: 'Tempo Traveller',
+    capacity: '12–26 Seater',
+    useCase: 'Comfortable group travel for family tours, picnics & weddings.',
+    image: VEHICLE_IMAGES.traveller,
+  },
+];
+
+const HEAVY_CARRIER_SIZES = [
+  { name: '12 Ft', capacity: '1500 Kg' },
+  { name: '14 Ft', capacity: '2000 Kg' },
+  { name: '17 Ft', capacity: '2500 Kg+' },
+];
+
+const SURAT_AREA_HUBS = [
+  { area: 'Adajan', subtitle: 'Canal Road, Pal & LP Savani' },
+  { area: 'Udhna', subtitle: 'Udhna Darwaja & Industrial Zone' },
+  { area: 'Varachha', subtitle: 'Hirabaug, Kapodra & Mini Bazar' },
+  { area: 'Katargam', subtitle: 'Gajera Circle & Singanpor' },
+  { area: 'Vesu', subtitle: 'VIP Road, Althan & University' },
+  { area: 'Piplod', subtitle: 'Dumas Road & Gaurav Path' },
+];
+
 const HOW_IT_WORKS_STEPS = [
   {
     step: '01',
@@ -88,7 +130,6 @@ export function Home() {
       ? homeVehicles
       : homeVehicles.filter((v) => v.vehicleType === featuredCategory);
   const featuredTabs = ['All', ...new Set(homeVehicles.map((v) => v.vehicleType).filter(Boolean))];
-  const topCategories = VEHICLE_CATEGORIES.filter((c) => c !== 'All').slice(0, 4);
 
   const handleHeroSearchSubmit = (e) => {
     e.preventDefault();
@@ -98,6 +139,16 @@ export function Home() {
       area: heroSearch.area,
       vehicleType: heroSearch.vehicleType,
       minRating: Number(heroSearch.minRating),
+    }));
+    navigate(ROUTES.SEARCH_FILTER);
+  };
+
+  const handleAreaSelect = (area) => {
+    setFilters((prev) => ({
+      ...prev,
+      query: '',
+      vehicleType: 'All',
+      area,
     }));
     navigate(ROUTES.SEARCH_FILTER);
   };
@@ -432,41 +483,161 @@ export function Home() {
           )}
         </section>
 
+        {/* Tempo Rental Across Surat */}
+        <section className="mb-12 overflow-hidden rounded-3xl border-t-4 border-primary bg-gradient-to-br from-dark-surface via-[#1C2029] to-[#282214] p-8 text-white shadow-md xl:p-10">
+          <div className="grid grid-cols-[0.85fr_1.15fr] items-center gap-8 xl:gap-12">
+            <div>
+              <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3.5 py-1 text-xs font-semibold text-primary">
+                <MapPin size={13} /> Hyperlocal Coverage
+              </span>
+              <h2 className="text-3xl font-bold leading-tight text-white">
+                Tempo Rental Across <span className="text-primary">Surat</span>
+              </h2>
+              <p className="mt-3 max-w-[440px] text-[14px] leading-relaxed text-gray-300">
+                Select your neighborhood to find verified Mini Tempos, Tata Ace, commercial carriers, and Tempo Travellers stationed just minutes away.
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={() => handleAreaSelect('All Areas')}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <span>Explore All Surat Areas</span>
+                    <ArrowRight size={15} />
+                  </span>
+                </Button>
+                <span className="text-xs text-gray-400">
+                  2–6 km avg. pickup radius
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3.5">
+              {SURAT_AREA_HUBS.map((item) => {
+                const count = activeVehicles.filter((v) => v.area === item.area).length;
+                return (
+                  <button
+                    key={item.area}
+                    type="button"
+                    onClick={() => handleAreaSelect(item.area)}
+                    className="group cursor-pointer rounded-2xl border border-white/10 bg-white/5 p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:bg-white/10"
+                  >
+                    <div className="mb-2.5 flex items-center justify-between">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary/15 text-primary transition group-hover:bg-primary group-hover:text-secondary">
+                        <MapPin size={15} />
+                      </span>
+                      <ArrowUpRight
+                        size={15}
+                        className="text-gray-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                      />
+                    </div>
+                    <div className="text-[15px] font-bold text-white">{item.area}</div>
+                    <p className="mt-0.5 line-clamp-1 text-[11.5px] text-gray-400">
+                      {item.subtitle}
+                    </p>
+                    <div className="mt-2.5 text-[11px] font-semibold text-primary">
+                      {count > 0
+                        ? `${count} ${count === 1 ? 'tempo' : 'tempos'} active`
+                        : 'Available nearby'}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
         {/* Popular Vehicle Categories */}
         <section className="pb-12">
           <SectionHeading
             title="Popular Vehicle Categories"
-            subtitle="Choose the right tempo size for shifting, goods, or group travel"
+            subtitle="Choose the right tempo size for house shifting, commercial goods, or group travel"
             actionLabel="Explore All"
             actionTo={ROUTES.SEARCH_FILTER}
           />
+
           <div className="grid grid-cols-4 gap-5">
-            {topCategories.map((category, idx) => (
-              <button
-                key={category}
-                type="button"
-                className="group relative cursor-pointer overflow-hidden rounded-2xl border border-border-light bg-white p-5.5 text-left shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up"
-                style={{ animationDelay: `${idx * 90}ms` }}
-                onClick={() => {
-                  setFilters((prev) => ({ ...prev, vehicleType: category }));
-                  navigate(ROUTES.NEARBY_TEMPOS);
-                }}
-              >
-                <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out group-hover:scale-x-100" />
-                <div className="mb-3 flex items-center justify-between">
-                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-secondary transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-primary">
-                    <Truck size={22} />
+            {POPULAR_CATEGORIES.map((category, idx) => {
+              const count = activeVehicles.filter((v) => v.vehicleType === category.name).length;
+              return (
+                <button
+                  key={category.name}
+                  type="button"
+                  className="group relative cursor-pointer overflow-hidden rounded-2xl border border-border-light bg-white text-left shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up"
+                  style={{ animationDelay: `${idx * 90}ms` }}
+                  onClick={() => {
+                    setFilters((prev) => ({ ...prev, vehicleType: category.name }));
+                    navigate(ROUTES.NEARBY_TEMPOS);
+                  }}
+                >
+                  <div className="relative h-[135px] w-full overflow-hidden bg-gray-100">
+                    <img
+                      src={category.image}
+                      alt={category.name}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+                    <span className="absolute left-3 bottom-3 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-secondary shadow-sm">
+                      {category.capacity}
+                    </span>
+                    <span className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-secondary shadow-sm transition group-hover:bg-primary">
+                      <ArrowUpRight size={15} />
+                    </span>
                   </div>
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-body-bg text-muted transition group-hover:bg-primary/15 group-hover:text-secondary">
-                    <ArrowUpRight size={15} />
-                  </span>
-                </div>
-                <h3 className="mb-1 text-[15px] font-bold text-secondary">{category}</h3>
-                <p className="text-[13px] text-muted">
-                  Available across Adajan, Udhna, Varachha &amp; Vesu.
-                </p>
+
+                  <div className="p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-[15px] font-bold text-secondary">{category.name}</h3>
+                      <span className="text-[11px] font-semibold text-primary-hover">
+                        {count > 0 ? `${count} active` : 'Available'}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                      {category.useCase}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Heavy Commercial Carrier Quick Bar */}
+          <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-border-light bg-white px-5 py-3.5 shadow-sm">
+            <div className="flex items-center gap-2.5 text-xs font-semibold text-secondary">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary/15 text-secondary">
+                <Truck size={16} />
+              </span>
+              <span>Need Larger Commercial Carriers?</span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {HEAVY_CARRIER_SIZES.map((carrier) => (
+                <button
+                  key={carrier.name}
+                  type="button"
+                  onClick={() => {
+                    setFilters((prev) => ({ ...prev, vehicleType: carrier.name }));
+                    navigate(ROUTES.NEARBY_TEMPOS);
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border-light bg-body-bg px-3.5 py-1.5 text-xs font-semibold text-secondary transition hover:border-primary hover:bg-primary"
+                >
+                  <span>{carrier.name}</span>
+                  <span className="text-[11px] font-normal text-muted">({carrier.capacity})</span>
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setFilters((prev) => ({ ...prev, vehicleType: 'All' }));
+                  navigate(ROUTES.SEARCH_FILTER);
+                }}
+                className="cursor-pointer rounded-full bg-secondary px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800"
+              >
+                All Categories →
               </button>
-            ))}
+            </div>
           </div>
         </section>
 
