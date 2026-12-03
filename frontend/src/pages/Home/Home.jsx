@@ -4,9 +4,9 @@ import {
   ArrowUpRight,
   CheckCircle2,
   ChevronDown,
-  Clock,
   MapPin,
   Phone,
+  PhoneCall,
   Quote,
   Search,
   ShieldCheck,
@@ -73,41 +73,32 @@ const HOW_IT_WORKS_STEPS = [
   {
     step: '01',
     icon: Search,
-    title: 'Search Your Area',
-    description: 'Filter by Surat area, vehicle size, and verified customer rating.',
+    badge: 'Find Nearby',
+    title: 'Search Area & Tempo Size',
+    description:
+      'Pick your Surat area and choose Mini Tempo, Tata Ace, 12–17 Ft carrier, or Tempo Traveller.',
+    actionLabel: 'Browse Nearby Tempos',
+    route: ROUTES.NEARBY_TEMPOS,
   },
   {
     step: '02',
-    icon: Phone,
-    title: 'Call Owner Directly',
-    description: 'Zero middlemen. Confirm availability, route, and fare directly.',
+    icon: ShieldCheck,
+    badge: 'Compare & Verify',
+    title: 'Check Photos & Ratings',
+    description:
+      'Review real vehicle photos, load or seating capacity, distance, and local customer reviews.',
+    actionLabel: 'Read Customer Reviews',
+    route: ROUTES.REVIEWS,
   },
   {
     step: '03',
-    icon: CheckCircle2,
-    title: 'Smooth & Safe Ride',
-    description: 'Complete your shifting or group trip and leave an honest review.',
-  },
-];
-
-const WHY_CHOOSE_ITEMS = [
-  {
-    icon: ShieldCheck,
-    title: 'Verified Local Owners',
-    description: 'Every listed tempo includes owner phone, area address, and vehicle number.',
-    delayClass: '',
-  },
-  {
-    icon: Clock,
-    title: 'Quick Pickup Nearby',
-    description: 'Find available tempos within 2–6 km of your pickup point in Surat.',
-    delayClass: '[animation-delay:100ms]',
-  },
-  {
-    icon: Star,
-    title: 'Transparent Reviews',
-    description: 'Real ratings and feedback from local Surat shifting & travel customers.',
-    delayClass: '[animation-delay:200ms]',
+    icon: PhoneCall,
+    badge: 'Direct Connect',
+    title: 'Tap Call Now Directly',
+    description:
+      'Call the tempo owner straight on their phone, confirm pickup time & fare with 0% brokerage.',
+    actionLabel: 'Find & Call Now',
+    route: ROUTES.SEARCH_FILTER,
   },
 ];
 
@@ -237,7 +228,7 @@ export function Home() {
           {/* Left Ambient Gradient Scrim for guaranteed text readability */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#111318] via-[#111318]/85 via-[38%] to-transparent" />
 
-          <div className="relative mx-auto w-full max-w-[var(--desktop-container-max-width)] px-6 pb-24 pt-14 xl:pb-28 xl:pt-16">
+          <div className="relative mx-auto w-full max-w-[var(--desktop-container-max-width)] px-6 pb-28 pt-14 xl:pb-32 xl:pt-16">
             <div className="max-w-[560px]">
               <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-secondary shadow-sm">
                 <Truck size={14} /> Tempo Rental Near You
@@ -277,19 +268,19 @@ export function Home() {
         {/* Floating Segmented Search & Filter Bar */}
         <form
           onSubmit={handleHeroSearchSubmit}
-          className="relative z-10 -mt-11 mb-12 rounded-3xl border border-border-light bg-white p-2.5 shadow-[0_20px_50px_rgba(17,17,17,0.14)] ring-1 ring-black/5"
+          className="relative z-10 -mt-14 mb-12 rounded-3xl border border-border-light bg-white p-3.5 shadow-[0_22px_54px_rgba(17,17,17,0.15)] ring-1 ring-black/5"
         >
-          <div className="grid grid-cols-[1.3fr_1fr_1fr_0.95fr_auto] items-center gap-1.5">
+          <div className="grid grid-cols-[1.3fr_1fr_1fr_0.95fr_auto] items-center gap-2">
             {/* Search Query */}
             <label
               htmlFor="heroQuery"
-              className="group flex cursor-text items-center gap-3 rounded-2xl px-3.5 py-2.5 transition hover:bg-body-bg focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40"
+              className="group flex cursor-text items-center gap-3.5 rounded-2xl px-4 py-3 transition hover:bg-body-bg focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40"
             >
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <Search size={16} />
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
+                <Search size={19} />
               </span>
               <div className="min-w-0 flex-1">
-                <span className="block text-[10.5px] font-bold uppercase tracking-wider text-muted">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">
                   Search Tempo
                 </span>
                 <input
@@ -300,20 +291,20 @@ export function Home() {
                     setHeroSearch((prev) => ({ ...prev, query: e.target.value }))
                   }
                   placeholder="Area or owner name..."
-                  className="mt-0.5 w-full border-0 bg-transparent text-[13px] font-semibold text-secondary placeholder:font-normal placeholder:text-muted focus:outline-none"
+                  className="mt-0.5 w-full border-0 bg-transparent text-sm font-semibold text-secondary placeholder:font-normal placeholder:text-muted focus:outline-none"
                 />
               </div>
             </label>
 
             {/* Pickup Area */}
-            <div className="group relative flex items-center gap-3 border-l border-border-light px-3.5 py-2.5 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <MapPin size={16} />
+            <div className="group relative flex items-center gap-3.5 border-l border-border-light px-4 py-3 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
+                <MapPin size={19} />
               </span>
               <div className="min-w-0 flex-1">
                 <label
                   htmlFor="heroArea"
-                  className="block text-[10.5px] font-bold uppercase tracking-wider text-muted"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-muted"
                 >
                   Pickup Area
                 </label>
@@ -324,7 +315,7 @@ export function Home() {
                     onChange={(e) =>
                       setHeroSearch((prev) => ({ ...prev, area: e.target.value }))
                     }
-                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-[13px] font-semibold text-secondary focus:outline-none"
+                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-sm font-semibold text-secondary focus:outline-none"
                   >
                     {SURAT_AREAS.map((area) => (
                       <option key={area} value={area}>
@@ -333,7 +324,7 @@ export function Home() {
                     ))}
                   </select>
                   <ChevronDown
-                    size={15}
+                    size={16}
                     className="pointer-events-none absolute right-0 text-muted"
                   />
                 </div>
@@ -341,14 +332,14 @@ export function Home() {
             </div>
 
             {/* Vehicle Type */}
-            <div className="group relative flex items-center gap-3 border-l border-border-light px-3.5 py-2.5 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <Truck size={16} />
+            <div className="group relative flex items-center gap-3.5 border-l border-border-light px-4 py-3 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
+                <Truck size={19} />
               </span>
               <div className="min-w-0 flex-1">
                 <label
                   htmlFor="heroVehicleType"
-                  className="block text-[10.5px] font-bold uppercase tracking-wider text-muted"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-muted"
                 >
                   Vehicle Type
                 </label>
@@ -359,7 +350,7 @@ export function Home() {
                     onChange={(e) =>
                       setHeroSearch((prev) => ({ ...prev, vehicleType: e.target.value }))
                     }
-                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-[13px] font-semibold text-secondary focus:outline-none"
+                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-sm font-semibold text-secondary focus:outline-none"
                   >
                     {VEHICLE_CATEGORIES.map((type) => (
                       <option key={type} value={type}>
@@ -368,7 +359,7 @@ export function Home() {
                     ))}
                   </select>
                   <ChevronDown
-                    size={15}
+                    size={16}
                     className="pointer-events-none absolute right-0 text-muted"
                   />
                 </div>
@@ -376,14 +367,14 @@ export function Home() {
             </div>
 
             {/* Min Rating */}
-            <div className="group relative flex items-center gap-3 border-l border-border-light px-3.5 py-2.5 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <Star size={16} />
+            <div className="group relative flex items-center gap-3.5 border-l border-border-light px-4 py-3 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
+                <Star size={19} />
               </span>
               <div className="min-w-0 flex-1">
                 <label
                   htmlFor="heroRating"
-                  className="block text-[10.5px] font-bold uppercase tracking-wider text-muted"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-muted"
                 >
                   Min Rating
                 </label>
@@ -394,14 +385,14 @@ export function Home() {
                     onChange={(e) =>
                       setHeroSearch((prev) => ({ ...prev, minRating: Number(e.target.value) }))
                     }
-                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-[13px] font-semibold text-secondary focus:outline-none"
+                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-sm font-semibold text-secondary focus:outline-none"
                   >
                     <option value={0}>All ratings</option>
                     <option value={4.5}>4.5+ stars</option>
                     <option value={5}>5.0 stars</option>
                   </select>
                   <ChevronDown
-                    size={15}
+                    size={16}
                     className="pointer-events-none absolute right-0 text-muted"
                   />
                 </div>
@@ -411,9 +402,9 @@ export function Home() {
             {/* Submit Button */}
             <button
               type="submit"
-              className="inline-flex h-[56px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-7 text-sm font-bold whitespace-nowrap text-secondary shadow-[0_8px_20px_rgba(255,185,0,0.35)] transition hover:bg-primary-hover active:scale-[0.98]"
+              className="inline-flex h-[66px] cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-primary px-8 text-[15px] font-bold whitespace-nowrap text-secondary shadow-[0_8px_22px_rgba(255,185,0,0.38)] transition hover:bg-primary-hover active:scale-[0.98]"
             >
-              <Search size={17} strokeWidth={2.4} />
+              <Search size={18} strokeWidth={2.5} />
               <span>Search Tempo</span>
             </button>
           </div>
@@ -641,64 +632,127 @@ export function Home() {
           </div>
         </section>
 
-        {/* How It Works */}
-        <section className="rounded-3xl border border-border-light bg-white px-8 py-10 shadow-sm">
-          <SectionHeading
-            title="How Happy Traveller Works"
-            subtitle="Book a tempo in 3 simple steps"
-          />
-          <div className="grid grid-cols-3 gap-5">
-            {HOW_IT_WORKS_STEPS.map((item) => {
+        {/* Simple 3-Step Direct Call Flow */}
+        <section className="rounded-3xl border border-border-light bg-white p-8 shadow-sm xl:p-10">
+          <div className="mb-7 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div>
+              <h2 className="text-2xl font-bold text-secondary xl:text-[28px]">
+                Book a Tempo in 3 Easy Steps — Call Owner Directly
+              </h2>
+              <p className="mt-1 text-[13px] text-muted">
+                No waiting for quotes or broker callbacks — find a tempo and call the owner in seconds.
+              </p>
+            </div>
+
+            <Button
+              variant="primary"
+              size="md"
+              icon={<PhoneCall size={15} />}
+              onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
+            >
+              Find Tempo &amp; Call
+            </Button>
+          </div>
+
+          <div className="relative grid grid-cols-3 gap-6">
+            {/* Subtle connector line behind cards */}
+            <div className="pointer-events-none absolute left-[16%] right-[16%] top-12 hidden border-t-2 border-dashed border-primary/40 lg:block" />
+
+            {HOW_IT_WORKS_STEPS.map((item, idx) => {
               const IconComponent = item.icon;
+              const isHighlight = idx === 2;
               return (
                 <div
                   key={item.step}
-                  className="group rounded-2xl border border-border-light bg-body-bg p-5.5 transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:bg-white hover:shadow-md"
+                  className={`group relative flex flex-col justify-between rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg ${
+                    isHighlight
+                      ? 'border-primary/45 bg-gradient-to-br from-dark-surface to-[#232730] text-white'
+                      : 'border-border-light bg-body-bg text-secondary hover:border-primary hover:bg-white'
+                  }`}
                 >
-                  <div className="mb-3 flex items-center justify-between">
-                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-secondary transition duration-300 group-hover:scale-110 group-hover:bg-primary">
-                      <IconComponent size={20} />
+                  <div>
+                    <div className="mb-4 flex items-center justify-between">
+                      <div
+                        className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl transition duration-300 group-hover:scale-110 group-hover:rotate-3 ${
+                          isHighlight
+                            ? 'bg-primary text-secondary'
+                            : 'bg-primary/15 text-secondary group-hover:bg-primary'
+                        }`}
+                      >
+                        <IconComponent size={22} />
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            isHighlight
+                              ? 'bg-primary/20 text-primary'
+                              : 'bg-white text-muted border border-border-light'
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                        <span
+                          className={`text-lg font-bold ${
+                            isHighlight ? 'text-primary' : 'text-muted/50 group-hover:text-primary-hover'
+                          }`}
+                        >
+                          {item.step}
+                        </span>
+                      </div>
                     </div>
-                    <span className="text-sm font-bold text-muted/60 group-hover:text-primary-hover">
-                      {item.step}
-                    </span>
+
+                    <h3
+                      className={`mb-2 text-base font-bold ${
+                        isHighlight ? 'text-white' : 'text-secondary'
+                      }`}
+                    >
+                      {item.title}
+                    </h3>
+                    <p
+                      className={`text-[13px] leading-relaxed ${
+                        isHighlight ? 'text-gray-300' : 'text-muted'
+                      }`}
+                    >
+                      {item.description}
+                    </p>
                   </div>
-                  <h3 className="mb-1.5 text-[15px] font-bold text-secondary">{item.title}</h3>
-                  <p className="text-[13px] text-muted">{item.description}</p>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate(item.route)}
+                    className={`mt-5 inline-flex w-fit cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-xs font-bold transition ${
+                      isHighlight
+                        ? 'text-primary hover:underline'
+                        : 'text-secondary hover:text-primary-hover'
+                    }`}
+                  >
+                    <span>{item.actionLabel}</span>
+                    <ArrowRight size={14} />
+                  </button>
                 </div>
               );
             })}
           </div>
-        </section>
 
-        {/* Why Choose Happy Traveller */}
-        <section className="py-12">
-          <SectionHeading
-            title="Why Choose Happy Traveller"
-            subtitle="Trusted by Surat households, textile businesses, and tour groups"
-          />
-          <div className="grid grid-cols-3 gap-5">
-            {WHY_CHOOSE_ITEMS.map((item) => {
-              const IconComponent = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className={`group relative overflow-hidden rounded-2xl border border-border-light bg-white p-5.5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up ${item.delayClass}`}
-                >
-                  <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out group-hover:scale-x-100" />
-                  <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-secondary transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-primary">
-                    <IconComponent size={20} />
-                  </div>
-                  <h3 className="mb-1.5 text-[15px] font-bold text-secondary">{item.title}</h3>
-                  <p className="text-[13px] text-muted">{item.description}</p>
-                </div>
-              );
-            })}
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border-light bg-body-bg px-5 py-3.5 text-xs text-secondary">
+            <div className="flex flex-wrap items-center gap-6">
+              <span className="inline-flex items-center gap-1.5 font-semibold">
+                <CheckCircle2 size={15} className="text-primary-hover" /> 0% Commission or Booking Fee
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-semibold">
+                <CheckCircle2 size={15} className="text-primary-hover" /> Direct Call with Owner
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-semibold">
+                <CheckCircle2 size={15} className="text-primary-hover" /> Confirm Pickup &amp; Fare Instantly
+              </span>
+            </div>
+            <span className="font-semibold text-muted">Available across Surat, Gujarat</span>
           </div>
         </section>
 
         {/* Add Your Tempo Promo Banner */}
-        <section className="flex items-center justify-between gap-6 rounded-3xl bg-primary px-10 py-9 text-secondary shadow-sm">
+        <section className="mt-12 flex items-center justify-between gap-6 rounded-3xl bg-primary px-10 py-9 text-secondary shadow-sm">
           <div>
             <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-secondary/10 px-3 py-1 text-[11px] font-bold text-secondary">
               <Truck size={13} /> Zero Commission Partner Network
