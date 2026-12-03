@@ -4,6 +4,7 @@ import { AdminLayout } from '../../components/admin/AdminLayout';
 import { Button } from '../../components/common/Button';
 import { Loader } from '../../components/common/Loader';
 import { APP_CONFIG } from '../../constants/appConfig';
+import { useAppContext } from '../../context/AppContext';
 import { fetchAdminSettings, updateAdminSettings } from '../../services/adminService';
 
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
@@ -113,6 +114,7 @@ function ImageSettingField({ label, helper, value, onChange }) {
 }
 
 export function AdminSettings() {
+  const { refreshSiteSettings } = useAppContext();
   const [activeTab, setActiveTab] = useState('seo');
   const [form, setForm] = useState(DEFAULT_FORM);
   const [loading, setLoading] = useState(true);
@@ -183,6 +185,7 @@ export function AdminSettings() {
           site_favicon: s.site_favicon || null,
         }));
       }
+      await refreshSiteSettings();
       setSuccess('Settings saved successfully.');
       setTimeout(() => setSuccess(''), 3500);
     } catch (err) {

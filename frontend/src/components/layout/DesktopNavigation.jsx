@@ -1,12 +1,22 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Truck } from 'lucide-react';
+import { APP_CONFIG } from '../../constants/appConfig';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 import { Button } from '../common/Button';
 
+const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
+
 export function DesktopNavigation() {
   const navigate = useNavigate();
-  const { requireMerchantAuth } = useAppContext();
+  const { siteSettings, requireMerchantAuth } = useAppContext();
+
+  const brandName = siteSettings?.site_name || APP_CONFIG.appName;
+  const logoUrl = siteSettings?.site_logo
+    ? siteSettings.site_logo.startsWith('/uploads/')
+      ? `${BACKEND_ORIGIN}${siteSettings.site_logo}`
+      : siteSettings.site_logo
+    : '';
 
   const navLinks = [
     { to: ROUTES.HOME, label: 'Home' },
@@ -21,13 +31,25 @@ export function DesktopNavigation() {
     <header className="sticky top-0 z-40 hidden border-b border-border-light bg-white lg:block">
       <div className="mx-auto flex h-[74px] max-w-[var(--desktop-container-max-width)] items-center justify-between gap-6 px-6">
         <NavLink to={ROUTES.HOME} className="flex items-center gap-2.5">
-          <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-secondary">
-            <Truck size={20} />
-          </div>
-          <div>
-            <div className="text-base font-bold leading-tight text-secondary">Happy Traveller</div>
-            <div className="text-[11px] text-muted">Tempo Rental Near You</div>
-          </div>
+          {logoUrl ? (
+            <img
+              src={logoUrl}
+              alt={brandName}
+              className="h-10 max-w-[160px] rounded-lg object-contain"
+            />
+          ) : (
+            <>
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-secondary">
+                <Truck size={20} />
+              </div>
+              <div>
+                <div className="text-base font-bold leading-tight text-secondary">
+                  {brandName}
+                </div>
+                <div className="text-[11px] text-muted">{APP_CONFIG.tagline}</div>
+              </div>
+            </>
+          )}
         </NavLink>
 
         <nav className="flex items-center gap-6" aria-label="Primary Navigation">

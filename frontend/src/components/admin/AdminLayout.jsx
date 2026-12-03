@@ -14,7 +14,10 @@ import {
 import { NavLink, useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
 import { APP_CONFIG } from '../../constants/appConfig';
+import { useAppContext } from '../../context/AppContext';
 import { clearAdminSession, getStoredAdmin } from '../../services/adminService';
+
+const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
 
 const ADMIN_NAV_ITEMS = [
   { to: ROUTES.ADMIN_DASHBOARD, label: 'Dashboard', icon: LayoutDashboard },
@@ -25,10 +28,17 @@ const ADMIN_NAV_ITEMS = [
 
 export function AdminLayout({ title, subtitle, actions, children }) {
   const navigate = useNavigate();
+  const { siteSettings } = useAppContext();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileRef = useRef(null);
   const admin = getStoredAdmin();
+  const brandName = siteSettings?.site_name || APP_CONFIG.appName;
+  const logoUrl = siteSettings?.site_logo
+    ? siteSettings.site_logo.startsWith('/uploads/')
+      ? `${BACKEND_ORIGIN}${siteSettings.site_logo}`
+      : siteSettings.site_logo
+    : '';
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -63,12 +73,20 @@ export function AdminLayout({ title, subtitle, actions, children }) {
       >
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFB900] text-[#111111]">
-              <Truck className="h-5 w-5" />
-            </div>
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={brandName}
+                className="h-9 max-w-[130px] rounded-lg object-contain"
+              />
+            ) : (
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFB900] text-[#111111]">
+                <Truck className="h-5 w-5" />
+              </div>
+            )}
             <div>
               <p className="text-sm font-semibold leading-tight text-white">
-                {APP_CONFIG.appName}
+                {brandName}
               </p>
               <p className="text-[10px] font-medium uppercase tracking-wider text-gray-400">
                 Admin Panel

@@ -1,11 +1,12 @@
 import { MapPin, Phone, Truck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { formatPhoneLink } from '../../utils/formatters';
+import { formatPhoneLink, getFallbackVehicleImage } from '../../utils/formatters';
 import { RatingStars } from '../common/RatingStars';
 
 export function VehicleListItem({ vehicle }) {
   const navigate = useNavigate();
   const goToDetails = () => navigate(`/tempo/${vehicle.id}`);
+  const fallbackSrc = getFallbackVehicleImage(vehicle.vehicleType || vehicle.vehicleName);
 
   return (
     <article className="flex items-center gap-3 rounded-2xl border border-border-light bg-white px-3 py-2.5 shadow-sm">
@@ -14,8 +15,13 @@ export function VehicleListItem({ vehicle }) {
         onClick={goToDetails}
       >
         <img
-          src={vehicle.photos?.[0]}
+          src={vehicle.photos?.[0] || fallbackSrc}
           alt={vehicle.vehicleName}
+          onError={(e) => {
+            if (e.currentTarget.dataset.fallbackApplied) return;
+            e.currentTarget.dataset.fallbackApplied = '1';
+            e.currentTarget.src = fallbackSrc;
+          }}
           className="h-full w-full object-cover"
         />
       </div>
