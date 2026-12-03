@@ -37,6 +37,9 @@ function loadSavedLocation() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && (parsed.city || parsed.name)) {
+        if (parsed.city === 'સુરત') {
+          return { ...parsed, city: 'Surat', name: parsed.area ? `${parsed.area}, Surat` : 'Surat, Gujarat' };
+        }
         return parsed;
       }
     }
