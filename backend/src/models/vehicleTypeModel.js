@@ -76,7 +76,7 @@ async function listAdminVehicleTypes({ search = '', status = 'all' } = {}) {
      FROM vehicle_types vt
      LEFT JOIN vehicles v
        ON v.vehicle_type_id = vt.id
-       OR (v.vehicle_type_id IS NULL AND LOWER(v.vehicle_type) = LOWER(vt.name))
+       OR (v.vehicle_type_id IS NULL AND LOWER(v.vehicle_name) = LOWER(vt.name))
      ${whereClause}
      GROUP BY vt.id
      ORDER BY vt.sort_order ASC, vt.name ASC`,
@@ -98,7 +98,7 @@ async function getVehicleTypeById(id) {
      FROM vehicle_types vt
      LEFT JOIN vehicles v
        ON v.vehicle_type_id = vt.id
-       OR (v.vehicle_type_id IS NULL AND LOWER(v.vehicle_type) = LOWER(vt.name))
+       OR (v.vehicle_type_id IS NULL AND LOWER(v.vehicle_name) = LOWER(vt.name))
      WHERE vt.id = ?
      GROUP BY vt.id
      LIMIT 1`,
@@ -214,8 +214,8 @@ async function updateVehicleType(id, { name, default_capacity, description, imag
   if (name !== undefined && String(name).trim() !== existing.name) {
     await pool.query(
       `UPDATE vehicles
-       SET vehicle_type = ?
-       WHERE vehicle_type_id = ? OR LOWER(vehicle_type) = LOWER(?)`,
+       SET vehicle_name = ?
+       WHERE vehicle_type_id = ? OR LOWER(vehicle_name) = LOWER(?)`,
       [String(name).trim(), id, existing.name]
     );
   }
