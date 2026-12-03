@@ -1,25 +1,31 @@
 import { useState } from 'react';
-import { Hash, Package, Truck } from 'lucide-react';
-import { VEHICLE_CATEGORIES } from '../../constants/mockData';
+import { Package, Truck } from 'lucide-react';
+import { useAppContext } from '../../context/AppContext';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Select } from '../common/Select';
 import { ImageUploader } from './ImageUploader';
 import { OwnerInformationForm } from './OwnerInformationForm';
 
+const OTHER_OPTION = 'Other';
+
 export function VehicleForm({
   initialValues = null,
   onSubmit,
   submitLabel = 'Submit Details',
 }) {
-  const typeOptions = VEHICLE_CATEGORIES.filter((c) => c !== 'All');
+  const { vehicleTypes, addVehicleType } = useAppContext();
+  const typeOptions = [...vehicleTypes, OTHER_OPTION];
+
+  const initialType = initialValues?.vehicleType || vehicleTypes[0] || 'Mini Tempo';
+  const isCustomInitial = Boolean(initialType && !vehicleTypes.includes(initialType));
 
   const [values, setValues] = useState({
     ownerName: initialValues?.ownerName || '',
     mobileNumber: initialValues?.mobileNumber || '',
     address: initialValues?.address || '',
-    vehicleType: initialValues?.vehicleType || typeOptions[0],
-    vehicleNumber: initialValues?.vehicleNumber || '',
+    vehicleType: isCustomInitial ? OTHER_OPTION : initialType,
+    customVehicleType: isCustomInitial ? initialType : '',
     vehicleCapacity: initialValues?.vehicleCapacity || '',
   });
   const [photos, setPhotos] = useState(initialValues?.photos || []);
@@ -39,7 +45,9 @@ export function VehicleForm({
       next.mobileNumber = 'Valid 10-digit mobile number is required';
     }
     if (!values.address.trim()) next.address = 'Address is required';
-    if (!values.vehicleNumber.trim()) next.vehicleNumber = 'Vehicle number is required';
+    if (values.vehicleType === OTHER_OPTION && !values.customVehicleType.trim()) {
+      next.customVehicleType = 'Please enter your vehicle type';
+    }
     if (!values.vehicleCapacity.trim()) next.vehicleCapacity = 'Vehicle capacity is required';
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -48,7 +56,18 @@ export function VehicleForm({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate()) return;
-    onSubmit?.({ ...values, photos });
+
+    let finalVehicleType = values.vehicleType;
+    if (values.vehicleType === OTHER_OPTION) {
+      finalVehicleType = values.customVehicleType.trim();
+      addVehicleType(finalVehicleType);
+    }
+
+    onSubmit?.({
+      ...values,
+      vehicleType: finalVehicleType,
+      photos,
+    });
   };
 
   return (
@@ -63,14 +82,16 @@ export function VehicleForm({
         onChange={(e) => handleChange('vehicleType', e.target.value)}
       />
 
-      <Input
-        id="vehicleNumber"
-        placeholder="Vehicle Number (e.g. GJ-05-AB-1234)"
-        icon={<Hash size={16} />}
-        value={values.vehicleNumber}
-        onChange={(e) => handleChange('vehicleNumber', e.target.value)}
-        error={errors.vehicleNumber}
-      />
+      {values.vehicleType === OTHER_OPTION && (
+        <Input
+          id="customVehicleType"
+          placeholder="Enter your vehicle (e.g. Bolero Pickup, Traveller)"
+          icon={<Truck size={16} />}
+          value={values.customVehicleType}
+          onChange={(e) => handleChange('customVehicleType', e.target.value)}
+          error={errors.customVehicleType}
+        />
+      )}
 
       <Input
         id="vehicleCapacity"

@@ -9,7 +9,7 @@ async function merchantAuth(req, res, next) {
     const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
 
     if (!token) {
-      return sendError(res, { statusCode: 401, message: 'Merchant login required' });
+      return sendError(res, { statusCode: 401, message: ' login required' });
     }
 
     const decoded = jwt.verify(token, env.jwt.secret);

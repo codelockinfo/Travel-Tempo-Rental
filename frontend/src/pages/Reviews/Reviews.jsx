@@ -20,8 +20,9 @@ export function Reviews() {
   const selectedVehicle =
     vehicles.find((v) => v.id === Number(selectedVehicleId)) || vehicles[0];
 
-  const handleReviewSubmit = (data) => {
-    addReview({
+  const handleReviewSubmit = async (data) => {
+    if (!selectedVehicle) return;
+    await addReview({
       vehicleId: selectedVehicle.id,
       ...data,
     });

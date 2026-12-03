@@ -63,10 +63,10 @@ async function addVehicle(req, res, next) {
       address = '',
     } = req.body;
 
-    if (!vehicle_type.trim() || !vehicle_number.trim() || !vehicle_capacity.trim()) {
+    if (!vehicle_type.trim() || !vehicle_capacity.trim()) {
       return sendError(res, {
         statusCode: 400,
-        message: 'Vehicle type, vehicle number, and capacity are required',
+        message: 'Vehicle type and capacity are required',
       });
     }
 

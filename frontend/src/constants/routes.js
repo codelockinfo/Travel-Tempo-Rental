@@ -12,4 +12,9 @@ export const ROUTES = {
   TERMS_CONDITIONS: '/terms-and-conditions',
   ABOUT: '/about',
   CONTACT: '/contact',
+  ADMIN_ROOT: '/admin',
+  ADMIN_LOGIN: '/admin/login',
+  ADMIN_DASHBOARD: '/admin/dashboard',
+  ADMIN_MERCHANTS: '/admin/merchants',
+  ADMIN_MERCHANT_DETAIL: '/admin/merchants/:id',
 };

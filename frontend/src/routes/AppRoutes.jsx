@@ -12,6 +12,10 @@ import { PrivacyPolicy } from '../pages/PrivacyPolicy/PrivacyPolicy';
 import { TermsConditions } from '../pages/TermsConditions/TermsConditions';
 import { About } from '../pages/About/About';
 import { Contact } from '../pages/Contact/Contact';
+import { AdminLogin } from '../pages/Admin/AdminLogin';
+import { AdminDashboard } from '../pages/Admin/AdminDashboard';
+import { AdminMerchants } from '../pages/Admin/AdminMerchants';
+import { AdminMerchantView } from '../pages/Admin/AdminMerchantView';
 
 export function AppRoutes() {
   return (
@@ -29,6 +33,14 @@ export function AppRoutes() {
       <Route path={ROUTES.TERMS_CONDITIONS} element={<TermsConditions />} />
       <Route path={ROUTES.ABOUT} element={<About />} />
       <Route path={ROUTES.CONTACT} element={<Contact />} />
+
+      {/* Admin Routes */}
+      <Route path={ROUTES.ADMIN_ROOT} element={<Navigate to={ROUTES.ADMIN_LOGIN} replace />} />
+      <Route path={ROUTES.ADMIN_LOGIN} element={<AdminLogin />} />
+      <Route path={ROUTES.ADMIN_DASHBOARD} element={<AdminDashboard />} />
+      <Route path={ROUTES.ADMIN_MERCHANTS} element={<AdminMerchants />} />
+      <Route path={ROUTES.ADMIN_MERCHANT_DETAIL} element={<AdminMerchantView />} />
+
       <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
     </Routes>
   );

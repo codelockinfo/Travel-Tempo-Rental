@@ -8,7 +8,6 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { Modal } from '../../components/common/Modal';
 import { VehicleForm } from '../../components/forms/VehicleForm';
 import { PageContainer } from '../../components/layout/PageContainer';
-import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 
 export function MyVehicles() {
@@ -16,20 +15,45 @@ export function MyVehicles() {
   const {
     merchant,
     myVehicles,
+    addVehicle,
     updateVehicle,
     deleteVehicle,
     toggleVehicleStatus,
-    requireMerchantAuth,
     setIsAuthPopupOpen,
   } = useAppContext();
+
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [addSubmitting, setAddSubmitting] = useState(false);
+  const [addError, setAddError] = useState('');
   const [editingVehicle, setEditingVehicle] = useState(null);
   const [deletingVehicle, setDeletingVehicle] = useState(null);
+
+  const handleOpenAddModal = () => {
+    if (!merchant) {
+      setIsAuthPopupOpen(true);
+      return;
+    }
+    setAddError('');
+    setAddModalOpen(true);
+  };
+
+  const handleAddSubmit = async (formData) => {
+    setAddError('');
+    setAddSubmitting(true);
+    try {
+      await addVehicle(formData);
+      setAddModalOpen(false);
+    } catch (err) {
+      setAddError(err.message || 'Failed to add vehicle. Please try again.');
+    } finally {
+      setAddSubmitting(false);
+    }
+  };
 
   const handleEditSubmit = async (updatedData) => {
     await updateVehicle(editingVehicle.id, {
       ...updatedData,
-      vehicleName: `${updatedData.vehicleType} - ${updatedData.vehicleCapacity}`,
-      vehicleNumber: updatedData.vehicleNumber.toUpperCase(),
+      vehicleName: updatedData.vehicleType,
     });
     setEditingVehicle(null);
   };
@@ -65,7 +89,7 @@ export function MyVehicles() {
               variant="primary"
               size="md"
               icon={<Plus size={16} />}
-              onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
+              onClick={handleOpenAddModal}
             >
               Add New Vehicle
             </Button>
@@ -89,7 +113,9 @@ export function MyVehicles() {
 
                 <div className="min-w-0 flex-1">
                   <h3 className="text-[15px] font-bold text-secondary">{vehicle.vehicleName}</h3>
-                  <p className="mb-1.5 mt-0.5 text-[12.5px] text-muted">{vehicle.vehicleNumber}</p>
+                  {vehicle.vehicleNumber && (
+                    <p className="mb-1.5 mt-0.5 text-[12.5px] text-muted">{vehicle.vehicleNumber}</p>
+                  )}
                   <button
                     type="button"
                     onClick={() => toggleVehicleStatus(vehicle.id)}
@@ -133,12 +159,36 @@ export function MyVehicles() {
             size="lg"
             fullWidth
             icon={<Plus size={18} />}
-            onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
+            onClick={handleOpenAddModal}
           >
             Add New Vehicle
           </Button>
         </div>
       )}
+
+      {/* Add New Vehicle Modal */}
+      <Modal
+        open={addModalOpen}
+        title="Add New Vehicle"
+        onClose={() => setAddModalOpen(false)}
+      >
+        {addError && (
+          <div className="mb-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
+            {addError}
+          </div>
+        )}
+        {merchant && (
+          <VehicleForm
+            initialValues={{
+              ownerName: merchant.name || '',
+              mobileNumber: merchant.mobile_number || '',
+              address: merchant.address || '',
+            }}
+            onSubmit={handleAddSubmit}
+            submitLabel={addSubmitting ? 'Saving...' : 'Add Vehicle'}
+          />
+        )}
+      </Modal>
 
       {/* Edit Modal */}
       <Modal

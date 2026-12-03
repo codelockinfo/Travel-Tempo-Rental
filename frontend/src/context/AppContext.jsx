@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { APP_CONFIG } from '../constants/appConfig';
-import { INITIAL_REVIEWS, INITIAL_VEHICLES } from '../constants/mockData';
+import { VEHICLE_CATEGORIES } from '../constants/mockData';
 import { fetchMerchantProfile } from '../services/merchantAuthService';
+import { createReviewApi, fetchReviews, normalizeReview } from '../services/reviewService';
 import {
   createVehicleApi,
   deleteVehicleApi,
@@ -12,6 +13,12 @@ import {
 } from '../services/vehicleService';
 
 const AppContext = createContext(null);
+
+const GUEST_PROFILE = {
+  name: 'Guest User',
+  mobileNumber: 'Not logged in',
+  city: 'Surat, Gujarat',
+};
 
 export function AppProvider({ children }) {
   const [selectedCity, setSelectedCity] = useState(`${APP_CONFIG.defaultCity}, Gujarat`);
@@ -30,16 +37,29 @@ export function AppProvider({ children }) {
   const [isAuthPopupOpen, setIsAuthPopupOpen] = useState(false);
   const [pendingAuthRoute, setPendingAuthRoute] = useState(null);
 
-  const [vehicles, setVehicles] = useState(INITIAL_VEHICLES);
+  const [vehicles, setVehicles] = useState([]);
+  const [vehiclesLoading, setVehiclesLoading] = useState(true);
   const [myVehiclesList, setMyVehiclesList] = useState([]);
-  const [reviews, setReviews] = useState(INITIAL_REVIEWS);
+  const [customVehicleTypes, setCustomVehicleTypes] = useState(() => {
+    try {
+      const saved = localStorage.getItem('custom_vehicle_types');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [reviews, setReviews] = useState([]);
   const [language, setLanguage] = useState('English');
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [userProfile, setUserProfile] = useState({
-    name: merchant?.name || 'Rameshbhai Patel',
-    mobileNumber: merchant?.mobile_number || '+91 98765 43210',
-    city: merchant?.city ? `${merchant.city}, Gujarat` : 'Surat, Gujarat',
-  });
+  const [userProfile, setUserProfile] = useState(() =>
+    merchant
+      ? {
+          name: merchant.name,
+          mobileNumber: merchant.mobile_number,
+          city: `${merchant.city || 'Surat'}, Gujarat`,
+        }
+      : GUEST_PROFILE
+  );
 
   const [filters, setFilters] = useState({
     query: '',
@@ -49,16 +69,27 @@ export function AppProvider({ children }) {
   });
 
   const refreshVehicles = useCallback(async (activeMerchantId = merchant?.id) => {
+    setVehiclesLoading(true);
     try {
       const res = await fetchPublicVehicles({ limit: 50 });
       const rows = res?.data?.vehicles || [];
-      if (rows.length > 0) {
-        setVehicles(rows.map((r) => normalizeVehicle(r, activeMerchantId)));
-      }
+      setVehicles(rows.map((r) => normalizeVehicle(r, activeMerchantId)));
     } catch {
-      // Fallback gracefully if backend is unreachable
+      setVehicles([]);
+    } finally {
+      setVehiclesLoading(false);
     }
   }, [merchant?.id]);
+
+  const refreshReviews = useCallback(async () => {
+    try {
+      const res = await fetchReviews();
+      const rows = res?.data?.reviews || [];
+      setReviews(rows.map(normalizeReview));
+    } catch {
+      setReviews([]);
+    }
+  }, []);
 
   const refreshMyVehicles = useCallback(async (activeMerchantId = merchant?.id) => {
     const token = localStorage.getItem('merchant_token');
@@ -77,6 +108,7 @@ export function AppProvider({ children }) {
 
   useEffect(() => {
     refreshVehicles();
+    refreshReviews();
     const token = localStorage.getItem('merchant_token');
     if (token) {
       fetchMerchantProfile()
@@ -97,9 +129,10 @@ export function AppProvider({ children }) {
           localStorage.removeItem('merchant_token');
           localStorage.removeItem('merchant_data');
           setMerchant(null);
+          setUserProfile(GUEST_PROFILE);
         });
     }
-  }, [refreshVehicles, refreshMyVehicles]);
+  }, [refreshVehicles, refreshReviews, refreshMyVehicles]);
 
   const requireMerchantAuth = (targetRoute, navigate) => {
     if (merchant && localStorage.getItem('merchant_token')) {
@@ -137,13 +170,14 @@ export function AppProvider({ children }) {
     setMerchant(null);
     setMyVehiclesList([]);
     setPendingAuthRoute(null);
+    setUserProfile(GUEST_PROFILE);
   };
 
   const addVehicle = async (vehicleData) => {
     const payload = {
-      vehicle_name: `${vehicleData.vehicleType} - ${vehicleData.vehicleCapacity}`,
+      vehicle_name: vehicleData.vehicleType,
       vehicle_type: vehicleData.vehicleType,
-      vehicle_number: vehicleData.vehicleNumber.toUpperCase(),
+      vehicle_number: vehicleData.vehicleNumber ? vehicleData.vehicleNumber.toUpperCase() : null,
       vehicle_capacity: vehicleData.vehicleCapacity,
       description: vehicleData.rentalFor || 'Goods & Shifting',
       vehicle_photos: vehicleData.photos || [],
@@ -183,28 +217,15 @@ export function AppProvider({ children }) {
     await Promise.all([refreshVehicles(merchant?.id), refreshMyVehicles(merchant?.id)]);
   };
 
-  const addReview = ({ vehicleId, reviewerName, rating, comment, photo }) => {
-    const newReview = {
-      id: Date.now(),
-      vehicleId: Number(vehicleId),
-      reviewerName: reviewerName || 'Happy Customer',
+  const addReview = async ({ vehicleId, reviewerName, rating, comment }) => {
+    const res = await createReviewApi({
+      vehicle_id: Number(vehicleId),
+      reviewer_name: reviewerName || 'Happy Customer',
       rating: Number(rating),
-      comment,
-      dateLabel: 'Just now',
-      photo: photo || null,
-    };
-    setReviews((prev) => [newReview, ...prev]);
-    setVehicles((prev) =>
-      prev.map((v) => {
-        if (v.id !== Number(vehicleId)) return v;
-        const nextCount = v.reviewCount + 1;
-        const nextRating = Number(
-          (((v.rating * v.reviewCount) + Number(rating)) / nextCount).toFixed(1)
-        );
-        return { ...v, reviewCount: nextCount, rating: nextRating };
-      })
-    );
-    return newReview;
+      review_text: comment,
+    });
+    await Promise.all([refreshReviews(), refreshVehicles(merchant?.id)]);
+    return res?.data?.review;
   };
 
   const resetFilters = () => {
@@ -213,6 +234,23 @@ export function AppProvider({ children }) {
       vehicleType: 'All',
       area: 'All Areas',
       minRating: 0,
+    });
+  };
+
+  const vehicleTypes = useMemo(() => {
+    const base = VEHICLE_CATEGORIES.filter((c) => c !== 'All');
+    const fromVehicles = vehicles.map((v) => v.vehicleType).filter(Boolean);
+    return Array.from(new Set([...base, ...customVehicleTypes, ...fromVehicles]));
+  }, [customVehicleTypes, vehicles]);
+
+  const addVehicleType = (newType) => {
+    const clean = String(newType || '').trim();
+    if (!clean) return;
+    setCustomVehicleTypes((prev) => {
+      if (prev.some((t) => t.toLowerCase() === clean.toLowerCase())) return prev;
+      const next = [...prev, clean];
+      localStorage.setItem('custom_vehicle_types', JSON.stringify(next));
+      return next;
     });
   };
 
@@ -236,6 +274,9 @@ export function AppProvider({ children }) {
         completeMerchantAuth,
         logoutMerchant,
         vehicles,
+        vehiclesLoading,
+        vehicleTypes,
+        addVehicleType,
         myVehicles,
         reviews,
         language,

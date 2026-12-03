@@ -31,7 +31,7 @@ export function normalizeVehicle(row, currentMerchantId = null) {
     id: row.id,
     merchantId: row.merchant_id,
     ownerName: row.owner_name || 'Tempo Owner',
-    vehicleName: row.vehicle_name || `${row.vehicle_type} - ${row.vehicle_capacity}`,
+    vehicleName: row.vehicle_name || row.vehicle_type,
     vehicleType: row.vehicle_type,
     vehicleNumber: row.vehicle_number,
     vehicleCapacity: row.vehicle_capacity,

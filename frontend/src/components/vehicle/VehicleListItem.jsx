@@ -1,4 +1,4 @@
-import { MapPin, Phone } from 'lucide-react';
+import { MapPin, Phone, Truck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { formatPhoneLink } from '../../utils/formatters';
 import { RatingStars } from '../common/RatingStars';
@@ -10,7 +10,7 @@ export function VehicleListItem({ vehicle }) {
   return (
     <article className="flex items-center gap-3 rounded-2xl border border-border-light bg-white px-3 py-2.5 shadow-sm">
       <div
-        className="h-[68px] w-[78px] shrink-0 cursor-pointer overflow-hidden rounded-lg bg-gray-100"
+        className="h-[74px] w-[82px] shrink-0 cursor-pointer overflow-hidden rounded-lg bg-gray-100"
         onClick={goToDetails}
       >
         <img
@@ -30,6 +30,10 @@ export function VehicleListItem({ vehicle }) {
           <span>
             {vehicle.distanceKm} km · {vehicle.area}
           </span>
+        </div>
+        <div className="mt-0.5 flex items-center gap-1 text-[11.5px] font-semibold text-secondary">
+          <Truck size={12} className="shrink-0 text-primary" />
+          <span className="truncate">{vehicle.vehicleName}</span>
         </div>
       </div>
 
