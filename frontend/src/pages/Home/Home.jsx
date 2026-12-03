@@ -78,10 +78,16 @@ export function Home() {
     vehicleType: 'All',
     minRating: 0,
   });
+  const [featuredCategory, setFeaturedCategory] = useState('All');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
   const activeVehicles = vehicles.filter((v) => v.status === 'Active');
   const homeVehicles = activeVehicles.slice(0, 15);
+  const featuredFiltered =
+    featuredCategory === 'All'
+      ? homeVehicles
+      : homeVehicles.filter((v) => v.vehicleType === featuredCategory);
+  const featuredTabs = ['All', ...new Set(homeVehicles.map((v) => v.vehicleType).filter(Boolean))];
   const topCategories = VEHICLE_CATEGORIES.filter((c) => c !== 'All').slice(0, 4);
 
   const handleHeroSearchSubmit = (e) => {
@@ -362,8 +368,72 @@ export function Home() {
           </div>
         </form>
 
-        {/* Popular Vehicle Categories */}
+        {/* Featured Nearby Tempos */}
         <section className="pb-12 pt-2">
+          <SectionHeading
+            title="Featured Nearby Tempos"
+            subtitle="Direct owner phone numbers with verified ratings"
+            actionLabel="View All Tempos"
+            actionTo={ROUTES.NEARBY_TEMPOS}
+          />
+          {featuredTabs.length > 1 && !vehiclesLoading && (
+            <div className="mb-5 flex flex-wrap items-center gap-2">
+              {featuredTabs.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setFeaturedCategory(cat)}
+                  className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                    featuredCategory === cat
+                      ? 'border-primary bg-primary text-secondary shadow-sm'
+                      : 'border-border-light bg-white text-muted hover:border-secondary hover:text-secondary'
+                  }`}
+                >
+                  {cat === 'All' ? `All Tempos (${homeVehicles.length})` : cat}
+                </button>
+              ))}
+            </div>
+          )}
+          {vehiclesLoading ? (
+            <Loader label="Loading featured tempos..." />
+          ) : featuredFiltered.length === 0 ? (
+            <EmptyState
+              title="No Tempos Available Yet"
+              description="Register as a merchant and add your tempo to display it here."
+              action={
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
+                >
+                  + Add Your Tempo
+                </Button>
+              }
+            />
+          ) : (
+            <>
+              <div className="grid grid-cols-3 gap-5 xl:grid-cols-4">
+                {featuredFiltered.map((vehicle) => (
+                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                ))}
+              </div>
+              {activeVehicles.length > 15 && (
+                <div className="mt-6 flex justify-center">
+                  <Button
+                    variant="outline"
+                    size="md"
+                    onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
+                  >
+                    View All Tempos ({activeVehicles.length}) →
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+
+        {/* Popular Vehicle Categories */}
+        <section className="pb-12">
           <SectionHeading
             title="Popular Vehicle Categories"
             subtitle="Choose the right tempo size for shifting, goods, or group travel"
@@ -375,7 +445,7 @@ export function Home() {
               <button
                 key={category}
                 type="button"
-                className={`group relative cursor-pointer overflow-hidden rounded-2xl border border-border-light bg-white p-5.5 text-left shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up`}
+                className="group relative cursor-pointer overflow-hidden rounded-2xl border border-border-light bg-white p-5.5 text-left shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up"
                 style={{ animationDelay: `${idx * 90}ms` }}
                 onClick={() => {
                   setFilters((prev) => ({ ...prev, vehicleType: category }));
@@ -398,52 +468,6 @@ export function Home() {
               </button>
             ))}
           </div>
-        </section>
-
-        {/* Featured Nearby Tempos */}
-        <section className="pb-12">
-          <SectionHeading
-            title="Featured Nearby Tempos"
-            subtitle="Direct owner phone numbers with verified ratings"
-            actionLabel="View All Tempos"
-            actionTo={ROUTES.NEARBY_TEMPOS}
-          />
-          {vehiclesLoading ? (
-            <Loader label="Loading featured tempos..." />
-          ) : homeVehicles.length === 0 ? (
-            <EmptyState
-              title="No Tempos Available Yet"
-              description="Register as a merchant and add your tempo to display it here."
-              action={
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
-                >
-                  + Add Your Tempo
-                </Button>
-              }
-            />
-          ) : (
-            <>
-              <div className="grid grid-cols-3 gap-5">
-                {homeVehicles.map((vehicle) => (
-                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
-                ))}
-              </div>
-              {activeVehicles.length > 15 && (
-                <div className="mt-6 flex justify-center">
-                  <Button
-                    variant="outline"
-                    size="md"
-                    onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
-                  >
-                    View All Tempos ({activeVehicles.length}) →
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
         </section>
 
         {/* How It Works */}
