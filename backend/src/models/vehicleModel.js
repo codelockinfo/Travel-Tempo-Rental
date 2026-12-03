@@ -160,30 +160,21 @@ async function listMerchantVehicles(merchantId) {
 
 async function createVehicle(merchantId, payload) {
   const storedPhotos = persistBase64Photos(payload.vehicle_photos);
-  const vehicleTypeName = payload.vehicle_type.trim();
-  const matchedType = await findOrCreateVehicleType(
-    vehicleTypeName,
-    payload.vehicle_capacity
-  );
-  const vehicleName = (payload.vehicle_name || '').trim() || vehicleTypeName;
-
-  const cleanNumber =
-    payload.vehicle_number && String(payload.vehicle_number).trim()
-      ? String(payload.vehicle_number).trim().toUpperCase()
-      : null;
+  const rawName = (payload.vehicle_name || payload.vehicle_type || '').trim();
+  const matchedType = rawName
+    ? await findOrCreateVehicleType(rawName, payload.vehicle_capacity)
+    : null;
+  const vehicleName = matchedType ? matchedType.name : rawName;
 
   const [result] = await pool.query(
     `INSERT INTO vehicles (
-       merchant_id, vehicle_type_id, vehicle_name, vehicle_type, vehicle_number, vehicle_capacity,
+       merchant_id, vehicle_name, vehicle_capacity,
        description, vehicle_photos, city, area, address, status
      )
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
     [
       merchantId,
-      matchedType ? matchedType.id : null,
       vehicleName,
-      matchedType ? matchedType.name : vehicleTypeName,
-      cleanNumber,
       payload.vehicle_capacity.trim(),
       payload.description ? payload.description.trim() : null,
       JSON.stringify(storedPhotos),
@@ -206,17 +197,13 @@ async function updateMerchantVehicle(id, merchantId, payload) {
   const fields = [];
   const params = [];
 
-  if (payload.vehicle_type !== undefined) {
-    const vehicleTypeName = payload.vehicle_type.trim();
-    const matchedType = await findOrCreateVehicleType(
-      vehicleTypeName,
-      payload.vehicle_capacity
-    );
-    fields.push('vehicle_type = ?', 'vehicle_type_id = ?');
-    params.push(
-      matchedType ? matchedType.name : vehicleTypeName,
-      matchedType ? matchedType.id : null
-    );
+  if (payload.vehicle_name !== undefined || payload.vehicle_type !== undefined) {
+    const rawName = (payload.vehicle_name || payload.vehicle_type || '').trim();
+    if (rawName) {
+      const matchedType = await findOrCreateVehicleType(rawName, payload.vehicle_capacity);
+      fields.push('vehicle_name = ?');
+      params.push(matchedType ? matchedType.name : rawName);
+    }
   }
   if (payload.vehicle_capacity !== undefined) {
     fields.push('vehicle_capacity = ?');

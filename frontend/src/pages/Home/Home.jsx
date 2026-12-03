@@ -150,7 +150,7 @@ export function Home() {
     featuredCategory === 'All'
       ? homeVehicles
       : homeVehicles.filter((v) => v.vehicleType === featuredCategory);
-  const featuredTabs = ['All', ...new Set(homeVehicles.map((v) => v.vehicleType).filter(Boolean))];
+  const featuredTabs = ['All', ...dbVehicleTypes.map((vt) => vt.name).filter(Boolean)];
 
   const handleHeroSearchSubmit = (e) => {
     e.preventDefault();
