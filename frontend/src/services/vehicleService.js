@@ -1,0 +1,71 @@
+import apiClient from './apiClient';
+import { APP_CONFIG } from '../constants/appConfig';
+import { VEHICLE_IMAGES } from '../constants/images';
+
+const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
+
+function resolvePhotoUrl(photo) {
+  if (!photo || typeof photo !== 'string') return VEHICLE_IMAGES.mini;
+  if (photo.startsWith('http') || photo.startsWith('data:')) return photo;
+  if (photo.startsWith('/uploads/')) return `${BACKEND_ORIGIN}${photo}`;
+  return photo;
+}
+
+export function normalizeVehicle(row, currentMerchantId = null) {
+  let rawPhotos = [];
+  if (Array.isArray(row.vehicle_photos)) {
+    rawPhotos = row.vehicle_photos;
+  } else if (typeof row.vehicle_photos === 'string' && row.vehicle_photos.trim()) {
+    try {
+      rawPhotos = JSON.parse(row.vehicle_photos);
+    } catch {
+      rawPhotos = [];
+    }
+  }
+
+  const photos = rawPhotos.length
+    ? rawPhotos.map(resolvePhotoUrl)
+    : [VEHICLE_IMAGES.mini];
+
+  return {
+    id: row.id,
+    merchantId: row.merchant_id,
+    ownerName: row.owner_name || 'Tempo Owner',
+    vehicleName: row.vehicle_name || `${row.vehicle_type} - ${row.vehicle_capacity}`,
+    vehicleType: row.vehicle_type,
+    vehicleNumber: row.vehicle_number,
+    vehicleCapacity: row.vehicle_capacity,
+    rentalFor: row.description || 'Goods & Shifting',
+    mobileNumber: row.owner_mobile || '',
+    area: row.area || 'Adajan',
+    city: row.city || 'Surat',
+    address: row.address || `${row.area || ''}, ${row.city || 'Surat'}`.replace(/^,\s*/, ''),
+    distanceKm: row.distance_km || 2,
+    rating: row.avg_rating !== null && row.avg_rating !== undefined ? Number(row.avg_rating) : 5.0,
+    reviewCount: Number(row.review_count || 0),
+    verified: true,
+    status: row.status === 'inactive' ? 'Inactive' : 'Active',
+    photos,
+    isMine: currentMerchantId ? Number(row.merchant_id) === Number(currentMerchantId) : false,
+  };
+}
+
+export async function fetchPublicVehicles(params = {}) {
+  return apiClient.get('/vehicles', { params });
+}
+
+export async function fetchMyVehicles() {
+  return apiClient.get('/vehicles/my');
+}
+
+export async function createVehicleApi(payload) {
+  return apiClient.post('/vehicles', payload);
+}
+
+export async function updateVehicleApi(id, payload) {
+  return apiClient.put(`/vehicles/${id}`, payload);
+}
+
+export async function deleteVehicleApi(id) {
+  return apiClient.delete(`/vehicles/${id}`);
+}

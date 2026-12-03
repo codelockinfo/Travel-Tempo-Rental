@@ -1,0 +1,108 @@
+import { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { Star } from 'lucide-react';
+import { Breadcrumb } from '../../components/common/Breadcrumb';
+import { RatingStars } from '../../components/common/RatingStars';
+import { SectionHeading } from '../../components/common/SectionHeading';
+import { Select } from '../../components/common/Select';
+import { ReviewForm } from '../../components/forms/ReviewForm';
+import { PageContainer } from '../../components/layout/PageContainer';
+import { useAppContext } from '../../context/AppContext';
+
+export function Reviews() {
+  const { id } = useParams();
+  const { vehicles, reviews, addReview } = useAppContext();
+  const [selectedVehicleId, setSelectedVehicleId] = useState(
+    id ? Number(id) : vehicles[0]?.id || 1
+  );
+  const [submittedNotice, setSubmittedNotice] = useState(false);
+
+  const selectedVehicle =
+    vehicles.find((v) => v.id === Number(selectedVehicleId)) || vehicles[0];
+
+  const handleReviewSubmit = (data) => {
+    addReview({
+      vehicleId: selectedVehicle.id,
+      ...data,
+    });
+    setSubmittedNotice(true);
+    setTimeout(() => setSubmittedNotice(false), 3000);
+  };
+
+  return (
+    <PageContainer title="Add Review">
+      <Breadcrumb items={[{ label: 'Reviews' }]} />
+
+      {selectedVehicle && (
+        <div className="mb-3.5 flex items-center gap-3 rounded-2xl border border-border-light bg-white px-3 py-2.5 shadow-sm">
+          <div className="h-[68px] w-[78px] shrink-0 overflow-hidden rounded-lg bg-gray-100">
+            <img
+              src={selectedVehicle.photos?.[0]}
+              alt={selectedVehicle.vehicleName}
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="mb-0.5 text-[13px] font-bold text-secondary">
+              {selectedVehicle.ownerName}
+            </h3>
+            <p className="mb-0.5 text-xs text-muted">{selectedVehicle.vehicleName}</p>
+            <RatingStars
+              rating={selectedVehicle.rating}
+              reviewCount={selectedVehicle.reviewCount}
+              size={13}
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="mb-5 rounded-2xl border border-border-light bg-white p-4">
+        {!id && (
+          <Select
+            id="reviewVehicle"
+            label="Select Tempo"
+            value={selectedVehicleId}
+            options={vehicles.map((v) => ({
+              value: v.id,
+              label: `${v.ownerName} (${v.vehicleName})`,
+            }))}
+            onChange={(e) => setSelectedVehicleId(Number(e.target.value))}
+          />
+        )}
+
+        {submittedNotice && (
+          <div className="mb-3 rounded-xl bg-green-100 px-3.5 py-2.5 text-[13px] font-semibold text-green-800">
+            Thank you! Your review has been added.
+          </div>
+        )}
+
+        <ReviewForm onSubmit={handleReviewSubmit} />
+      </div>
+
+      <SectionHeading title={`Customer Reviews (${reviews.length})`} />
+      <div className="flex flex-col gap-3">
+        {reviews.map((review) => {
+          const vehicle = vehicles.find((v) => v.id === review.vehicleId);
+          return (
+            <div key={review.id} className="rounded-2xl border border-border-light bg-white p-3.5">
+              <div className="mb-1.5 flex items-center justify-between">
+                <span className="text-[13px] font-bold text-secondary">{review.reviewerName}</span>
+                <span className="text-[11px] text-muted">{review.dateLabel}</span>
+              </div>
+              {vehicle && (
+                <div className="mb-1 text-[11.5px] text-muted">
+                  For: {vehicle.ownerName} · {vehicle.vehicleName}
+                </div>
+              )}
+              <div className="flex items-center gap-1">
+                <Star size={13} fill="#FFB900" color="#FFB900" />
+                <span className="text-xs font-bold">{review.rating}.0</span>
+              </div>
+              <p className="mt-1.5 text-xs text-gray-700">{review.comment}</p>
+            </div>
+          );
+        })}
+      </div>
+    </PageContainer>
+  );
+}

@@ -1,4 +1,29 @@
+const fs = require('fs');
+const path = require('path');
 const { pool } = require('../config/db');
+
+const UPLOADS_VEHICLES_DIR = path.resolve(__dirname, '../../uploads/vehicles');
+
+function persistBase64Photos(photos = []) {
+  if (!Array.isArray(photos) || photos.length === 0) return [];
+  fs.mkdirSync(UPLOADS_VEHICLES_DIR, { recursive: true });
+
+  return photos
+    .slice(0, 5)
+    .map((item, idx) => {
+      if (typeof item !== 'string') return null;
+      const match = item.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i);
+      if (!match) {
+        return item;
+      }
+      const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+      const fileName = `tempo_${Date.now()}_${idx}.${ext}`;
+      const filePath = path.join(UPLOADS_VEHICLES_DIR, fileName);
+      fs.writeFileSync(filePath, Buffer.from(match[2], 'base64'));
+      return `/uploads/vehicles/${fileName}`;
+    })
+    .filter(Boolean);
+}
 
 /**
  * Customer-facing vehicle list.
@@ -28,8 +53,8 @@ async function listPublicVehicles({ search = '', city = '', area = '', vehicleTy
 
   if (search.trim()) {
     const like = `%${search.trim()}%`;
-    conditions.push('(v.vehicle_name LIKE ? OR v.vehicle_type LIKE ? OR v.area LIKE ? OR v.city LIKE ?)');
-    params.push(like, like, like, like);
+    conditions.push('(v.vehicle_name LIKE ? OR v.vehicle_type LIKE ? OR v.area LIKE ? OR v.city LIKE ? OR m.name LIKE ?)');
+    params.push(like, like, like, like, like);
   }
 
   const whereClause = `WHERE ${conditions.join(' AND ')}`;
@@ -110,7 +135,145 @@ async function getPublicVehicleById(id) {
   };
 }
 
+async function listMerchantVehicles(merchantId) {
+  const [rows] = await pool.query(
+    `SELECT
+       v.*,
+       m.name AS owner_name,
+       m.mobile_number AS owner_mobile,
+       COUNT(r.id) AS review_count,
+       ROUND(AVG(r.rating), 1) AS avg_rating
+     FROM vehicles v
+     INNER JOIN merchants m ON m.id = v.merchant_id
+     LEFT JOIN reviews r ON r.vehicle_id = v.id
+     WHERE v.merchant_id = ?
+     GROUP BY v.id
+     ORDER BY v.created_at DESC, v.id DESC`,
+    [merchantId]
+  );
+
+  return rows.map((row) => ({
+    ...row,
+    review_count: Number(row.review_count || 0),
+    avg_rating: row.avg_rating !== null ? Number(row.avg_rating) : null,
+  }));
+}
+
+async function createVehicle(merchantId, payload) {
+  const storedPhotos = persistBase64Photos(payload.vehicle_photos);
+  const vehicleName =
+    (payload.vehicle_name || '').trim() ||
+    `${payload.vehicle_type} - ${payload.vehicle_capacity}`;
+
+  const [result] = await pool.query(
+    `INSERT INTO vehicles (
+       merchant_id, vehicle_name, vehicle_type, vehicle_number, vehicle_capacity,
+       description, vehicle_photos, city, area, address, status
+     )
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
+    [
+      merchantId,
+      vehicleName,
+      payload.vehicle_type.trim(),
+      payload.vehicle_number.trim().toUpperCase(),
+      payload.vehicle_capacity.trim(),
+      payload.description ? payload.description.trim() : null,
+      JSON.stringify(storedPhotos),
+      (payload.city || 'Surat').trim(),
+      payload.area ? payload.area.trim() : null,
+      payload.address ? payload.address.trim() : null,
+    ]
+  );
+
+  return getPublicVehicleById(result.insertId);
+}
+
+async function updateMerchantVehicle(id, merchantId, payload) {
+  const [existingRows] = await pool.query(
+    'SELECT id, vehicle_photos FROM vehicles WHERE id = ? AND merchant_id = ? LIMIT 1',
+    [id, merchantId]
+  );
+  if (!existingRows[0]) return null;
+
+  const fields = [];
+  const params = [];
+
+  if (payload.vehicle_type !== undefined) {
+    fields.push('vehicle_type = ?');
+    params.push(payload.vehicle_type.trim());
+  }
+  if (payload.vehicle_capacity !== undefined) {
+    fields.push('vehicle_capacity = ?');
+    params.push(payload.vehicle_capacity.trim());
+  }
+  if (payload.vehicle_name !== undefined) {
+    fields.push('vehicle_name = ?');
+    params.push(payload.vehicle_name.trim());
+  } else if (payload.vehicle_type && payload.vehicle_capacity) {
+    fields.push('vehicle_name = ?');
+    params.push(`${payload.vehicle_type.trim()} - ${payload.vehicle_capacity.trim()}`);
+  }
+  if (payload.vehicle_number !== undefined) {
+    fields.push('vehicle_number = ?');
+    params.push(payload.vehicle_number.trim().toUpperCase());
+  }
+  if (payload.address !== undefined) {
+    fields.push('address = ?');
+    params.push(payload.address.trim());
+  }
+  if (payload.area !== undefined) {
+    fields.push('area = ?');
+    params.push(payload.area.trim());
+  }
+  if (payload.city !== undefined) {
+    fields.push('city = ?');
+    params.push(payload.city.trim());
+  }
+  if (payload.description !== undefined) {
+    fields.push('description = ?');
+    params.push(payload.description ? payload.description.trim() : null);
+  }
+  if (payload.status !== undefined && ['active', 'inactive', 'busy'].includes(payload.status)) {
+    fields.push('status = ?');
+    params.push(payload.status);
+  }
+  if (Array.isArray(payload.vehicle_photos)) {
+    const storedPhotos = persistBase64Photos(payload.vehicle_photos);
+    fields.push('vehicle_photos = ?');
+    params.push(JSON.stringify(storedPhotos));
+  }
+
+  if (fields.length > 0) {
+    params.push(id, merchantId);
+    await pool.query(
+      `UPDATE vehicles SET ${fields.join(', ')} WHERE id = ? AND merchant_id = ?`,
+      params
+    );
+  }
+
+  const [updatedRows] = await pool.query(
+    `SELECT v.*, m.name AS owner_name, m.mobile_number AS owner_mobile
+     FROM vehicles v
+     INNER JOIN merchants m ON m.id = v.merchant_id
+     WHERE v.id = ? LIMIT 1`,
+    [id]
+  );
+  return updatedRows[0] || null;
+}
+
+async function deleteMerchantVehicle(id, merchantId) {
+  const [result] = await pool.query(
+    'DELETE FROM vehicles WHERE id = ? AND merchant_id = ?',
+    [id, merchantId]
+  );
+  return result.affectedRows > 0;
+}
+
 module.exports = {
   listPublicVehicles,
   getPublicVehicleById,
+  listMerchantVehicles,
+  createVehicle,
+  updateMerchantVehicle,
+  deleteMerchantVehicle,
 };
