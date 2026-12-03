@@ -12,11 +12,10 @@ import { VehicleListItem } from '../../components/vehicle/VehicleListItem';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 
-const QUICK_CATEGORIES = ['All', 'Mini Tempo', 'Tata Ace', '14 Ft', '17 Ft', 'Tempo Traveller'];
-
 export function NearbyTempos() {
   const navigate = useNavigate();
-  const { vehicles, filters, setFilters } = useAppContext();
+  const { vehicles, vehicleTypes, filters, setFilters } = useAppContext();
+  const quickCategories = ['All', ...vehicleTypes];
   const [searchText, setSearchText] = useState(filters.query || '');
   const [selectedCategory, setSelectedCategory] = useState(filters.vehicleType || 'All');
 
@@ -53,7 +52,7 @@ export function NearbyTempos() {
       </div>
 
       <div className="mb-3.5 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-        {QUICK_CATEGORIES.map((cat) => (
+        {quickCategories.map((cat) => (
           <VehicleCategoryCard
             key={cat}
             label={cat}

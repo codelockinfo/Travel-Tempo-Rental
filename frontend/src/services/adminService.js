@@ -92,3 +92,33 @@ export function updateAdminMerchantStatus(id, status) {
 export function fetchAdminTempoById(id) {
   return adminClient.get(`/tempos/${id}`);
 }
+
+// Vehicle Types
+export function fetchAdminVehicleTypes(params = {}) {
+  return adminClient.get('/vehicle-types', { params });
+}
+
+export function createAdminVehicleType(payload) {
+  return adminClient.post('/vehicle-types', payload);
+}
+
+export function updateAdminVehicleType(id, payload) {
+  return adminClient.patch(`/vehicle-types/${id}`, payload);
+}
+
+export function updateAdminVehicleTypeStatus(id, status) {
+  return adminClient.patch(`/vehicle-types/${id}/status`, { status });
+}
+
+export function deleteAdminVehicleType(id) {
+  return adminClient.delete(`/vehicle-types/${id}`);
+}
+
+// Site Settings
+export function fetchAdminSettings() {
+  return adminClient.get('/settings');
+}
+
+export function updateAdminSettings(payload) {
+  return adminClient.put('/settings', payload);
+}

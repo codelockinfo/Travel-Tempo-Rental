@@ -8,7 +8,7 @@ import { Select } from '../../components/common/Select';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { VehicleCard } from '../../components/vehicle/VehicleCard';
 import { VehicleCategoryCard } from '../../components/vehicle/VehicleCategoryCard';
-import { SURAT_AREAS, VEHICLE_CATEGORIES } from '../../constants/mockData';
+import { SURAT_AREAS } from '../../constants/mockData';
 import { useAppContext } from '../../context/AppContext';
 
 const RATING_OPTIONS = [
@@ -18,7 +18,8 @@ const RATING_OPTIONS = [
 ];
 
 export function SearchFilter() {
-  const { vehicles, filters, setFilters, resetFilters } = useAppContext();
+  const { vehicles, vehicleTypes, filters, setFilters, resetFilters } = useAppContext();
+  const categoryOptions = ['All', ...vehicleTypes];
   const [draft, setDraft] = useState(filters);
   const [applied, setApplied] = useState(filters);
 
@@ -69,7 +70,7 @@ export function SearchFilter() {
         <div className="mb-3.5 flex flex-col gap-1.5">
           <span className="text-xs font-semibold text-secondary">Vehicle Type</span>
           <div className="flex flex-wrap items-center gap-2">
-            {VEHICLE_CATEGORIES.map((type) => (
+            {categoryOptions.map((type) => (
               <VehicleCategoryCard
                 key={type}
                 label={type}

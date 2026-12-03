@@ -4,7 +4,9 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Settings,
   Shield,
+  Tags,
   Truck,
   Users,
   X,
@@ -17,6 +19,8 @@ import { clearAdminSession, getStoredAdmin } from '../../services/adminService';
 const ADMIN_NAV_ITEMS = [
   { to: ROUTES.ADMIN_DASHBOARD, label: 'Dashboard', icon: LayoutDashboard },
   { to: ROUTES.ADMIN_MERCHANTS, label: 'Merchant', icon: Users },
+  { to: ROUTES.ADMIN_VEHICLE_TYPES, label: 'Vehicle Types', icon: Tags },
+  { to: ROUTES.ADMIN_SETTINGS, label: 'Settings', icon: Settings },
 ];
 
 export function AdminLayout({ title, subtitle, actions, children }) {

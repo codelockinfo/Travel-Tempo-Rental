@@ -7,6 +7,17 @@ const {
   toggleMerchantStatus,
 } = require('../controllers/adminMerchantController');
 const { getAdminTempoDetails } = require('../controllers/adminTempoController');
+const {
+  getAdminVehicleTypes,
+  addAdminVehicleType,
+  editAdminVehicleType,
+  toggleAdminVehicleTypeStatus,
+  removeAdminVehicleType,
+} = require('../controllers/vehicleTypeController');
+const {
+  fetchAdminSettings,
+  saveAdminSettings,
+} = require('../controllers/siteSettingsController');
 const { requireAdminAuth } = require('../middleware/adminAuth');
 
 const router = express.Router();
@@ -28,5 +39,16 @@ router.patch('/merchants/:id/status', toggleMerchantStatus);
 
 // Merchant Tempos (View only)
 router.get('/tempos/:id', getAdminTempoDetails);
+
+// Vehicle Types (Add, Edit, Activate/Deactivate, Delete)
+router.get('/vehicle-types', getAdminVehicleTypes);
+router.post('/vehicle-types', addAdminVehicleType);
+router.patch('/vehicle-types/:id', editAdminVehicleType);
+router.patch('/vehicle-types/:id/status', toggleAdminVehicleTypeStatus);
+router.delete('/vehicle-types/:id', removeAdminVehicleType);
+
+// Site Settings (SEO & Identity, Social Media, Contact Information, Scripts & Advanced)
+router.get('/settings', fetchAdminSettings);
+router.put('/settings', saveAdminSettings);
 
 module.exports = router;

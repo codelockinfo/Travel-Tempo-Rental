@@ -9,14 +9,17 @@ import { Loader } from '../../components/common/Loader';
 import { SearchBar } from '../../components/common/SearchBar';
 import { SectionHeading } from '../../components/common/SectionHeading';
 import { VehicleCard } from '../../components/vehicle/VehicleCard';
+import { APP_CONFIG } from '../../constants/appConfig';
 import { VEHICLE_IMAGES } from '../../constants/images';
-import { FAQ_ITEMS, VEHICLE_CATEGORIES } from '../../constants/mockData';
+import { FAQ_ITEMS } from '../../constants/mockData';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 
+const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
+
 export function Home() {
   const navigate = useNavigate();
-  const { vehicles, vehiclesLoading, reviews, setFilters, requireMerchantAuth } = useAppContext();
+  const { vehicles, vehiclesLoading, vehicleTypes, dbVehicleTypes, reviews, setFilters, requireMerchantAuth } = useAppContext();
   const [heroSearch, setHeroSearch] = useState('');
 
   const activeVehicles = vehicles.filter((v) => v.status === 'Active');
@@ -144,26 +147,44 @@ export function Home() {
             actionTo={ROUTES.SEARCH_FILTER}
           />
           <div className="grid grid-cols-4 gap-4.5">
-            {VEHICLE_CATEGORIES.filter((c) => c !== 'All')
+            {vehicleTypes
               .slice(0, 4)
-              .map((category) => (
-                <div
-                  key={category}
-                  className="cursor-pointer rounded-2xl border border-border-light bg-white p-5.5 shadow-sm transition hover:border-primary"
-                  onClick={() => {
-                    setFilters((prev) => ({ ...prev, vehicleType: category }));
-                    navigate(ROUTES.NEARBY_TEMPOS);
-                  }}
-                >
-                  <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-secondary">
-                    <Truck size={22} />
+              .map((category) => {
+                const meta = dbVehicleTypes.find(
+                  (t) => t.name.toLowerCase() === category.toLowerCase()
+                );
+                const imageUrl = meta?.image
+                  ? meta.image.startsWith('/uploads/')
+                    ? `${BACKEND_ORIGIN}${meta.image}`
+                    : meta.image
+                  : null;
+                return (
+                  <div
+                    key={category}
+                    className="cursor-pointer rounded-2xl border border-border-light bg-white p-5.5 shadow-sm transition hover:border-primary"
+                    onClick={() => {
+                      setFilters((prev) => ({ ...prev, vehicleType: category }));
+                      navigate(ROUTES.NEARBY_TEMPOS);
+                    }}
+                  >
+                    {imageUrl ? (
+                      <img
+                        src={imageUrl}
+                        alt={category}
+                        className="mb-3 h-11 w-11 rounded-xl border border-border-light object-cover"
+                      />
+                    ) : (
+                      <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-secondary">
+                        <Truck size={22} />
+                      </div>
+                    )}
+                    <h3 className="mb-1.5 text-[15px] font-bold text-secondary">{category}</h3>
+                    <p className="line-clamp-2 text-[13px] text-muted">
+                      {meta?.description || 'Available across Adajan, Udhna, Varachha & Vesu.'}
+                    </p>
                   </div>
-                  <h3 className="mb-1.5 text-[15px] font-bold text-secondary">{category}</h3>
-                  <p className="text-[13px] text-muted">
-                    Available across Adajan, Udhna, Varachha &amp; Vesu.
-                  </p>
-                </div>
-              ))}
+                );
+              })}
           </div>
         </section>
 

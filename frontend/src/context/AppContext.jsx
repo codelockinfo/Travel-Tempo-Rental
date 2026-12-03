@@ -3,6 +3,8 @@ import { APP_CONFIG } from '../constants/appConfig';
 import { VEHICLE_CATEGORIES } from '../constants/mockData';
 import { fetchMerchantProfile } from '../services/merchantAuthService';
 import { createReviewApi, fetchReviews, normalizeReview } from '../services/reviewService';
+import { fetchPublicVehicleTypes } from '../services/vehicleTypeService';
+import { fetchPublicSiteSettings } from '../services/siteSettingsService';
 import {
   createVehicleApi,
   deleteVehicleApi,
@@ -40,14 +42,9 @@ export function AppProvider({ children }) {
   const [vehicles, setVehicles] = useState([]);
   const [vehiclesLoading, setVehiclesLoading] = useState(true);
   const [myVehiclesList, setMyVehiclesList] = useState([]);
-  const [customVehicleTypes, setCustomVehicleTypes] = useState(() => {
-    try {
-      const saved = localStorage.getItem('custom_vehicle_types');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [dbVehicleTypes, setDbVehicleTypes] = useState([]);
+  const [vehicleTypesLoaded, setVehicleTypesLoaded] = useState(false);
+  const [siteSettings, setSiteSettings] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [language, setLanguage] = useState('English');
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
@@ -106,9 +103,31 @@ export function AppProvider({ children }) {
     }
   }, [merchant?.id]);
 
+  const refreshVehicleTypes = useCallback(async () => {
+    try {
+      const res = await fetchPublicVehicleTypes();
+      const rows = res?.data?.vehicleTypes || [];
+      setDbVehicleTypes(rows);
+      setVehicleTypesLoaded(true);
+    } catch {
+      setDbVehicleTypes([]);
+    }
+  }, []);
+
+  const refreshSiteSettings = useCallback(async () => {
+    try {
+      const res = await fetchPublicSiteSettings();
+      setSiteSettings(res?.data?.settings || null);
+    } catch {
+      setSiteSettings(null);
+    }
+  }, []);
+
   useEffect(() => {
     refreshVehicles();
     refreshReviews();
+    refreshVehicleTypes();
+    refreshSiteSettings();
     const token = localStorage.getItem('merchant_token');
     if (token) {
       fetchMerchantProfile()
@@ -132,7 +151,13 @@ export function AppProvider({ children }) {
           setUserProfile(GUEST_PROFILE);
         });
     }
-  }, [refreshVehicles, refreshReviews, refreshMyVehicles]);
+  }, [
+    refreshVehicles,
+    refreshReviews,
+    refreshVehicleTypes,
+    refreshSiteSettings,
+    refreshMyVehicles,
+  ]);
 
   const requireMerchantAuth = (targetRoute, navigate) => {
     if (merchant && localStorage.getItem('merchant_token')) {
@@ -187,7 +212,11 @@ export function AppProvider({ children }) {
     };
 
     const res = await createVehicleApi(payload);
-    await Promise.all([refreshVehicles(merchant?.id), refreshMyVehicles(merchant?.id)]);
+    await Promise.all([
+      refreshVehicles(merchant?.id),
+      refreshMyVehicles(merchant?.id),
+      refreshVehicleTypes(),
+    ]);
     return res?.data?.vehicle;
   };
 
@@ -201,7 +230,11 @@ export function AppProvider({ children }) {
       vehicle_photos: updates.photos,
       status: updates.status ? updates.status.toLowerCase() : undefined,
     });
-    await Promise.all([refreshVehicles(merchant?.id), refreshMyVehicles(merchant?.id)]);
+    await Promise.all([
+      refreshVehicles(merchant?.id),
+      refreshMyVehicles(merchant?.id),
+      refreshVehicleTypes(),
+    ]);
   };
 
   const deleteVehicle = async (id) => {
@@ -238,21 +271,11 @@ export function AppProvider({ children }) {
   };
 
   const vehicleTypes = useMemo(() => {
-    const base = VEHICLE_CATEGORIES.filter((c) => c !== 'All');
-    const fromVehicles = vehicles.map((v) => v.vehicleType).filter(Boolean);
-    return Array.from(new Set([...base, ...customVehicleTypes, ...fromVehicles]));
-  }, [customVehicleTypes, vehicles]);
-
-  const addVehicleType = (newType) => {
-    const clean = String(newType || '').trim();
-    if (!clean) return;
-    setCustomVehicleTypes((prev) => {
-      if (prev.some((t) => t.toLowerCase() === clean.toLowerCase())) return prev;
-      const next = [...prev, clean];
-      localStorage.setItem('custom_vehicle_types', JSON.stringify(next));
-      return next;
-    });
-  };
+    if (vehicleTypesLoaded) {
+      return dbVehicleTypes.map((t) => t.name);
+    }
+    return VEHICLE_CATEGORIES.filter((c) => c !== 'All');
+  }, [vehicleTypesLoaded, dbVehicleTypes]);
 
   const myVehicles = useMemo(() => myVehiclesList, [myVehiclesList]);
 
@@ -275,8 +298,11 @@ export function AppProvider({ children }) {
         logoutMerchant,
         vehicles,
         vehiclesLoading,
+        dbVehicleTypes,
         vehicleTypes,
-        addVehicleType,
+        refreshVehicleTypes,
+        siteSettings,
+        refreshSiteSettings,
         myVehicles,
         reviews,
         language,

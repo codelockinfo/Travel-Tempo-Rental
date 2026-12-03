@@ -12,9 +12,13 @@ import { useAppContext } from '../../context/AppContext';
 
 export function AddTempo() {
   const navigate = useNavigate();
-  const { merchant, addVehicle, setIsAuthPopupOpen, setPendingAuthRoute } = useAppContext();
+  const { merchant, addVehicle, refreshVehicleTypes, setIsAuthPopupOpen, setPendingAuthRoute } = useAppContext();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    refreshVehicleTypes();
+  }, [refreshVehicleTypes]);
 
   useEffect(() => {
     if (!merchant) {
