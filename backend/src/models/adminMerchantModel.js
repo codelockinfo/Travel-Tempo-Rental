@@ -98,8 +98,6 @@ async function getMerchantById(id) {
        v.id,
        v.merchant_id,
        v.vehicle_name,
-       v.vehicle_type,
-       v.vehicle_number,
        v.vehicle_capacity,
        v.description,
        v.vehicle_photos,

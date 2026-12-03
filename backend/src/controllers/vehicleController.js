@@ -57,16 +57,17 @@ async function getMyVehicles(req, res, next) {
 async function addVehicle(req, res, next) {
   try {
     const {
+      vehicle_name = '',
       vehicle_type = '',
-      vehicle_number = '',
       vehicle_capacity = '',
       address = '',
     } = req.body;
 
-    if (!vehicle_type.trim() || !vehicle_capacity.trim()) {
+    const resolvedName = (vehicle_name || vehicle_type).trim();
+    if (!resolvedName || !vehicle_capacity.trim()) {
       return sendError(res, {
         statusCode: 400,
-        message: 'Vehicle type and capacity are required',
+        message: 'Vehicle name and capacity are required',
       });
     }
 

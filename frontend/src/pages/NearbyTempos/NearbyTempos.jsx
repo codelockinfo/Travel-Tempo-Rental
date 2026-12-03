@@ -15,9 +15,13 @@ import { useAppContext } from '../../context/AppContext';
 export function NearbyTempos() {
   const navigate = useNavigate();
   const { vehicles, vehicleTypes, filters, setFilters } = useAppContext();
-  const quickCategories = ['All', ...vehicleTypes];
   const [searchText, setSearchText] = useState(filters.query || '');
   const [selectedCategory, setSelectedCategory] = useState(filters.vehicleType || 'All');
+
+  const quickCategories = useMemo(
+    () => ['All', ...vehicleTypes],
+    [vehicleTypes]
+  );
 
   const filteredVehicles = useMemo(() => {
     return vehicles.filter((v) => {

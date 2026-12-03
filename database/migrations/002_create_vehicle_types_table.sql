@@ -32,6 +32,7 @@ VALUES
   ('Urbania', '14 Seater', 'Luxury Force Urbania van with push-back seats for corporate & outstation tours.', 'active', 9);
 
 ALTER TABLE vehicles
+  MODIFY COLUMN vehicle_number VARCHAR(30) DEFAULT NULL,
   ADD COLUMN vehicle_type_id INT UNSIGNED DEFAULT NULL AFTER merchant_id,
   ADD INDEX idx_vehicles_type_id (vehicle_type_id),
   ADD CONSTRAINT fk_vehicles_type

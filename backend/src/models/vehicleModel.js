@@ -48,14 +48,14 @@ async function listPublicVehicles({ search = '', city = '', area = '', vehicleTy
   }
 
   if (vehicleType.trim()) {
-    conditions.push('LOWER(v.vehicle_type) = ?');
+    conditions.push('LOWER(v.vehicle_name) = ?');
     params.push(vehicleType.trim().toLowerCase());
   }
 
   if (search.trim()) {
     const like = `%${search.trim()}%`;
-    conditions.push('(v.vehicle_name LIKE ? OR v.vehicle_type LIKE ? OR v.area LIKE ? OR v.city LIKE ? OR m.name LIKE ?)');
-    params.push(like, like, like, like, like);
+    conditions.push('(v.vehicle_name LIKE ? OR v.area LIKE ? OR v.city LIKE ? OR m.name LIKE ?)');
+    params.push(like, like, like, like);
   }
 
   const whereClause = `WHERE ${conditions.join(' AND ')}`;
@@ -68,8 +68,6 @@ async function listPublicVehicles({ search = '', city = '', area = '', vehicleTy
        v.id,
        v.merchant_id,
        v.vehicle_name,
-       v.vehicle_type,
-       v.vehicle_number,
        v.vehicle_capacity,
        v.description,
        v.vehicle_photos,
@@ -200,7 +198,7 @@ async function createVehicle(merchantId, payload) {
 
 async function updateMerchantVehicle(id, merchantId, payload) {
   const [existingRows] = await pool.query(
-    'SELECT id, vehicle_photos FROM vehicles WHERE id = ? AND merchant_id = ? LIMIT 1',
+    'SELECT id FROM vehicles WHERE id = ? AND merchant_id = ? LIMIT 1',
     [id, merchantId]
   );
   if (!existingRows[0]) return null;
@@ -223,21 +221,6 @@ async function updateMerchantVehicle(id, merchantId, payload) {
   if (payload.vehicle_capacity !== undefined) {
     fields.push('vehicle_capacity = ?');
     params.push(payload.vehicle_capacity.trim());
-  }
-  if (payload.vehicle_name !== undefined) {
-    fields.push('vehicle_name = ?');
-    params.push(payload.vehicle_name.trim());
-  } else if (payload.vehicle_type) {
-    fields.push('vehicle_name = ?');
-    params.push(payload.vehicle_type.trim());
-  }
-  if (payload.vehicle_number !== undefined) {
-    fields.push('vehicle_number = ?');
-    params.push(
-      payload.vehicle_number && String(payload.vehicle_number).trim()
-        ? String(payload.vehicle_number).trim().toUpperCase()
-        : null
-    );
   }
   if (payload.address !== undefined) {
     fields.push('address = ?');

@@ -14,14 +14,16 @@ export function OwnerInformationForm({ values, errors, onChange }) {
       />
 
       <Input
-        id="mobileNumber"
-        type="tel"
-        placeholder="Mobile Number (e.g. +91 98765 43210)"
-        icon={<Phone size={16} />}
-        value={values.mobileNumber}
-        onChange={(e) => onChange('mobileNumber', e.target.value)}
-        error={errors.mobileNumber}
-      />
+  id="mobileNumber"
+  type="tel"
+  placeholder="Mobile Number"
+  maxLength={10}
+  value={values.mobileNumber}
+  onChange={(e) =>
+    onChange('mobileNumber', e.target.value.replace(/[^0-9]/g, '').slice(0, 10))
+  }
+  error={errors.mobileNumber}
+/>
 
       <Input
         id="address"

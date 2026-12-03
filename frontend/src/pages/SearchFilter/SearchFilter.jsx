@@ -23,10 +23,18 @@ export function SearchFilter() {
   const [draft, setDraft] = useState(filters);
   const [applied, setApplied] = useState(filters);
 
+  const dbVehicleCategories = useMemo(() => {
+    const names = vehicles
+      .filter((v) => v.status === 'Active')
+      .map((v) => v.vehicleName)
+      .filter(Boolean);
+    return ['All', ...Array.from(new Set(names))];
+  }, [vehicles]);
+
   const results = useMemo(() => {
     return vehicles.filter((v) => {
       if (v.status !== 'Active') return false;
-      if (applied.vehicleType !== 'All' && v.vehicleType !== applied.vehicleType) return false;
+      if (applied.vehicleType !== 'All' && v.vehicleName !== applied.vehicleType) return false;
       if (applied.area !== 'All Areas' && v.area !== applied.area) return false;
       if (applied.minRating > 0 && v.rating < applied.minRating) return false;
       if (applied.query.trim()) {
