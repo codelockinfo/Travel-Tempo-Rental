@@ -9,11 +9,13 @@ import {
   Phone,
   Shield,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
 import { ProfileForm } from '../../components/forms/ProfileForm';
 import { PageContainer } from '../../components/layout/PageContainer';
+import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 
 const LANGUAGES = [
@@ -23,6 +25,7 @@ const LANGUAGES = [
 ];
 
 export function Settings() {
+  const navigate = useNavigate();
   const {
     userProfile,
     setUserProfile,
@@ -128,7 +131,7 @@ export function Settings() {
         <button
           type="button"
           className="flex w-full cursor-pointer items-center justify-between border-0 border-b border-border-light bg-white px-4 py-3.5 text-left text-[13px] font-medium text-secondary"
-          onClick={() => setActiveModal('privacy')}
+          onClick={() => navigate(ROUTES.PRIVACY_POLICY)}
         >
           <span className="flex items-center gap-3">
             <Shield size={18} />
@@ -224,16 +227,6 @@ export function Settings() {
           <strong>Phone:</strong> +91 98765 43210
           <br />
           <strong>Email:</strong> support@happytraveller.in
-        </p>
-      </Modal>
-
-      <Modal
-        open={activeModal === 'privacy'}
-        title="Privacy Policy"
-        onClose={() => setActiveModal(null)}
-      >
-        <p className="text-sm leading-relaxed text-gray-700">
-          We display owner contact details and vehicle information solely so customers can call tempo owners directly for rental inquiries.
         </p>
       </Modal>
 

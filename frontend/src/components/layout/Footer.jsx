@@ -57,7 +57,7 @@ export function Footer() {
 
   return (
     <footer className="hidden border-t border-neutral-800 bg-dark-surface text-gray-300 lg:block">
-      <div className="mx-auto max-w-[1240px] px-5 pb-7 pt-12">
+      <div className="mx-auto max-w-[var(--desktop-container-max-width)] px-6 pb-7 pt-12">
         {/* Top CTA Strip */}
         <div className="mb-10 flex items-center justify-between gap-6 rounded-3xl border border-white/10 bg-gradient-to-r from-[#1D2026] via-[#22262E] to-[#2A2618] px-8 py-6 shadow-md">
           <div>
@@ -276,7 +276,7 @@ export function Footer() {
           </div>
 
           <div className="flex items-center gap-5">
-            <Link to={ROUTES.SETTINGS} onClick={scrollToTop} className="transition hover:text-white">
+            <Link to={ROUTES.PRIVACY_POLICY} onClick={scrollToTop} className="transition hover:text-white">
               Privacy Policy
             </Link>
             <Link to={ROUTES.SETTINGS} onClick={scrollToTop} className="transition hover:text-white">

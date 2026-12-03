@@ -16,7 +16,7 @@ export function MobileBottomNavigation() {
       className="fixed bottom-0 left-0 right-0 z-40 border-t border-border-light bg-white shadow-[0_-2px_14px_rgba(17,17,17,0.08)] pb-safe-area lg:hidden"
       aria-label="Mobile Bottom Navigation"
     >
-      <div className="mx-auto grid h-[70px] max-w-[480px] grid-cols-4 items-center">
+      <div className="mx-auto grid h-[70px] max-w-[var(--mobile-container-max-width)] grid-cols-4 items-center">
         <NavigationItem to={ROUTES.HOME} end label="Home" icon={<Home size={20} />} />
         <NavigationItem to={ROUTES.NEARBY_TEMPOS} label="Nearby" icon={<MapPin size={20} />} />
 

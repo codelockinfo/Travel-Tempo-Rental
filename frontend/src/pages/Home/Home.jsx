@@ -58,7 +58,7 @@ export function Home() {
       <div className="hidden lg:block">
         {/* Hero Banner */}
         <section className="rounded-3xl bg-gradient-to-br from-dark-surface to-[#232730] px-7 py-14 text-white">
-          <div className="mx-auto grid max-w-[1240px] grid-cols-[1.1fr_0.9fr] items-center gap-10">
+          <div className="mx-auto grid max-w-[var(--desktop-container-max-width)] grid-cols-[1.1fr_0.9fr] items-center gap-10">
             <div>
               <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-primary/20 px-3.5 py-1.5 text-xs font-semibold text-primary">
                 <MapPin size={14} /> Surat&apos;s #1 Tempo Rental Network

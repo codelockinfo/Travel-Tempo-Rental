@@ -14,6 +14,8 @@
 
 :root {
   --mobile-container-padding: 12px;
+  --mobile-container-max-width: 480px;
+  --desktop-container-max-width: 1520px;
 }
 
 @layer base {

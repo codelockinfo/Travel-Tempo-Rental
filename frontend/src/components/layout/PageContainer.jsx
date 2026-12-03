@@ -31,9 +31,9 @@ export function PageContainer({
       )}
 
       <main
-        className={`mx-auto w-full max-w-[480px] flex-1 md:max-w-[1240px] md:px-5 md:pb-12 md:pt-6 ${
+        className={`mx-auto w-full max-w-[var(--mobile-container-max-width)] flex-1 md:max-w-[var(--desktop-container-max-width)] md:px-6 md:pb-12 md:pt-6 ${
           flushTop
-            ? 'px-0 pt-0 pb-safe-nav lg:px-5'
+            ? 'px-0 pt-0 pb-safe-nav lg:px-6'
             : 'px-[var(--mobile-container-padding)] pt-[var(--mobile-container-padding)] pb-safe-nav'
         }`}
       >

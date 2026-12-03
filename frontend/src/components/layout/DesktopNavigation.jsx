@@ -19,7 +19,7 @@ export function DesktopNavigation() {
 
   return (
     <header className="sticky top-0 z-40 hidden border-b border-border-light bg-white lg:block">
-      <div className="mx-auto flex h-[74px] max-w-[1240px] items-center justify-between gap-6 px-4">
+      <div className="mx-auto flex h-[74px] max-w-[var(--desktop-container-max-width)] items-center justify-between gap-6 px-6">
         <NavLink to={ROUTES.HOME} className="flex items-center gap-2.5">
           <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-secondary">
             <Truck size={20} />

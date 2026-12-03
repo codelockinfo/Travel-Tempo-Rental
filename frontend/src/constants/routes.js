@@ -8,4 +8,5 @@ export const ROUTES = {
   REVIEWS: '/reviews',
   ADD_REVIEW: '/tempo/:id/review',
   SETTINGS: '/settings',
+  PRIVACY_POLICY: '/privacy-policy',
 };
