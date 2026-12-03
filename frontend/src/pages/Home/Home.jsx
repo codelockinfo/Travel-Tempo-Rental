@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   ChevronDown,
-  Clock,
+  ChevronLeft,
+  ChevronRight,
+  HelpCircle,
   MapPin,
   Phone,
+  PhoneCall,
   Quote,
   Search,
   ShieldCheck,
@@ -74,41 +77,32 @@ const HOW_IT_WORKS_STEPS = [
   {
     step: '01',
     icon: Search,
-    title: 'Search Your Area',
-    description: 'Filter by Surat area, vehicle size, and verified customer rating.',
+    badge: 'Find Nearby',
+    title: 'Search Area & Tempo Size',
+    description:
+      'Pick your Surat area and choose Mini Tempo, Tata Ace, 12–17 Ft carrier, or Tempo Traveller.',
+    actionLabel: 'Browse Nearby Tempos',
+    route: ROUTES.NEARBY_TEMPOS,
   },
   {
     step: '02',
-    icon: Phone,
-    title: 'Call Owner Directly',
-    description: 'Zero middlemen. Confirm availability, route, and fare directly.',
+    icon: ShieldCheck,
+    badge: 'Compare & Verify',
+    title: 'Check Photos & Ratings',
+    description:
+      'Review real vehicle photos, load or seating capacity, distance, and local customer reviews.',
+    actionLabel: 'Read Customer Reviews',
+    route: ROUTES.REVIEWS,
   },
   {
     step: '03',
-    icon: CheckCircle2,
-    title: 'Smooth & Safe Ride',
-    description: 'Complete your shifting or group trip and leave an honest review.',
-  },
-];
-
-const WHY_CHOOSE_ITEMS = [
-  {
-    icon: ShieldCheck,
-    title: 'Verified Local Owners',
-    description: 'Every listed tempo includes owner phone, area address, and vehicle number.',
-    delayClass: '',
-  },
-  {
-    icon: Clock,
-    title: 'Quick Pickup Nearby',
-    description: 'Find available tempos within 2–6 km of your pickup point in Surat.',
-    delayClass: '[animation-delay:100ms]',
-  },
-  {
-    icon: Star,
-    title: 'Transparent Reviews',
-    description: 'Real ratings and feedback from local Surat shifting & travel customers.',
-    delayClass: '[animation-delay:200ms]',
+    icon: PhoneCall,
+    badge: 'Direct Connect',
+    title: 'Tap Call Now Directly',
+    description:
+      'Call the tempo owner straight on their phone, confirm pickup time & fare with 0% brokerage.',
+    actionLabel: 'Find & Call Now',
+    route: ROUTES.SEARCH_FILTER,
   },
 ];
 
@@ -136,6 +130,8 @@ export function Home() {
   });
   const [featuredCategory, setFeaturedCategory] = useState('All');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
+  const [testimonialIndex, setTestimonialIndex] = useState(0);
+  const [isTestimonialPaused, setIsTestimonialPaused] = useState(false);
 
   const activeVehicles = vehicles.filter((v) => v.status === 'Active');
   const homeVehicles = activeVehicles.slice(0, 15);
@@ -144,6 +140,19 @@ export function Home() {
       ? homeVehicles
       : homeVehicles.filter((v) => v.vehicleType === featuredCategory);
   const featuredTabs = ['All', ...new Set(homeVehicles.map((v) => v.vehicleType).filter(Boolean))];
+  const avgReviewRating = reviews.length
+    ? (reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / reviews.length).toFixed(1)
+    : '5.0';
+  const maxTestimonialIndex = Math.max(0, reviews.length - 3);
+  const safeTestimonialIndex = Math.min(testimonialIndex, maxTestimonialIndex);
+
+  useEffect(() => {
+    if (maxTestimonialIndex <= 0 || isTestimonialPaused) return undefined;
+    const timer = setInterval(() => {
+      setTestimonialIndex((prev) => (prev >= maxTestimonialIndex ? 0 : prev + 1));
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [maxTestimonialIndex, isTestimonialPaused]);
 
   const handleHeroSearchSubmit = (e) => {
     e.preventDefault();
@@ -280,7 +289,7 @@ export function Home() {
           {/* Left Ambient Gradient Scrim for guaranteed text readability */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#111318] via-[#111318]/85 via-[38%] to-transparent" />
 
-          <div className="relative mx-auto w-full max-w-[var(--desktop-container-max-width)] px-6 pb-24 pt-14 xl:pb-28 xl:pt-16">
+          <div className="relative mx-auto w-full max-w-[var(--desktop-container-max-width)] px-6 pb-28 pt-14 xl:pb-32 xl:pt-16">
             <div className="max-w-[560px]">
               <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-secondary shadow-sm">
                 <Truck size={14} /> Tempo Rental Near You
@@ -320,19 +329,19 @@ export function Home() {
         {/* Floating Segmented Search & Filter Bar */}
         <form
           onSubmit={handleHeroSearchSubmit}
-          className="relative z-10 -mt-11 mb-12 rounded-3xl border border-border-light bg-white p-2.5 shadow-[0_20px_50px_rgba(17,17,17,0.14)] ring-1 ring-black/5"
+          className="relative z-10 -mt-14 mb-12 rounded-3xl border border-border-light bg-white p-3.5 shadow-[0_22px_54px_rgba(17,17,17,0.15)] ring-1 ring-black/5"
         >
-          <div className="grid grid-cols-[1.3fr_1fr_1fr_0.95fr_auto] items-center gap-1.5">
+          <div className="grid grid-cols-[1.3fr_1fr_1fr_0.95fr_auto] items-center gap-2">
             {/* Search Query */}
             <label
               htmlFor="heroQuery"
-              className="group flex cursor-text items-center gap-3 rounded-2xl px-3.5 py-2.5 transition hover:bg-body-bg focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40"
+              className="group flex cursor-text items-center gap-3.5 rounded-2xl px-4 py-3 transition hover:bg-body-bg focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40"
             >
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <Search size={16} />
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
+                <Search size={19} />
               </span>
               <div className="min-w-0 flex-1">
-                <span className="block text-[10.5px] font-bold uppercase tracking-wider text-muted">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">
                   Search Tempo
                 </span>
                 <input
@@ -343,20 +352,20 @@ export function Home() {
                     setHeroSearch((prev) => ({ ...prev, query: e.target.value }))
                   }
                   placeholder="Area or owner name..."
-                  className="mt-0.5 w-full border-0 bg-transparent text-[13px] font-semibold text-secondary placeholder:font-normal placeholder:text-muted focus:outline-none"
+                  className="mt-0.5 w-full border-0 bg-transparent text-sm font-semibold text-secondary placeholder:font-normal placeholder:text-muted focus:outline-none"
                 />
               </div>
             </label>
 
             {/* Pickup Area */}
-            <div className="group relative flex items-center gap-3 border-l border-border-light px-3.5 py-2.5 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <MapPin size={16} />
+            <div className="group relative flex items-center gap-3.5 border-l border-border-light px-4 py-3 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
+                <MapPin size={19} />
               </span>
               <div className="min-w-0 flex-1">
                 <label
                   htmlFor="heroArea"
-                  className="block text-[10.5px] font-bold uppercase tracking-wider text-muted"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-muted"
                 >
                   Pickup Area
                 </label>
@@ -367,7 +376,7 @@ export function Home() {
                     onChange={(e) =>
                       setHeroSearch((prev) => ({ ...prev, area: e.target.value }))
                     }
-                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-[13px] font-semibold text-secondary focus:outline-none"
+                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-sm font-semibold text-secondary focus:outline-none"
                   >
                     {SURAT_AREAS.map((area) => (
                       <option key={area} value={area}>
@@ -376,7 +385,7 @@ export function Home() {
                     ))}
                   </select>
                   <ChevronDown
-                    size={15}
+                    size={16}
                     className="pointer-events-none absolute right-0 text-muted"
                   />
                 </div>
@@ -384,14 +393,14 @@ export function Home() {
             </div>
 
             {/* Vehicle Type */}
-            <div className="group relative flex items-center gap-3 border-l border-border-light px-3.5 py-2.5 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <Truck size={16} />
+            <div className="group relative flex items-center gap-3.5 border-l border-border-light px-4 py-3 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
+                <Truck size={19} />
               </span>
               <div className="min-w-0 flex-1">
                 <label
                   htmlFor="heroVehicleType"
-                  className="block text-[10.5px] font-bold uppercase tracking-wider text-muted"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-muted"
                 >
                   Vehicle Type
                 </label>
@@ -402,7 +411,7 @@ export function Home() {
                     onChange={(e) =>
                       setHeroSearch((prev) => ({ ...prev, vehicleType: e.target.value }))
                     }
-                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-[13px] font-semibold text-secondary focus:outline-none"
+                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-sm font-semibold text-secondary focus:outline-none"
                   >
                     {VEHICLE_CATEGORIES.map((type) => (
                       <option key={type} value={type}>
@@ -411,7 +420,7 @@ export function Home() {
                     ))}
                   </select>
                   <ChevronDown
-                    size={15}
+                    size={16}
                     className="pointer-events-none absolute right-0 text-muted"
                   />
                 </div>
@@ -419,14 +428,14 @@ export function Home() {
             </div>
 
             {/* Min Rating */}
-            <div className="group relative flex items-center gap-3 border-l border-border-light px-3.5 py-2.5 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <Star size={16} />
+            <div className="group relative flex items-center gap-3.5 border-l border-border-light px-4 py-3 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
+                <Star size={19} />
               </span>
               <div className="min-w-0 flex-1">
                 <label
                   htmlFor="heroRating"
-                  className="block text-[10.5px] font-bold uppercase tracking-wider text-muted"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-muted"
                 >
                   Min Rating
                 </label>
@@ -437,14 +446,14 @@ export function Home() {
                     onChange={(e) =>
                       setHeroSearch((prev) => ({ ...prev, minRating: Number(e.target.value) }))
                     }
-                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-[13px] font-semibold text-secondary focus:outline-none"
+                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-sm font-semibold text-secondary focus:outline-none"
                   >
                     <option value={0}>All ratings</option>
                     <option value={4.5}>4.5+ stars</option>
                     <option value={5}>5.0 stars</option>
                   </select>
                   <ChevronDown
-                    size={15}
+                    size={16}
                     className="pointer-events-none absolute right-0 text-muted"
                   />
                 </div>
@@ -454,9 +463,9 @@ export function Home() {
             {/* Submit Button */}
             <button
               type="submit"
-              className="inline-flex h-[56px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-7 text-sm font-bold whitespace-nowrap text-secondary shadow-[0_8px_20px_rgba(255,185,0,0.35)] transition hover:bg-primary-hover active:scale-[0.98]"
+              className="inline-flex h-[66px] cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-primary px-8 text-[15px] font-bold whitespace-nowrap text-secondary shadow-[0_8px_22px_rgba(255,185,0,0.38)] transition hover:bg-primary-hover active:scale-[0.98]"
             >
-              <Search size={17} strokeWidth={2.4} />
+              <Search size={18} strokeWidth={2.5} />
               <span>Search Tempo</span>
             </button>
           </div>
@@ -713,160 +722,176 @@ export function Home() {
           </div>
         </section>
 
-        {/* How It Works */}
-        <section className="rounded-3xl border border-border-light bg-white px-8 py-10 shadow-sm">
-          <SectionHeading
-            title="How Happy Traveller Works"
-            subtitle="Book a tempo in 3 simple steps"
-          />
-          <div className="grid grid-cols-3 gap-5">
-            {HOW_IT_WORKS_STEPS.map((item) => {
+        {/* Simple 3-Step Direct Call Flow */}
+        <section className="rounded-3xl border border-border-light bg-white p-8 shadow-sm xl:p-10">
+          <div className="mb-7 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div>
+              <h2 className="text-2xl font-bold text-secondary xl:text-[28px]">
+                Book a Tempo in 3 Easy Steps — Call Owner Directly
+              </h2>
+              <p className="mt-1 text-[13px] text-muted">
+                No waiting for quotes or broker callbacks — find a tempo and call the owner in seconds.
+              </p>
+            </div>
+
+            <Button
+              variant="primary"
+              size="md"
+              icon={<PhoneCall size={15} />}
+              onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
+            >
+              Find Tempo &amp; Call
+            </Button>
+          </div>
+
+          <div className="relative grid grid-cols-3 gap-6">
+            {/* Subtle connector line behind cards */}
+            <div className="pointer-events-none absolute left-[16%] right-[16%] top-12 hidden border-t-2 border-dashed border-primary/40 lg:block" />
+
+            {HOW_IT_WORKS_STEPS.map((item, idx) => {
               const IconComponent = item.icon;
+              const isHighlight = idx === 2;
               return (
                 <div
                   key={item.step}
-                  className="group rounded-2xl border border-border-light bg-body-bg p-5.5 transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:bg-white hover:shadow-md"
-                >
-                  <div className="mb-3 flex items-center justify-between">
-                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-secondary transition duration-300 group-hover:scale-110 group-hover:bg-primary">
-                      <IconComponent size={20} />
-                    </div>
-                    <span className="text-sm font-bold text-muted/60 group-hover:text-primary-hover">
-                      {item.step}
-                    </span>
-                  </div>
-                  <h3 className="mb-1.5 text-[15px] font-bold text-secondary">{item.title}</h3>
-                  <p className="text-[13px] text-muted">{item.description}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Why Choose Happy Traveller */}
-        <section className="py-12">
-          <SectionHeading
-            title="Why Choose Happy Traveller"
-            subtitle="Trusted by Surat households, textile businesses, and tour groups"
-          />
-          <div className="grid grid-cols-3 gap-5">
-            {WHY_CHOOSE_ITEMS.map((item) => {
-              const IconComponent = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className={`group relative overflow-hidden rounded-2xl border border-border-light bg-white p-5.5 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up ${item.delayClass}`}
-                >
-                  <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out group-hover:scale-x-100" />
-                  <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-secondary transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-primary">
-                    <IconComponent size={20} />
-                  </div>
-                  <h3 className="mb-1.5 text-[15px] font-bold text-secondary">{item.title}</h3>
-                  <p className="text-[13px] text-muted">{item.description}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Add Your Tempo Promo Banner */}
-        <section className="flex items-center justify-between gap-6 rounded-3xl bg-primary px-10 py-9 text-secondary shadow-sm">
-          <div>
-            <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-secondary/10 px-3 py-1 text-[11px] font-bold text-secondary">
-              <Truck size={13} /> Zero Commission Partner Network
-            </span>
-            <h2 className="mb-1.5 text-[26px] font-bold">Own a Tempo or Traveller in Surat?</h2>
-            <p className="text-[15px] text-secondary/85">
-              Become a part of our growing Tempo Rental Network and receive direct customer calls.
-            </p>
-          </div>
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
-          >
-            + Add Your Tempo
-          </Button>
-        </section>
-
-        {/* Customer Testimonials */}
-        <section className="py-12">
-          <SectionHeading
-            title="Customer Testimonials"
-            subtitle="Real experiences from Surat customers"
-            actionLabel="All Reviews"
-            actionTo={ROUTES.REVIEWS}
-          />
-          <div className="grid grid-cols-3 gap-5">
-            {reviews.slice(0, 3).map((review) => {
-              const initial = (review.reviewerName || 'H').trim().charAt(0).toUpperCase();
-              return (
-                <div
-                  key={review.id}
-                  className="flex flex-col justify-between rounded-2xl border border-border-light bg-white p-5 shadow-sm transition hover:border-primary hover:shadow-md"
+                  className={`group relative flex flex-col justify-between rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg ${
+                    isHighlight
+                      ? 'border-primary/45 bg-gradient-to-br from-dark-surface to-[#232730] text-white'
+                      : 'border-border-light bg-body-bg text-secondary hover:border-primary hover:bg-white'
+                  }`}
                 >
                   <div>
-                    <div className="mb-3 flex items-center justify-between">
-                      <div className="flex gap-0.5">
-                        {Array.from({ length: review.rating }).map((_, i) => (
-                          <Star key={i} size={14} fill="#FFB900" color="#FFB900" />
-                        ))}
+                    <div className="mb-4 flex items-center justify-between">
+                      <div
+                        className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl transition duration-300 group-hover:scale-110 group-hover:rotate-3 ${
+                          isHighlight
+                            ? 'bg-primary text-secondary'
+                            : 'bg-primary/15 text-secondary group-hover:bg-primary'
+                        }`}
+                      >
+                        <IconComponent size={22} />
                       </div>
-                      <Quote size={18} className="text-primary/40" />
+
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            isHighlight
+                              ? 'bg-primary/20 text-primary'
+                              : 'bg-white text-muted border border-border-light'
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                        <span
+                          className={`text-lg font-bold ${
+                            isHighlight ? 'text-primary' : 'text-muted/50 group-hover:text-primary-hover'
+                          }`}
+                        >
+                          {item.step}
+                        </span>
+                      </div>
                     </div>
-                    <p className="text-[13px] leading-relaxed text-gray-700">
-                      &ldquo;{review.comment}&rdquo;
+
+                    <h3
+                      className={`mb-2 text-base font-bold ${
+                        isHighlight ? 'text-white' : 'text-secondary'
+                      }`}
+                    >
+                      {item.title}
+                    </h3>
+                    <p
+                      className={`text-[13px] leading-relaxed ${
+                        isHighlight ? 'text-gray-300' : 'text-muted'
+                      }`}
+                    >
+                      {item.description}
                     </p>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-border-light pt-3">
-                    <div className="flex items-center gap-2.5">
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-secondary">
-                        {initial}
-                      </span>
-                      <span className="text-[13px] font-bold text-secondary">
-                        {review.reviewerName}
-                      </span>
-                    </div>
-                    <span className="text-[11px] text-muted">{review.dateLabel}</span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate(item.route)}
+                    className={`mt-5 inline-flex w-fit cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-xs font-bold transition ${
+                      isHighlight
+                        ? 'text-primary hover:underline'
+                        : 'text-secondary hover:text-primary-hover'
+                    }`}
+                  >
+                    <span>{item.actionLabel}</span>
+                    <ArrowRight size={14} />
+                  </button>
                 </div>
               );
             })}
           </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border-light bg-body-bg px-5 py-3.5 text-xs text-secondary">
+            <div className="flex flex-wrap items-center gap-6">
+              <span className="inline-flex items-center gap-1.5 font-semibold">
+                <CheckCircle2 size={15} className="text-primary-hover" /> 0% Commission or Booking Fee
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-semibold">
+                <CheckCircle2 size={15} className="text-primary-hover" /> Direct Call with Owner
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-semibold">
+                <CheckCircle2 size={15} className="text-primary-hover" /> Confirm Pickup &amp; Fare Instantly
+              </span>
+            </div>
+            <span className="font-semibold text-muted">Available across Surat, Gujarat</span>
+          </div>
         </section>
 
-        {/* Interactive FAQ Section */}
-        <section className="pb-10">
-          <div className="rounded-3xl border border-border-light bg-white p-8 shadow-sm">
-            <div className="grid grid-cols-[0.85fr_1.15fr] items-start gap-10">
+        {/* Full-Width Black Interactive FAQ Accordion Section */}
+        <section className="relative left-1/2 mt-12 w-screen -translate-x-1/2 overflow-hidden bg-[#111318] py-16 text-white">
+          <div className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
+
+          <div className="relative mx-auto max-w-[var(--desktop-container-max-width)] px-6">
+            <div className="grid grid-cols-[0.82fr_1.18fr] items-start gap-12">
+              {/* Left Info Column */}
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-[11px] font-semibold text-secondary">
-                  Help Center
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+                  <HelpCircle size={13} /> Frequently Asked Questions
                 </span>
-                <h2 className="mt-2.5 text-2xl font-bold text-secondary">
-                  Frequently Asked Questions
+                <h2 className="mt-3 text-3xl font-bold leading-tight text-white xl:text-[36px]">
+                  Got Questions? <span className="text-primary">We&apos;ve Got Answers</span>
                 </h2>
-                <p className="mt-2 text-[13px] leading-relaxed text-muted">
-                  Quick answers about booking a tempo on rent, calling owners directly, and listing your own vehicle in Surat.
+                <p className="mt-3 max-w-[440px] text-[14px] leading-relaxed text-gray-400">
+                  Everything you need to know about finding nearby tempos, calling owners directly, and listing your vehicle in Surat.
                 </p>
-                <div className="mt-5">
+
+                <div className="mt-5 flex flex-wrap gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-gray-200">
+                    <CheckCircle2 size={13} className="text-primary" /> 0% Brokerage
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-gray-200">
+                    <PhoneCall size={13} className="text-primary" /> Direct Owner Calls
+                  </span>
+                </div>
+
+                <div className="mt-7">
                   <Link to={ROUTES.CONTACT}>
-                    <Button variant="outline" size="md">
-                      Still have questions? Contact Us →
+                    <Button variant="primary" size="md">
+                      <span className="inline-flex items-center gap-2">
+                        <span>Still have questions? Contact Us</span>
+                        <ArrowRight size={15} />
+                      </span>
                     </Button>
                   </Link>
                 </div>
               </div>
 
+              {/* Right Dark Accordion List */}
               <div className="flex flex-col gap-3">
                 {FAQ_ITEMS.map((item, idx) => {
                   const isOpen = openFaqIndex === idx;
+                  const stepNum = String(idx + 1).padStart(2, '0');
                   return (
                     <div
                       key={item.question}
-                      className={`overflow-hidden rounded-2xl border transition ${
-                        isOpen ? 'border-primary bg-body-bg' : 'border-border-light bg-white'
+                      className={`overflow-hidden rounded-2xl border transition-all duration-200 ${
+                        isOpen
+                          ? 'border-primary bg-white/[0.07] shadow-[0_10px_30px_rgba(255,185,0,0.08)]'
+                          : 'border-white/10 bg-white/[0.03] hover:border-primary/45 hover:bg-white/[0.05]'
                       }`}
                     >
                       <button
@@ -875,24 +900,310 @@ export function Home() {
                         className="flex w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent px-5 py-4 text-left"
                         aria-expanded={isOpen}
                       >
-                        <span className="text-[14px] font-semibold text-secondary">
-                          {item.question}
-                        </span>
-                        <ChevronDown
-                          size={18}
-                          className={`shrink-0 text-secondary transition-transform duration-200 ${
-                            isOpen ? 'rotate-180 text-primary-hover' : ''
+                        <div className="flex items-center gap-3.5">
+                          <span
+                            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold transition ${
+                              isOpen
+                                ? 'bg-primary text-secondary'
+                                : 'bg-white/10 text-gray-300'
+                            }`}
+                          >
+                            {stepNum}
+                          </span>
+                          <span className="text-[14.5px] font-bold text-white">
+                            {item.question}
+                          </span>
+                        </div>
+                        <span
+                          className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition ${
+                            isOpen
+                              ? 'bg-primary text-secondary'
+                              : 'bg-white/10 text-gray-300'
                           }`}
-                        />
+                        >
+                          <ChevronDown
+                            size={17}
+                            className={`transition-transform duration-200 ${
+                              isOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </span>
                       </button>
                       {isOpen && (
-                        <div className="px-5 pb-4 text-[13px] leading-relaxed text-muted">
+                        <div className="border-t border-white/10 px-5 py-3.5 pl-[66px] text-[13.5px] leading-relaxed text-gray-300">
                           {item.answer}
                         </div>
                       )}
                     </div>
                   );
                 })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Customer Testimonials */}
+        <section className="py-12">
+          <div className="mb-7 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div>
+              <h2 className="text-2xl font-bold text-secondary xl:text-[28px]">
+                Customer Testimonials
+              </h2>
+              <p className="mt-1 text-[13px] text-muted">
+                Real shifting, cargo, and group travel experiences across Surat
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4">
+              {reviews.length > 0 && (
+                <div className="flex items-center gap-3 rounded-2xl border border-border-light bg-white px-4 py-2.5 shadow-sm">
+                  <span className="text-xl font-bold text-secondary">{avgReviewRating}</span>
+                  <div>
+                    <div className="flex gap-0.5">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star key={i} size={13} fill="#FFB900" color="#FFB900" />
+                      ))}
+                    </div>
+                    <div className="mt-0.5 text-[11px] font-medium text-muted">
+                      Based on {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <Link
+                to={ROUTES.REVIEWS}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border-light bg-white px-4 py-2.5 text-xs font-bold text-secondary shadow-sm transition hover:border-primary hover:bg-primary/10"
+              >
+                <span>All Reviews</span>
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
+
+          {reviews.length === 0 ? (
+            <div className="rounded-3xl border border-border-light bg-white p-8 text-center shadow-sm">
+              <p className="text-sm font-semibold text-secondary">No customer reviews yet</p>
+              <p className="mt-1 text-xs text-muted">
+                Completed a tempo trip in Surat? Share your experience with others.
+              </p>
+              <div className="mt-4">
+                <Button variant="primary" size="sm" onClick={() => navigate(ROUTES.REVIEWS)}>
+                  Write a Review
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div
+              onMouseEnter={() => setIsTestimonialPaused(true)}
+              onMouseLeave={() => setIsTestimonialPaused(false)}
+            >
+              <div className="-mx-2.5 -my-3 overflow-hidden py-3">
+                <div
+                  className="flex transition-transform duration-500 ease-out"
+                  style={{
+                    transform: `translateX(-${safeTestimonialIndex * (100 / 3)}%)`,
+                  }}
+                >
+                  {reviews.map((review, idx) => {
+                    const initial = (review.reviewerName || 'H').trim().charAt(0).toUpperCase();
+                    const vehicleLabel = review.vehicleName || review.ownerName;
+                    return (
+                      <div key={review.id} className="w-1/3 shrink-0 px-2.5">
+                        <article
+                          className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-border-light bg-white p-6 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up"
+                          style={{ animationDelay: `${Math.min(idx, 2) * 90}ms` }}
+                        >
+                          <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out group-hover:scale-x-100" />
+
+                          <div>
+                            <div className="mb-4 flex items-center justify-between">
+                              <div className="inline-flex items-center gap-2 rounded-full bg-body-bg px-3 py-1">
+                                <div className="flex gap-0.5">
+                                  {Array.from({ length: review.rating }).map((_, i) => (
+                                    <Star key={i} size={13} fill="#FFB900" color="#FFB900" />
+                                  ))}
+                                </div>
+                                <span className="text-[11.5px] font-bold text-secondary">
+                                  {Number(review.rating || 5).toFixed(1)}
+                                </span>
+                              </div>
+                              <Quote size={24} className="text-primary/35 transition group-hover:text-primary" />
+                            </div>
+
+                            <p className="text-[14px] font-medium leading-relaxed text-secondary">
+                              &ldquo;{review.comment}&rdquo;
+                            </p>
+
+                            {vehicleLabel && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  review.vehicleId
+                                    ? navigate(`/tempo/${review.vehicleId}`)
+                                    : navigate(ROUTES.REVIEWS)
+                                }
+                                className="mt-4 inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-border-light bg-body-bg px-3 py-1 text-[11.5px] font-semibold text-secondary transition hover:border-primary hover:bg-primary/15"
+                              >
+                                <Truck size={12} className="shrink-0 text-primary-hover" />
+                                <span className="truncate">{vehicleLabel}</span>
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="mt-5 flex items-center justify-between border-t border-border-light pt-4">
+                            <div className="flex items-center gap-3">
+                              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-secondary shadow-sm">
+                                {initial}
+                              </span>
+                              <div>
+                                <div className="text-[13.5px] font-bold text-secondary">
+                                  {review.reviewerName}
+                                </div>
+                                <div className="flex items-center gap-1 text-[11px] font-medium text-muted">
+                                  <CheckCircle2 size={11} className="text-primary-hover" />
+                                  <span>Verified Customer</span>
+                                </div>
+                              </div>
+                            </div>
+                            <span className="text-[11px] font-medium text-muted">
+                              {review.dateLabel}
+                            </span>
+                          </div>
+                        </article>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {maxTestimonialIndex > 0 && (
+                <div className="mt-6 flex items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    aria-label="Previous testimonials"
+                    onClick={() =>
+                      setTestimonialIndex((prev) =>
+                        prev <= 0 ? maxTestimonialIndex : prev - 1
+                      )
+                    }
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border-light bg-white text-secondary shadow-sm transition hover:border-primary hover:bg-primary active:scale-95"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+
+                  <div className="flex items-center gap-1.5">
+                    {Array.from({ length: maxTestimonialIndex + 1 }).map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        aria-label={`Go to testimonial slide ${idx + 1}`}
+                        onClick={() => setTestimonialIndex(idx)}
+                        className={`h-2 cursor-pointer rounded-full border-0 p-0 transition-all ${
+                          safeTestimonialIndex === idx
+                            ? 'w-6 bg-primary'
+                            : 'w-2 bg-gray-300 hover:bg-gray-400'
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-label="Next testimonials"
+                    onClick={() =>
+                      setTestimonialIndex((prev) =>
+                        prev >= maxTestimonialIndex ? 0 : prev + 1
+                      )
+                    }
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border-light bg-white text-secondary shadow-sm transition hover:border-primary hover:bg-primary active:scale-95"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* Add Your Tempo Partner Showcase */}
+        <section className="mb-12 overflow-hidden rounded-3xl border border-border-light bg-white shadow-[0_14px_40px_rgba(17,17,17,0.06)]">
+          <div className="grid grid-cols-[1.15fr_0.85fr] items-stretch">
+            {/* Left Copy & CTAs */}
+            <div className="flex flex-col justify-center bg-gradient-to-br from-[#FFFDF5] via-white to-[#FFF7DA] p-9 xl:p-11">
+              <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/20 px-3.5 py-1 text-[11px] font-bold text-secondary">
+                <Truck size={13} className="text-primary-hover" /> Zero Commission Partner Network
+              </span>
+              <h2 className="text-3xl font-bold leading-tight text-secondary xl:text-[34px]">
+                Own a Tempo or Traveller in{' '}
+                <span className="underline decoration-primary decoration-4 underline-offset-4">
+                  Surat
+                </span>
+                ?
+              </h2>
+              <p className="mt-3 max-w-[500px] text-[14px] leading-relaxed text-muted">
+                Become a part of our growing Tempo Rental Network and receive direct customer calls for shifting, commercial cargo, and group trips.
+              </p>
+
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border-light bg-white px-3 py-1 text-xs font-semibold text-secondary shadow-xs">
+                  <CheckCircle2 size={13} className="text-primary-hover" /> 0% Trip Commission
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border-light bg-white px-3 py-1 text-xs font-semibold text-secondary shadow-xs">
+                  <CheckCircle2 size={13} className="text-primary-hover" /> Direct Customer Calls
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border-light bg-white px-3 py-1 text-xs font-semibold text-secondary shadow-xs">
+                  <CheckCircle2 size={13} className="text-primary-hover" /> Instant Toggle Control
+                </span>
+              </div>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
+                >
+                  + Add Your Tempo
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={() => navigate(ROUTES.MY_VEHICLES)}
+                >
+                  Manage My Vehicles
+                </Button>
+              </div>
+            </div>
+
+            {/* Right Visual Fleet Showcase */}
+            <div className="relative flex flex-col justify-between overflow-hidden bg-dark-surface p-7 text-white">
+              <div className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-primary/20 blur-3xl" />
+
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border-2 border-primary/60 shadow-lg">
+                <img
+                  src={VEHICLE_IMAGES.mini}
+                  alt="List your Tempo on Happy Traveller"
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                <span className="absolute left-3.5 bottom-3.5 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-[11px] font-bold text-secondary">
+                  <ShieldCheck size={13} /> Verified Owner Listing
+                </span>
+              </div>
+
+              <div className="relative mt-4 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-sm">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-secondary">
+                    <PhoneCall size={18} />
+                  </span>
+                  <div>
+                    <div className="text-[13px] font-bold text-white">100% Direct Calls</div>
+                    <div className="text-[11.5px] text-gray-400">
+                      Pause or activate your tempo anytime
+                    </div>
+                  </div>
+                </div>
+                <span className="text-xs font-bold text-primary">Free Listing</span>
               </div>
             </div>
           </div>
