@@ -22,6 +22,7 @@ import { Loader } from '../../components/common/Loader';
 import { SearchBar } from '../../components/common/SearchBar';
 import { SectionHeading } from '../../components/common/SectionHeading';
 import { VehicleCard } from '../../components/vehicle/VehicleCard';
+import { GoogleBusinessCard } from '../../components/vehicle/GoogleBusinessCard';
 import { VEHICLE_IMAGES } from '../../constants/images';
 import { FAQ_ITEMS, SURAT_AREAS, VEHICLE_CATEGORIES } from '../../constants/mockData';
 import { ROUTES } from '../../constants/routes';
@@ -113,7 +114,20 @@ const WHY_CHOOSE_ITEMS = [
 
 export function Home() {
   const navigate = useNavigate();
-  const { vehicles, vehiclesLoading, reviews, setFilters, requireMerchantAuth } = useAppContext();
+  const {
+    selectedLocation,
+    selectedCity,
+    setIsLocationPopupOpen,
+    vehicles,
+    googleBusinesses,
+    googleStatus,
+    vehiclesLoading,
+    reviews,
+    setFilters,
+    requireMerchantAuth,
+  } = useAppContext();
+
+  const locationTitle = selectedLocation.city || selectedCity;
   const [heroSearch, setHeroSearch] = useState({
     query: '',
     area: 'All Areas',
@@ -170,32 +184,61 @@ export function Home() {
 
         <div className="px-[var(--mobile-container-padding)]">
           <SectionHeading
-            title="Nearby Tempos"
+            title={`Tempo Rentals in ${locationTitle}`}
+            subtitle="Find trusted tempo rental services near your selected location."
             actionLabel="View All"
             actionTo={ROUTES.NEARBY_TEMPOS}
           />
           <div className="flex flex-col gap-3">
             {vehiclesLoading ? (
-              <Loader label="Loading nearby tempos..." />
-            ) : homeVehicles.length === 0 ? (
-              <EmptyState
-                title="No Tempos Available Yet"
-                description="Tap + Add below to list the first tempo."
-                action={
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
-                  >
-                    + Add Your Tempo
-                  </Button>
-                }
-              />
+              <Loader label={`Searching tempos in ${locationTitle}...`} />
             ) : (
               <>
-                {homeVehicles.map((vehicle) => (
-                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
-                ))}
+                {homeVehicles.length > 0 && (
+                  <>
+                    <div className="text-xs font-bold text-secondary">
+                      Happy Traveller Vehicles ({activeVehicles.length})
+                    </div>
+                    {homeVehicles.map((vehicle) => (
+                      <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                    ))}
+                  </>
+                )}
+
+                {googleBusinesses.length > 0 && (
+                  <div className="mt-2 flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-secondary">
+                        Other Nearby Rental Businesses ({googleBusinesses.length})
+                      </span>
+                      <span className="text-[10px] text-muted">Powered by Google</span>
+                    </div>
+                    {googleBusinesses.slice(0, 6).map((biz) => (
+                      <GoogleBusinessCard key={biz.id} business={biz} />
+                    ))}
+                  </div>
+                )}
+
+                {homeVehicles.length === 0 && googleBusinesses.length === 0 && (
+                  <EmptyState
+                    title="No tempo rentals found in this area."
+                    description={
+                      googleStatus?.error
+                        ? googleStatus.error
+                        : 'Try searching nearby areas or selecting another city.'
+                    }
+                    action={
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => setIsLocationPopupOpen(true)}
+                      >
+                        Change Location
+                      </Button>
+                    }
+                  />
+                )}
+
                 {activeVehicles.length > 15 && (
                   <div className="pt-2">
                     <Button
@@ -422,8 +465,8 @@ export function Home() {
         {/* Featured Nearby Tempos */}
         <section className="pb-12 pt-2">
           <SectionHeading
-            title="Featured Nearby Tempos"
-            subtitle="Direct owner phone numbers with verified ratings"
+            title={`Tempo Rentals in ${locationTitle}`}
+            subtitle="Find trusted tempo rental services near your selected location."
             actionLabel="View All Tempos"
             actionTo={ROUTES.NEARBY_TEMPOS}
           />
@@ -446,29 +489,60 @@ export function Home() {
             </div>
           )}
           {vehiclesLoading ? (
-            <Loader label="Loading featured tempos..." />
-          ) : featuredFiltered.length === 0 ? (
-            <EmptyState
-              title="No Tempos Available Yet"
-              description="Register as a merchant and add your tempo to display it here."
-              action={
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
-                >
-                  + Add Your Tempo
-                </Button>
-              }
-            />
+            <Loader label={`Searching tempos in ${locationTitle}...`} />
           ) : (
             <>
-              <div className="grid grid-cols-3 gap-5 xl:grid-cols-4">
-                {featuredFiltered.map((vehicle) => (
-                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
-                ))}
-              </div>
-              {activeVehicles.length > 15 && (
+              {featuredFiltered.length > 0 && (
+                <>
+                  <div className="mb-3 text-sm font-bold text-secondary">
+                    Happy Traveller Vehicles ({featuredFiltered.length})
+                  </div>
+                  <div className="grid grid-cols-3 gap-5 xl:grid-cols-4">
+                    {featuredFiltered.map((vehicle) => (
+                      <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {googleBusinesses.length > 0 && (
+                <div className="mt-8">
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="text-sm font-bold text-secondary">
+                      Other Nearby Rental Businesses ({googleBusinesses.length})
+                    </span>
+                    <span className="text-xs text-muted">Source: Google Places</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-5 xl:grid-cols-4">
+                    {googleBusinesses.slice(0, 6).map((biz) => (
+                      <GoogleBusinessCard key={biz.id} business={biz} />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {featuredFiltered.length === 0 && googleBusinesses.length === 0 && (
+                <EmptyState
+                  title="No tempo rentals found in this area."
+                  description={
+                    googleStatus?.error
+                      ? googleStatus.error
+                      : 'Try selecting another city or adding your tempo.'
+                  }
+                  action={
+                    <Button
+                      variant="primary"
+                      size="md"
+                      onClick={() => setIsLocationPopupOpen(true)}
+                    >
+                      Change Location
+                    </Button>
+                  }
+                />
+              )}
+            </>
+          )}
+          {activeVehicles.length > 15 && (
                 <div className="mt-6 flex justify-center">
                   <Button
                     variant="outline"
@@ -479,8 +553,6 @@ export function Home() {
                   </Button>
                 </div>
               )}
-            </>
-          )}
         </section>
 
         {/* Tempo Rental Across Surat */}

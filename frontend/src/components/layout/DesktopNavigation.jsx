@@ -3,6 +3,7 @@ import { Truck } from 'lucide-react';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 import { Button } from '../common/Button';
+import { LocationSelector } from '../common/LocationSelector';
 
 export function DesktopNavigation() {
   const navigate = useNavigate();
@@ -49,13 +50,16 @@ export function DesktopNavigation() {
           ))}
         </nav>
 
-        <Button
-          variant="primary"
-          size="md"
-          onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
-        >
-          + Add Your Tempo
-        </Button>
+        <div className="flex items-center gap-3">
+          <LocationSelector lightText={false} />
+          <Button
+            variant="primary"
+            size="md"
+            onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
+          >
+            + Add Your Tempo
+          </Button>
+        </div>
       </div>
     </header>
   );

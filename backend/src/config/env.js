@@ -35,6 +35,14 @@ const env = {
     pass: process.env.SMTP_PASS || '',
     from: process.env.SMTP_FROM || process.env.SMTP_USER || 'Happy Traveller Admin <codelock2021@gmail.com>',
   },
+  google: {
+    mapsApiKey: (process.env.GOOGLE_MAPS_API_KEY || '').trim(),
+    placesApiKey: (process.env.GOOGLE_PLACES_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '').trim(),
+  },
+  search: {
+    defaultRadiusKm: Number(process.env.DEFAULT_SEARCH_RADIUS_KM) || 15,
+    minDbResultsBeforeFallback: Number(process.env.MIN_DB_RESULTS_BEFORE_FALLBACK) || 5,
+  },
 };
 
 module.exports = env;
