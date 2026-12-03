@@ -35,4 +35,19 @@ export const FAQ_ITEMS = [
     answer:
       'Tap the center + button (or Add Your Tempo in the header), login or register as a merchant, enter your vehicle details, and submit.',
   },
+  {
+    question: 'How are tempo fares and pickup timings decided?',
+    answer:
+      'You discuss the route, load or seating needs, pickup time, and exact fare directly with the tempo owner on call before confirming your trip.',
+  },
+  {
+    question: 'Which areas of Surat are covered?',
+    answer:
+      'Tempos are available across Adajan, Udhna, Varachha, Katargam, Vesu, Piplod, and nearby Surat zones.',
+  },
+  {
+    question: 'Can I check customer reviews before calling?',
+    answer:
+      'Yes. Every tempo listing displays verified star ratings and real reviews from previous local Surat customers.',
+  },
 ];
