@@ -107,7 +107,7 @@ export function Settings() {
         <button
           type="button"
           className="flex w-full cursor-pointer items-center justify-between border-0 border-b border-border-light bg-white px-4 py-3.5 text-left text-[13px] font-medium text-secondary"
-          onClick={() => setActiveModal('about')}
+          onClick={() => navigate(ROUTES.ABOUT)}
         >
           <span className="flex items-center gap-3">
             <Info size={18} />
@@ -206,16 +206,6 @@ export function Settings() {
       </Modal>
 
       {/* Info Modals */}
-      <Modal
-        open={activeModal === 'about'}
-        title="About Happy Traveller"
-        onClose={() => setActiveModal(null)}
-      >
-        <p className="text-sm leading-relaxed text-gray-700">
-          Happy Traveller – Tempo Rental Near You connects customers in Surat, Gujarat directly with local tempo owners for goods shifting, commercial transport, and family group travel.
-        </p>
-      </Modal>
-
       <Modal
         open={activeModal === 'contact'}
         title="Contact Us"
