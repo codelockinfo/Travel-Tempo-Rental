@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+frontend/dist/
+
+# Environment files
+.env
+frontend/.env
+backend/.env
+
+# Uploads (keep .gitkeep)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
