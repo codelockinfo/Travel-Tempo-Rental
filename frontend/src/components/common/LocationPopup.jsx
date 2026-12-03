@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader2, MapPin, Navigation, Search, X } from 'lucide-react';
-import { SURAT_AREAS } from '../../constants/mockData';
 import { useAppContext } from '../../context/AppContext';
+import { fetchLocationAutocomplete, selectPlaceLocation } from '../../services/locationService';
 
 async function reverseGeocode(lat, lon) {
   const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(
@@ -11,36 +11,99 @@ async function reverseGeocode(lat, lon) {
   if (!response.ok) throw new Error('Unable to resolve address from coordinates');
   const data = await response.json();
   const addr = data.address || {};
-  const shortLabel =
-    [addr.suburb || addr.neighbourhood || addr.road, addr.city || addr.town || addr.state_district]
-      .filter(Boolean)
-      .join(', ') || data.display_name;
-
+  const area = addr.suburb || addr.neighbourhood || addr.road || '';
+  const city = addr.city || addr.town || addr.state_district || '';
+  const state = addr.state || '';
   return {
     fullAddress: data.display_name || `${lat.toFixed(5)}, ${lon.toFixed(5)}`,
-    shortLabel: shortLabel || 'Current Location',
+    area,
+    city: city || area,
+    state,
+    country: addr.country || 'India',
+    shortLabel: [area, city].filter(Boolean).join(', ') || data.display_name,
   };
+}
+
+function HighlightedText({ text, query }) {
+  if (!query.trim()) return <span>{text}</span>;
+  const escaped = query.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const parts = String(text).split(new RegExp(`(${escaped})`, 'gi'));
+  return (
+    <span>
+      {parts.map((part, i) =>
+        part.toLowerCase() === query.trim().toLowerCase() ? (
+          <strong key={i} className="font-bold text-blue-600">
+            {part}
+          </strong>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </span>
+  );
 }
 
 export function LocationPopup() {
   const {
     isLocationPopupOpen,
     setIsLocationPopupOpen,
-    setSelectedCity,
+    updateSelectedLocation,
     currentAddress,
     setCurrentAddress,
   } = useAppContext();
 
   const [query, setQuery] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [acLoading, setAcLoading] = useState(false);
+  const [acError, setAcError] = useState('');
+  const [selectingPlace, setSelectingPlace] = useState(false);
   const [gpsLoading, setGpsLoading] = useState(false);
   const [gpsError, setGpsError] = useState('');
+  const sessionTokenRef = useRef('');
 
-  const areaSuggestions = useMemo(() => {
-    const base = SURAT_AREAS.filter((a) => a !== 'All Areas').map((a) => `${a}, Surat, Gujarat`);
-    if (!query.trim()) return [];
-    const q = query.toLowerCase();
-    return base.filter((item) => item.toLowerCase().includes(q));
-  }, [query]);
+  useEffect(() => {
+    if (isLocationPopupOpen && !sessionTokenRef.current) {
+      sessionTokenRef.current =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `sess_${Date.now()}`;
+    }
+    if (!isLocationPopupOpen) {
+      sessionTokenRef.current = '';
+      setSuggestions([]);
+      setAcError('');
+    }
+  }, [isLocationPopupOpen]);
+
+  // Debounced Google Places Autocomplete (New) after 2-3 chars
+  useEffect(() => {
+    if (!isLocationPopupOpen) return undefined;
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      setSuggestions([]);
+      setAcError('');
+      return undefined;
+    }
+
+    const timer = setTimeout(async () => {
+      setAcLoading(true);
+      setAcError('');
+      try {
+        const res = await fetchLocationAutocomplete({
+          input: trimmed,
+          sessionToken: sessionTokenRef.current,
+        });
+        setSuggestions(res?.data?.suggestions || []);
+      } catch (err) {
+        setSuggestions([]);
+        setAcError(err.message || 'Unable to load location suggestions');
+      } finally {
+        setAcLoading(false);
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [query, isLocationPopupOpen]);
 
   const detectCurrentLocation = (closeOnSuccess = false) => {
     if (!navigator.geolocation) {
@@ -58,14 +121,30 @@ export function LocationPopup() {
           const resolved = await reverseGeocode(latitude, longitude);
           setCurrentAddress(resolved.fullAddress);
           if (closeOnSuccess) {
-            setSelectedCity(resolved.shortLabel);
+            updateSelectedLocation({
+              name: resolved.shortLabel,
+              city: resolved.city,
+              area: resolved.area,
+              state: resolved.state,
+              country: resolved.country,
+              formattedAddress: resolved.fullAddress,
+              latitude,
+              longitude,
+            });
             setIsLocationPopupOpen(false);
           }
         } catch {
           const fallback = `${position.coords.latitude.toFixed(5)}, ${position.coords.longitude.toFixed(5)}`;
           setCurrentAddress(fallback);
           if (closeOnSuccess) {
-            setSelectedCity(fallback);
+            updateSelectedLocation({
+              name: fallback,
+              city: '',
+              area: '',
+              formattedAddress: fallback,
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
+            });
             setIsLocationPopupOpen(false);
           }
         } finally {
@@ -98,18 +177,61 @@ export function LocationPopup() {
 
   if (!isLocationPopupOpen) return null;
 
-  const handleSelectManual = (addressText) => {
-    if (!addressText.trim()) return;
-    setSelectedCity(addressText.trim());
-    setIsLocationPopupOpen(false);
+  const handleSelectSuggestion = async (suggestion) => {
+    setSelectingPlace(true);
+    setAcError('');
+    try {
+      const res = await selectPlaceLocation({
+        placeId: suggestion.placeId,
+        sessionToken: sessionTokenRef.current,
+      });
+      const loc = res?.data?.location;
+      if (loc) {
+        updateSelectedLocation(loc);
+        sessionTokenRef.current = '';
+        setQuery('');
+        setIsLocationPopupOpen(false);
+      }
+    } catch (err) {
+      setAcError(err.message || 'Failed to select location');
+    } finally {
+      setSelectingPlace(false);
+    }
+  };
+
+  const handleSelectManual = async (text) => {
+    const clean = text.trim();
+    if (!clean) return;
+    const parts = clean.split(',').map((p) => p.trim()).filter(Boolean);
+    const city = parts.length >= 2 ? parts[1] : parts[0];
+    const area = parts.length >= 2 ? parts[0] : '';
+
+    updateSelectedLocation({
+      name: clean,
+      city,
+      area,
+      state: '',
+      country: 'India',
+      formattedAddress: `${clean}, India`,
+      latitude: null,
+      longitude: null,
+    });
     setQuery('');
+    setIsLocationPopupOpen(false);
   };
 
   const handleUseDetectedAddress = () => {
     if (!currentAddress) return;
     const parts = currentAddress.split(',').map((s) => s.trim()).filter(Boolean);
     const short = parts.length >= 2 ? `${parts[0]}, ${parts[1]}` : currentAddress;
-    setSelectedCity(short);
+    updateSelectedLocation({
+      name: short,
+      city: parts[1] || parts[0] || '',
+      area: parts[0] || '',
+      formattedAddress: currentAddress,
+      latitude: null,
+      longitude: null,
+    });
     setIsLocationPopupOpen(false);
   };
 
@@ -148,7 +270,11 @@ export function LocationPopup() {
           className="mb-3 flex items-center gap-2.5 rounded-xl border-[1.5px] border-blue-500 bg-white px-3.5 py-2.5"
           onSubmit={(e) => {
             e.preventDefault();
-            if (query.trim()) handleSelectManual(query);
+            if (suggestions.length > 0) {
+              handleSelectSuggestion(suggestions[0]);
+            } else if (query.trim()) {
+              handleSelectManual(query);
+            }
           }}
         >
           <Search size={18} className="shrink-0 text-gray-400" />
@@ -160,30 +286,52 @@ export function LocationPopup() {
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
           />
+          {(acLoading || selectingPlace) && (
+            <Loader2 size={16} className="shrink-0 animate-spin text-blue-600" />
+          )}
         </form>
 
-        {/* Manual Search Suggestions */}
-        {query.trim() && (
+        {/* Google Places Autocomplete Suggestions */}
+        {acError && (
+          <div className="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            {acError}
+          </div>
+        )}
+
+        {query.trim().length >= 2 && !acLoading && (
           <div className="mb-3 flex flex-col overflow-hidden rounded-xl border border-border-light">
-            <button
-              type="button"
-              className="flex w-full cursor-pointer items-center gap-2 border-0 border-b border-border-light bg-white px-3 py-2.5 text-left text-xs text-secondary hover:bg-gray-50"
-              onClick={() => handleSelectManual(query)}
-            >
-              <MapPin size={15} className="shrink-0 text-blue-600" />
-              <span>Use &ldquo;{query.trim()}&rdquo;</span>
-            </button>
-            {areaSuggestions.map((area) => (
-              <button
-                key={area}
-                type="button"
-                className="flex w-full cursor-pointer items-center gap-2 border-0 border-b border-border-light bg-white px-3 py-2.5 text-left text-xs text-secondary last:border-b-0 hover:bg-gray-50"
-                onClick={() => handleSelectManual(area)}
-              >
-                <MapPin size={15} className="shrink-0 text-gray-500" />
-                <span>{area}</span>
-              </button>
-            ))}
+            {suggestions.length > 0 ? (
+              suggestions.map((s) => (
+                <button
+                  key={s.placeId}
+                  type="button"
+                  disabled={selectingPlace}
+                  className="flex w-full cursor-pointer items-start gap-2.5 border-0 border-b border-border-light bg-white px-3 py-2.5 text-left last:border-b-0 hover:bg-blue-50/40"
+                  onClick={() => handleSelectSuggestion(s)}
+                >
+                  <MapPin size={15} className="mt-0.5 shrink-0 text-blue-600" />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-medium text-secondary">
+                      <HighlightedText text={s.mainText || s.fullText} query={query} />
+                    </div>
+                    {s.secondaryText && (
+                      <div className="truncate text-[11px] text-muted">{s.secondaryText}</div>
+                    )}
+                  </div>
+                </button>
+              ))
+            ) : (
+              <div className="bg-white px-3 py-2.5 text-xs text-muted">
+                No Google suggestions found.{' '}
+                <button
+                  type="button"
+                  onClick={() => handleSelectManual(query)}
+                  className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-blue-600 underline"
+                >
+                  Search &ldquo;{query.trim()}&rdquo;
+                </button>
+              </div>
+            )}
           </div>
         )}
 

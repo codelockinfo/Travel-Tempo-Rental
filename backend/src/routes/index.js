@@ -6,6 +6,9 @@ const vehicleTypeRoutes = require('./vehicleTypeRoutes');
 const siteSettingsRoutes = require('./siteSettingsRoutes');
 const merchantAuthRoutes = require('./merchantAuthRoutes');
 const reviewRoutes = require('./reviewRoutes');
+const locationRoutes = require('./locationRoutes');
+const tempoRoutes = require('./tempoRoutes');
+const placesRoutes = require('./placesRoutes');
 
 const router = express.Router();
 
@@ -16,5 +19,8 @@ router.use('/vehicle-types', vehicleTypeRoutes);
 router.use('/settings', siteSettingsRoutes);
 router.use('/merchants', merchantAuthRoutes);
 router.use('/reviews', reviewRoutes);
+router.use('/locations', locationRoutes);
+router.use('/tempos', tempoRoutes);
+router.use('/places', placesRoutes);
 
 module.exports = router;
