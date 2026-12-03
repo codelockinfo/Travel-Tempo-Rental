@@ -8,7 +8,7 @@ import { Select } from '../../components/common/Select';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { VehicleCard } from '../../components/vehicle/VehicleCard';
 import { VehicleCategoryCard } from '../../components/vehicle/VehicleCategoryCard';
-import { SURAT_AREAS, VEHICLE_CATEGORIES } from '../../constants/mockData';
+import { SURAT_AREAS } from '../../constants/mockData';
 import { useAppContext } from '../../context/AppContext';
 
 const RATING_OPTIONS = [
@@ -22,10 +22,18 @@ export function SearchFilter() {
   const [draft, setDraft] = useState(filters);
   const [applied, setApplied] = useState(filters);
 
+  const dbVehicleCategories = useMemo(() => {
+    const names = vehicles
+      .filter((v) => v.status === 'Active')
+      .map((v) => v.vehicleName)
+      .filter(Boolean);
+    return ['All', ...Array.from(new Set(names))];
+  }, [vehicles]);
+
   const results = useMemo(() => {
     return vehicles.filter((v) => {
       if (v.status !== 'Active') return false;
-      if (applied.vehicleType !== 'All' && v.vehicleType !== applied.vehicleType) return false;
+      if (applied.vehicleType !== 'All' && v.vehicleName !== applied.vehicleType) return false;
       if (applied.area !== 'All Areas' && v.area !== applied.area) return false;
       if (applied.minRating > 0 && v.rating < applied.minRating) return false;
       if (applied.query.trim()) {
@@ -69,7 +77,7 @@ export function SearchFilter() {
         <div className="mb-3.5 flex flex-col gap-1.5">
           <span className="text-xs font-semibold text-secondary">Vehicle Type</span>
           <div className="flex flex-wrap items-center gap-2">
-            {VEHICLE_CATEGORIES.map((type) => (
+            {dbVehicleCategories.map((type) => (
               <VehicleCategoryCard
                 key={type}
                 label={type}
