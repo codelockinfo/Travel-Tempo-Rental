@@ -15,6 +15,26 @@ const env = {
     name: process.env.DB_NAME || 'travel_tempo_rental',
     connectionLimit: Number(process.env.DB_CONNECTION_LIMIT) || 10,
   },
+  admin: {
+    defaultEmail: (process.env.ADMIN_DEFAULT_EMAIL || 'codelock2021@gmail.com').trim().toLowerCase(),
+  },
+  jwt: {
+    secret: process.env.JWT_SECRET || 'happy_traveller_dev_secret',
+    expiresIn: process.env.JWT_EXPIRES_IN || '1d',
+  },
+  otp: {
+    mode: (process.env.OTP_MODE || 'test').trim().toLowerCase(),
+    testOtp: String(process.env.TEST_OTP || '123456').trim(),
+    expiryMinutes: Number(process.env.OTP_EXPIRY_MINUTES) || 5,
+  },
+  smtp: {
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: Number(process.env.SMTP_PORT) || 587,
+    secure: process.env.SMTP_SECURE === 'true',
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.SMTP_FROM || process.env.SMTP_USER || 'Happy Traveller Admin <codelock2021@gmail.com>',
+  },
 };
 
 module.exports = env;

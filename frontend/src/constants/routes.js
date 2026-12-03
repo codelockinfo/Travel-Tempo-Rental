@@ -9,4 +9,9 @@ export const ROUTES = {
   ADD_TEMPO: '/add-tempo',
   MY_VEHICLES: '/my-vehicles',
   SETTINGS: '/settings',
+  ADMIN: '/admin',
+  ADMIN_LOGIN: '/admin/login',
+  ADMIN_DASHBOARD: '/admin/dashboard',
+  ADMIN_MERCHANTS: '/admin/merchants',
+  ADMIN_MERCHANT_VIEW: '/admin/merchants/:id',
 };

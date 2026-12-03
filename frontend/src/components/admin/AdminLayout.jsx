@@ -1,0 +1,202 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Shield,
+  Truck,
+  Users,
+  X,
+} from 'lucide-react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { ROUTES } from '../../constants/routes';
+import { APP_CONFIG } from '../../constants/appConfig';
+import { clearAdminSession, getStoredAdmin } from '../../services/adminService';
+
+const ADMIN_NAV_ITEMS = [
+  { to: ROUTES.ADMIN_DASHBOARD, label: 'Dashboard', icon: LayoutDashboard },
+  { to: ROUTES.ADMIN_MERCHANTS, label: 'Merchant', icon: Users },
+];
+
+export function AdminLayout({ title, subtitle, actions, children }) {
+  const navigate = useNavigate();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileRef = useRef(null);
+  const admin = getStoredAdmin();
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleLogout = () => {
+    clearAdminSession();
+    navigate(ROUTES.ADMIN_LOGIN, { replace: true });
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F5F6F8] text-[#111111] lg:flex lg:h-screen lg:overflow-hidden">
+      {/* Mobile Sidebar Backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Fixed Dark Sidebar (Does not scroll; Profile & Logout anchored at bottom) */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex h-full w-60 shrink-0 flex-col bg-[#111111] text-white transition-transform duration-200 lg:static lg:h-screen lg:translate-x-0 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFB900] text-[#111111]">
+              <Truck className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold leading-tight text-white">
+                {APP_CONFIG.appName}
+              </p>
+              <p className="text-[10px] font-medium uppercase tracking-wider text-gray-400">
+                Admin Panel
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            className="rounded-lg p-1.5 text-gray-400 hover:bg-white/10 lg:hidden"
+            aria-label="Close sidebar"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-1 p-3.5">
+          {ADMIN_NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              onClick={() => setSidebarOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-[#FFB900] text-[#111111]'
+                    : 'text-gray-300 hover:bg-white/10 hover:text-white'
+                }`
+              }
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        {/* Bottom Sidebar Profile & Logout */}
+        <div className="border-t border-white/10 p-3.5">
+          <div className="mb-2.5 flex items-center gap-2.5 rounded-xl bg-white/5 px-3 py-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFB900]/20 text-[#FFB900]">
+              <Shield className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-medium text-white">
+                {admin?.name || 'Admin'}
+              </p>
+              <p className="truncate text-[11px] font-normal text-gray-400">
+                {admin?.email || APP_CONFIG.adminDefaultEmail}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-gray-200 transition-colors hover:border-red-400/40 hover:bg-red-500/15 hover:text-red-300"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Logout
+          </button>
+        </div>
+      </aside>
+
+      {/* Scrollable Main Content Column */}
+      <div className="flex min-w-0 flex-1 flex-col lg:h-screen lg:overflow-y-auto">
+        <header className="sticky top-0 z-20 border-b border-gray-200 bg-white px-5 py-3.5 sm:px-7">
+          <div className="flex w-full items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(true)}
+                className="rounded-xl border border-gray-200 p-2 text-gray-600 hover:bg-gray-50 lg:hidden"
+                aria-label="Open menu"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
+              <div>
+                <h1 className="text-lg font-semibold text-[#111111]">{title}</h1>
+                {subtitle && <p className="text-xs font-normal text-gray-500">{subtitle}</p>}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              {actions && <div className="hidden items-center gap-2 sm:flex">{actions}</div>}
+
+              {/* Top-Right Admin Profile Dropdown */}
+              <div className="relative" ref={profileRef}>
+                <button
+                  type="button"
+                  onClick={() => setProfileMenuOpen((v) => !v)}
+                  className="flex items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 text-left transition-colors hover:bg-gray-50"
+                >
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFB900]/20 text-[#111111]">
+                    <Shield className="h-4 w-4" />
+                  </div>
+                  <div className="hidden sm:block">
+                    <p className="text-xs font-medium leading-tight text-[#111111]">
+                      {admin?.name || 'Admin'}
+                    </p>
+                    <p className="text-[11px] font-normal text-gray-500">
+                      {admin?.email || APP_CONFIG.adminDefaultEmail}
+                    </p>
+                  </div>
+                  <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
+                </button>
+
+                {profileMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-gray-200 bg-white p-2 shadow-lg">
+                    <div className="border-b border-gray-100 px-3 py-2 sm:hidden">
+                      <p className="text-xs font-medium text-[#111111]">
+                        {admin?.name || 'Admin'}
+                      </p>
+                      <p className="truncate text-[11px] text-gray-500">
+                        {admin?.email || APP_CONFIG.adminDefaultEmail}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-50"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      Logout
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main className="w-full flex-1 px-5 py-5 sm:px-7">{children}</main>
+      </div>
+    </div>
+  );
+}

@@ -3,22 +3,31 @@
 
 USE travel_tempo_rental;
 
--- Insert Demo Users (Tempo Owners & Customers in Surat)
-INSERT INTO users (id, name, mobile_number, email, profile_image, address, city, area, latitude, longitude)
+-- Insert Demo Merchants (Tempo Owners)
+INSERT INTO merchants (id, name, mobile_number, email, status, profile_image, address, city, area, latitude, longitude, created_at)
 VALUES
-  (1, 'Rajesh Patel', '+919825011223', 'rajesh.patel@happytraveller.in', '/uploads/users/rajesh.jpg', '14, Ambika Nagar Society, Near Varachha Road', 'Surat', 'Varachha', 21.2145000, 72.8594000),
-  (2, 'Mahesh Desai', '+919879144556', 'mahesh.desai@happytraveller.in', '/uploads/users/mahesh.jpg', 'Shop 5, Shivalik Complex, Canal Road', 'Surat', 'Adajan', 21.1959000, 72.7933000),
-  (3, 'Kiran Solanki', '+919724088990', 'kiran.solanki@happytraveller.in', '/uploads/users/kiran.jpg', '22, Gayatri Krupa, Near Udhna Darwaja', 'Surat', 'Udhna', 21.1702000, 72.8311000),
-  (4, 'Neha Mehta', '+919909033445', 'neha.mehta@gmail.com', '/uploads/users/neha.jpg', 'B-402, Vesu Heights, VIP Road', 'Surat', 'Vesu', 21.1418000, 72.7709000),
-  (5, 'Bhavesh Parmar', '+919824577661', 'bhavesh.parmar@gmail.com', '/uploads/users/bhavesh.jpg', '8, Shyam Park, Katargam Main Road', 'Surat', 'Katargam', 21.2266000, 72.8312000)
+  (1, 'Rajesh Patel', '+919825011223', 'rajesh.patel@happytraveller.in', 'active', '/uploads/users/rajesh.jpg', '14, Ambika Nagar Society, Near Varachha Road', 'Surat', 'Varachha', 21.2145000, 72.8594000, DATE_SUB(NOW(), INTERVAL 18 DAY)),
+  (2, 'Mahesh Desai', '+919879144556', 'mahesh.desai@happytraveller.in', 'active', '/uploads/users/mahesh.jpg', 'Shop 5, Shivalik Complex, Canal Road', 'Surat', 'Adajan', 21.1959000, 72.7933000, DATE_SUB(NOW(), INTERVAL 10 DAY)),
+  (3, 'Kiran Solanki', '+919724088990', 'kiran.solanki@happytraveller.in', 'active', '/uploads/users/kiran.jpg', '22, Gayatri Krupa, Near Udhna Darwaja', 'Surat', 'Udhna', 21.1702000, 72.8311000, DATE_SUB(NOW(), INTERVAL 3 DAY)),
+  (7, 'Suresh Jadeja', '+919898112233', 'suresh.jadeja@happytraveller.in', 'blocked', NULL, '10, Shantinagar, Pandesara GIDC', 'Surat', 'Pandesara', 21.1502000, 72.8285000, NOW())
 ON DUPLICATE KEY UPDATE
   name = VALUES(name),
   email = VALUES(email),
+  status = VALUES(status),
   city = VALUES(city),
-  area = VALUES(area);
+  area = VALUES(area),
+  created_at = VALUES(created_at);
+
+-- Insert Default Admin
+INSERT INTO admins (id, name, email, status)
+VALUES
+  (1, 'Happy Traveller Admin', 'codelock2021@gmail.com', 'active')
+ON DUPLICATE KEY UPDATE
+  name = VALUES(name),
+  status = VALUES(status);
 
 -- Insert Demo Vehicles (Tempos in Surat, Gujarat)
-INSERT INTO vehicles (id, user_id, vehicle_name, vehicle_type, vehicle_number, vehicle_capacity, description, vehicle_photos, city, area, address, latitude, longitude, status)
+INSERT INTO vehicles (id, merchant_id, vehicle_name, vehicle_type, vehicle_number, vehicle_capacity, description, vehicle_photos, city, area, address, latitude, longitude, status, created_at)
 VALUES
   (
     1,
@@ -34,7 +43,8 @@ VALUES
     'Near Hirabaug Circle, Varachha Road, Surat',
     21.2158000,
     72.8610000,
-    'active'
+    'active',
+    DATE_SUB(NOW(), INTERVAL 18 DAY)
   ),
   (
     2,
@@ -50,7 +60,8 @@ VALUES
     'Near Gujarat Gas Circle, Adajan, Surat',
     21.1965000,
     72.7945000,
-    'active'
+    'active',
+    DATE_SUB(NOW(), INTERVAL 10 DAY)
   ),
   (
     3,
@@ -66,7 +77,8 @@ VALUES
     'Near Udhna Railway Station, Udhna, Surat',
     21.1695000,
     72.8325000,
-    'active'
+    'active',
+    DATE_SUB(NOW(), INTERVAL 3 DAY)
   ),
   (
     4,
@@ -82,20 +94,41 @@ VALUES
     'Dumas Road, Near VR Mall, Piplod, Surat',
     21.1539000,
     72.7832000,
-    'active'
+    'active',
+    DATE_SUB(NOW(), INTERVAL 1 DAY)
+  ),
+  (
+    5,
+    7,
+    'Mahindra Supro Cargo Tempo',
+    'Goods Tempo',
+    'GJ-05-AT-6789',
+    '1000 Kg',
+    'Heavy-duty commercial goods carrier available across Pandesara and Sachin GIDC.',
+    JSON_ARRAY('/uploads/vehicles/supro-1.jpg'),
+    'Surat',
+    'Pandesara',
+    'Near Pandesara GIDC Main Gate, Surat',
+    21.1510000,
+    72.8290000,
+    'inactive',
+    NOW()
   )
 ON DUPLICATE KEY UPDATE
   vehicle_name = VALUES(vehicle_name),
   vehicle_type = VALUES(vehicle_type),
-  status = VALUES(status);
+  status = VALUES(status),
+  created_at = VALUES(created_at);
 
 -- Insert Demo Reviews
-INSERT INTO reviews (id, user_id, vehicle_id, rating, review_text, review_image)
+INSERT INTO reviews (id, vehicle_id, reviewer_name, reviewer_mobile, rating, review_text, review_image)
 VALUES
-  (1, 4, 1, 5, 'Booked for our family Saputara trip. Clean interior, cold AC, and Rajeshbhai drove very safely.', NULL),
-  (2, 5, 2, 5, 'Urbania was super comfortable for our 2-day Gir trip. Punctual pickup from Adajan.', '/uploads/reviews/review-urbania.jpg'),
-  (3, 4, 3, 4, 'Quick and affordable shifting service from Vesu to Ring Road. Helpful driver.', NULL),
-  (4, 5, 4, 5, 'Great 26-seater tempo for our community picnic. Sound system and seating were top notch.', NULL)
+  (1, 1, 'Neha Mehta', '+919909033445', 5, 'Booked for our family Saputara trip. Clean interior, cold AC, and Rajeshbhai drove very safely.', NULL),
+  (2, 2, 'Bhavesh Parmar', '+919824577661', 5, 'Urbania was super comfortable for our 2-day Gir trip. Punctual pickup from Adajan.', '/uploads/reviews/review-urbania.jpg'),
+  (3, 3, 'Neha Mehta', '+919909033445', 4, 'Quick and affordable shifting service from Vesu to Ring Road. Helpful driver.', NULL),
+  (4, 4, 'Bhavesh Parmar', '+919824577661', 5, 'Great 26-seater tempo for our community picnic. Sound system and seating were top notch.', NULL)
 ON DUPLICATE KEY UPDATE
+  reviewer_name = VALUES(reviewer_name),
+  reviewer_mobile = VALUES(reviewer_mobile),
   rating = VALUES(rating),
   review_text = VALUES(review_text);

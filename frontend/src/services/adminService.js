@@ -1,0 +1,94 @@
+import axios from 'axios';
+import { APP_CONFIG } from '../constants/appConfig';
+
+const ADMIN_TOKEN_KEY = 'ht_admin_token';
+const ADMIN_USER_KEY = 'ht_admin_user';
+
+const adminClient = axios.create({
+  baseURL: `${APP_CONFIG.apiBaseUrl}/admin`,
+  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+adminClient.interceptors.request.use((config) => {
+  const token = getAdminToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+adminClient.interceptors.response.use(
+  (response) => response.data,
+  (error) => {
+    const status = error.response?.status;
+    if (status === 401) {
+      clearAdminSession();
+    }
+    const message = error.response?.data?.message || error.message || 'Request failed';
+    const err = new Error(message);
+    err.status = status;
+    return Promise.reject(err);
+  }
+);
+
+export function getAdminToken() {
+  return localStorage.getItem(ADMIN_TOKEN_KEY);
+}
+
+export function getStoredAdmin() {
+  try {
+    const raw = localStorage.getItem(ADMIN_USER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveAdminSession(token, admin) {
+  localStorage.setItem(ADMIN_TOKEN_KEY, token);
+  localStorage.setItem(ADMIN_USER_KEY, JSON.stringify(admin));
+}
+
+export function clearAdminSession() {
+  localStorage.removeItem(ADMIN_TOKEN_KEY);
+  localStorage.removeItem(ADMIN_USER_KEY);
+}
+
+// Auth
+export function sendAdminOtp(email) {
+  return adminClient.post('/auth/send-otp', { email });
+}
+
+export function verifyAdminOtp(email, otp) {
+  return adminClient.post('/auth/verify-otp', { email, otp });
+}
+
+export function fetchAdminMe() {
+  return adminClient.get('/auth/me');
+}
+
+// Dashboard
+export function fetchAdminDashboard(range = 'all') {
+  return adminClient.get('/dashboard', { params: { range } });
+}
+
+// Merchants (View + Block/Unblock only)
+export function fetchAdminMerchants(params = {}) {
+  return adminClient.get('/merchants', { params });
+}
+
+export function fetchAdminMerchantById(id) {
+  return adminClient.get(`/merchants/${id}`);
+}
+
+export function updateAdminMerchantStatus(id, status) {
+  return adminClient.patch(`/merchants/${id}/status`, { status });
+}
+
+// Merchant Tempos (View only)
+export function fetchAdminTempoById(id) {
+  return adminClient.get(`/tempos/${id}`);
+}
