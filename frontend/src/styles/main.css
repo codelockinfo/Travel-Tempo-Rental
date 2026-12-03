@@ -24,8 +24,32 @@
   }
 }
 
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-left {
+  animation: marqueeScroll 32s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marqueeScroll 36s linear infinite reverse;
+}
+
+.group\/marquee:hover .animate-marquee-left,
+.group\/marquee:hover .animate-marquee-right {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-slide-up {
+  .animate-fade-slide-up,
+  .animate-marquee-left,
+  .animate-marquee-right {
     animation: none;
   }
 }

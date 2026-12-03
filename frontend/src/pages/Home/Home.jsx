@@ -1,19 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   HelpCircle,
   MapPin,
+  Pencil,
   Phone,
   PhoneCall,
   Quote,
   Search,
   ShieldCheck,
   Star,
+  ThumbsUp,
   Truck,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -26,6 +26,7 @@ import { SearchBar } from '../../components/common/SearchBar';
 import { SectionHeading } from '../../components/common/SectionHeading';
 import { VehicleCard } from '../../components/vehicle/VehicleCard';
 import { VEHICLE_IMAGES } from '../../constants/images';
+import { APP_CONFIG } from '../../constants/appConfig';
 import { FAQ_ITEMS, SURAT_AREAS, VEHICLE_CATEGORIES } from '../../constants/mockData';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
@@ -55,12 +56,6 @@ const POPULAR_CATEGORIES = [
     useCase: 'Comfortable group travel for family tours, picnics & weddings.',
     image: VEHICLE_IMAGES.traveller,
   },
-];
-
-const HEAVY_CARRIER_SIZES = [
-  { name: '12 Ft', capacity: '1500 Kg' },
-  { name: '14 Ft', capacity: '2000 Kg' },
-  { name: '17 Ft', capacity: '2500 Kg+' },
 ];
 
 const SURAT_AREA_HUBS = [
@@ -116,8 +111,6 @@ export function Home() {
   });
   const [featuredCategory, setFeaturedCategory] = useState('All');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
-  const [testimonialIndex, setTestimonialIndex] = useState(0);
-  const [isTestimonialPaused, setIsTestimonialPaused] = useState(false);
 
   const activeVehicles = vehicles.filter((v) => v.status === 'Active');
   const homeVehicles = activeVehicles.slice(0, 15);
@@ -126,19 +119,28 @@ export function Home() {
       ? homeVehicles
       : homeVehicles.filter((v) => v.vehicleType === featuredCategory);
   const featuredTabs = ['All', ...new Set(homeVehicles.map((v) => v.vehicleType).filter(Boolean))];
-  const avgReviewRating = reviews.length
-    ? (reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / reviews.length).toFixed(1)
-    : '5.0';
-  const maxTestimonialIndex = Math.max(0, reviews.length - 3);
-  const safeTestimonialIndex = Math.min(testimonialIndex, maxTestimonialIndex);
 
-  useEffect(() => {
-    if (maxTestimonialIndex <= 0 || isTestimonialPaused) return undefined;
-    const timer = setInterval(() => {
-      setTestimonialIndex((prev) => (prev >= maxTestimonialIndex ? 0 : prev + 1));
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [maxTestimonialIndex, isTestimonialPaused]);
+  const totalReviews = reviews.length;
+  const avgReviewRating = totalReviews
+    ? (reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / totalReviews).toFixed(1)
+    : '5.0';
+  const fourPlusCount = reviews.filter((r) => Number(r.rating || 5) >= 4).length;
+  const fourPlusPercent = totalReviews ? Math.round((fourPlusCount / totalReviews) * 100) : 100;
+  const ratingDistribution = [5, 4, 3, 2, 1].map((star) => ({
+    star,
+    count: reviews.filter((r) => Math.round(Number(r.rating || 5)) === star).length,
+  }));
+  const ringRadius = 42;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset =
+    ringCircumference - (Math.min(5, Math.max(0, Number(avgReviewRating))) / 5) * ringCircumference;
+  const rowTwoReviews =
+    reviews.length > 1
+      ? [
+          ...reviews.slice(Math.ceil(reviews.length / 2)),
+          ...reviews.slice(0, Math.ceil(reviews.length / 2)),
+        ]
+      : reviews;
 
   const handleHeroSearchSubmit = (e) => {
     e.preventDefault();
@@ -611,43 +613,6 @@ export function Home() {
               );
             })}
           </div>
-
-          {/* Heavy Commercial Carrier Quick Bar */}
-          <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-border-light bg-white px-5 py-3.5 shadow-sm">
-            <div className="flex items-center gap-2.5 text-xs font-semibold text-secondary">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary/15 text-secondary">
-                <Truck size={16} />
-              </span>
-              <span>Need Larger Commercial Carriers?</span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {HEAVY_CARRIER_SIZES.map((carrier) => (
-                <button
-                  key={carrier.name}
-                  type="button"
-                  onClick={() => {
-                    setFilters((prev) => ({ ...prev, vehicleType: carrier.name }));
-                    navigate(ROUTES.NEARBY_TEMPOS);
-                  }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border-light bg-body-bg px-3.5 py-1.5 text-xs font-semibold text-secondary transition hover:border-primary hover:bg-primary"
-                >
-                  <span>{carrier.name}</span>
-                  <span className="text-[11px] font-normal text-muted">({carrier.capacity})</span>
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => {
-                  setFilters((prev) => ({ ...prev, vehicleType: 'All' }));
-                  navigate(ROUTES.SEARCH_FILTER);
-                }}
-                className="cursor-pointer rounded-full bg-secondary px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800"
-              >
-                All Categories →
-              </button>
-            </div>
-          </div>
         </section>
 
         {/* Simple 3-Step Direct Call Flow */}
@@ -870,188 +835,215 @@ export function Home() {
           </div>
         </section>
 
-        {/* Customer Testimonials */}
-        <section className="py-12">
-          <div className="mb-7 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-            <div>
-              <h2 className="text-2xl font-bold text-secondary xl:text-[28px]">
-                Customer Testimonials
-              </h2>
-              <p className="mt-1 text-[13px] text-muted">
-                Real shifting, cargo, and group travel experiences across Surat
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4">
-              {reviews.length > 0 && (
-                <div className="flex items-center gap-3 rounded-2xl border border-border-light bg-white px-4 py-2.5 shadow-sm">
-                  <span className="text-xl font-bold text-secondary">{avgReviewRating}</span>
-                  <div>
-                    <div className="flex gap-0.5">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} size={13} fill="#FFB900" color="#FFB900" />
-                      ))}
-                    </div>
-                    <div className="mt-0.5 text-[11px] font-medium text-muted">
-                      Based on {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <Link
-                to={ROUTES.REVIEWS}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border-light bg-white px-4 py-2.5 text-xs font-bold text-secondary shadow-sm transition hover:border-primary hover:bg-primary/10"
-              >
-                <span>All Reviews</span>
-                <ArrowRight size={14} />
-              </Link>
-            </div>
+        {/* Customer Reviews & Ratings Showcase */}
+        <section className="py-14">
+          <div className="mb-9 text-center">
+            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary-hover">
+              Straight From Our Customers
+            </span>
+            <h2 className="mt-2 text-3xl font-bold text-secondary xl:text-[36px]">
+              Customer Reviews &amp; Ratings
+            </h2>
+            <p className="mt-1.5 text-sm text-muted">
+              Real experiences from customers who rented tempos on Happy Traveller
+            </p>
           </div>
 
-          {reviews.length === 0 ? (
-            <div className="rounded-3xl border border-border-light bg-white p-8 text-center shadow-sm">
-              <p className="text-sm font-semibold text-secondary">No customer reviews yet</p>
-              <p className="mt-1 text-xs text-muted">
-                Completed a tempo trip in Surat? Share your experience with others.
-              </p>
-              <div className="mt-4">
-                <Button variant="primary" size="sm" onClick={() => navigate(ROUTES.REVIEWS)}>
-                  Write a Review
-                </Button>
+          <div className="grid grid-cols-[320px_1fr] items-center gap-6 xl:grid-cols-[340px_1fr]">
+            {/* Left Overall Rating Summary Card */}
+            <div className="rounded-3xl border border-border-light bg-white p-6 shadow-sm">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                Overall Rating
               </div>
-            </div>
-          ) : (
-            <div
-              onMouseEnter={() => setIsTestimonialPaused(true)}
-              onMouseLeave={() => setIsTestimonialPaused(false)}
-            >
-              <div className="-mx-2.5 -my-3 overflow-hidden py-3">
-                <div
-                  className="flex transition-transform duration-500 ease-out"
-                  style={{
-                    transform: `translateX(-${safeTestimonialIndex * (100 / 3)}%)`,
-                  }}
-                >
-                  {reviews.map((review, idx) => {
-                    const initial = (review.reviewerName || 'H').trim().charAt(0).toUpperCase();
-                    const vehicleLabel = review.vehicleName || review.ownerName;
-                    return (
-                      <div key={review.id} className="w-1/3 shrink-0 px-2.5">
-                        <article
-                          className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-border-light bg-white p-6 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up"
-                          style={{ animationDelay: `${Math.min(idx, 2) * 90}ms` }}
-                        >
-                          <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out group-hover:scale-x-100" />
 
-                          <div>
-                            <div className="mb-4 flex items-center justify-between">
-                              <div className="inline-flex items-center gap-2 rounded-full bg-body-bg px-3 py-1">
-                                <div className="flex gap-0.5">
-                                  {Array.from({ length: review.rating }).map((_, i) => (
-                                    <Star key={i} size={13} fill="#FFB900" color="#FFB900" />
-                                  ))}
-                                </div>
-                                <span className="text-[11.5px] font-bold text-secondary">
-                                  {Number(review.rating || 5).toFixed(1)}
-                                </span>
-                              </div>
-                              <Quote size={24} className="text-primary/35 transition group-hover:text-primary" />
-                            </div>
-
-                            <p className="text-[14px] font-medium leading-relaxed text-secondary">
-                              &ldquo;{review.comment}&rdquo;
-                            </p>
-
-                            {vehicleLabel && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  review.vehicleId
-                                    ? navigate(`/tempo/${review.vehicleId}`)
-                                    : navigate(ROUTES.REVIEWS)
-                                }
-                                className="mt-4 inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-border-light bg-body-bg px-3 py-1 text-[11.5px] font-semibold text-secondary transition hover:border-primary hover:bg-primary/15"
-                              >
-                                <Truck size={12} className="shrink-0 text-primary-hover" />
-                                <span className="truncate">{vehicleLabel}</span>
-                              </button>
-                            )}
-                          </div>
-
-                          <div className="mt-5 flex items-center justify-between border-t border-border-light pt-4">
-                            <div className="flex items-center gap-3">
-                              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-secondary shadow-sm">
-                                {initial}
-                              </span>
-                              <div>
-                                <div className="text-[13.5px] font-bold text-secondary">
-                                  {review.reviewerName}
-                                </div>
-                                <div className="flex items-center gap-1 text-[11px] font-medium text-muted">
-                                  <CheckCircle2 size={11} className="text-primary-hover" />
-                                  <span>Verified Customer</span>
-                                </div>
-                              </div>
-                            </div>
-                            <span className="text-[11px] font-medium text-muted">
-                              {review.dateLabel}
-                            </span>
-                          </div>
-                        </article>
-                      </div>
-                    );
-                  })}
+              <div className="mt-4 flex items-center gap-4">
+                <div className="relative flex h-[100px] w-[100px] shrink-0 items-center justify-center">
+                  <svg className="-rotate-90" width="100" height="100" viewBox="0 0 100 100">
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={ringRadius}
+                      fill="none"
+                      stroke="#F1F3F5"
+                      strokeWidth="8"
+                    />
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={ringRadius}
+                      fill="none"
+                      stroke="#FFB900"
+                      strokeWidth="8"
+                      strokeLinecap="round"
+                      strokeDasharray={ringCircumference}
+                      strokeDashoffset={ringOffset}
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-[26px] font-bold leading-none text-secondary">
+                      {avgReviewRating}
+                    </span>
+                    <span className="mt-0.5 text-[11px] text-muted">out of 5</span>
+                  </div>
                 </div>
-              </div>
 
-              {maxTestimonialIndex > 0 && (
-                <div className="mt-6 flex items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    aria-label="Previous testimonials"
-                    onClick={() =>
-                      setTestimonialIndex((prev) =>
-                        prev <= 0 ? maxTestimonialIndex : prev - 1
-                      )
-                    }
-                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border-light bg-white text-secondary shadow-sm transition hover:border-primary hover:bg-primary active:scale-95"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-
-                  <div className="flex items-center gap-1.5">
-                    {Array.from({ length: maxTestimonialIndex + 1 }).map((_, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        aria-label={`Go to testimonial slide ${idx + 1}`}
-                        onClick={() => setTestimonialIndex(idx)}
-                        className={`h-2 cursor-pointer rounded-full border-0 p-0 transition-all ${
-                          safeTestimonialIndex === idx
-                            ? 'w-6 bg-primary'
-                            : 'w-2 bg-gray-300 hover:bg-gray-400'
-                        }`}
-                      />
+                <div>
+                  <div className="flex gap-1">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star key={i} size={16} fill="#FFB900" color="#FFB900" />
                     ))}
                   </div>
-
-                  <button
-                    type="button"
-                    aria-label="Next testimonials"
-                    onClick={() =>
-                      setTestimonialIndex((prev) =>
-                        prev >= maxTestimonialIndex ? 0 : prev + 1
-                      )
-                    }
-                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border-light bg-white text-secondary shadow-sm transition hover:border-primary hover:bg-primary active:scale-95"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
+                  <p className="mt-1.5 text-xs font-medium text-muted">
+                    From {totalReviews} {totalReviews === 1 ? 'review' : 'reviews'}
+                  </p>
                 </div>
-              )}
+              </div>
+
+              <div className="mt-5 flex items-center justify-center gap-2 rounded-full bg-primary/15 px-3 py-2 text-xs font-bold text-secondary">
+                <ThumbsUp size={13} className="text-primary-hover" />
+                <span>{fourPlusPercent}% rated 4★ or higher</span>
+              </div>
+
+              <div className="mt-5 flex flex-col gap-2.5">
+                {ratingDistribution.map((row) => {
+                  const pct = totalReviews ? Math.round((row.count / totalReviews) * 100) : 0;
+                  return (
+                    <div key={row.star} className="flex items-center gap-2.5 text-xs">
+                      <span className="inline-flex w-7 shrink-0 items-center gap-0.5 font-semibold text-secondary">
+                        <span>{row.star}</span>
+                        <Star size={11} fill="#FFB900" color="#FFB900" />
+                      </span>
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-gray-100">
+                        <div
+                          className="h-full rounded-full bg-primary transition-all duration-500"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <span className="w-5 text-right text-[11.5px] font-medium text-muted">
+                        {row.count}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-6">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  icon={<Pencil size={15} />}
+                  onClick={() => navigate(ROUTES.REVIEWS)}
+                >
+                  Write a Review →
+                </Button>
+                <p className="mt-2.5 text-center text-[11px] text-muted">
+                  Reviews are published after a quick check
+                </p>
+              </div>
             </div>
-          )}
+
+            {/* Right Dual-Row Staggered Marquee Cards */}
+            {totalReviews === 0 ? (
+              <div className="rounded-3xl border border-border-light bg-white p-10 text-center shadow-sm">
+                <p className="text-base font-bold text-secondary">No customer reviews yet</p>
+                <p className="mt-1 text-xs text-muted">
+                  Completed a tempo trip in Surat? Be the first to share your experience.
+                </p>
+                <div className="mt-4">
+                  <Button variant="primary" size="md" onClick={() => navigate(ROUTES.REVIEWS)}>
+                    Write a Review
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="group/marquee min-w-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
+                {[
+                  { items: reviews, animClass: 'animate-marquee-left', keyPrefix: 'r1' },
+                  { items: rowTwoReviews, animClass: 'animate-marquee-right', keyPrefix: 'r2' },
+                ].map((row, rowIdx) => {
+                  const looped = [...row.items, ...row.items];
+                  return (
+                    <div
+                      key={row.keyPrefix}
+                      className={`flex w-max gap-4 py-1.5 ${row.animClass} ${
+                        rowIdx === 1 ? 'mt-3' : ''
+                      }`}
+                    >
+                      {looped.map((review, idx) => {
+                        const initials = (review.reviewerName || 'HC')
+                          .split(' ')
+                          .filter(Boolean)
+                          .map((w) => w[0])
+                          .join('')
+                          .slice(0, 2)
+                          .toUpperCase();
+                        const vehicleLabel = review.vehicleName || review.ownerName || 'Tempo Rental';
+                        return (
+                          <article
+                            key={`${row.keyPrefix}-${review.id}-${idx}`}
+                            onClick={() =>
+                              review.vehicleId
+                                ? navigate(`/tempo/${review.vehicleId}`)
+                                : navigate(ROUTES.REVIEWS)
+                            }
+                            className="flex w-[330px] shrink-0 cursor-pointer flex-col justify-between rounded-2xl border border-border-light bg-white p-5 shadow-sm transition-all duration-300 hover:border-primary hover:shadow-md xl:w-[360px]"
+                          >
+                            <div>
+                              <div className="mb-3 flex items-start justify-between gap-2">
+                                <div className="flex items-center gap-2.5">
+                                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-secondary">
+                                    {initials}
+                                  </span>
+                                  <div>
+                                    <div className="text-[13.5px] font-bold leading-tight text-secondary">
+                                      {review.reviewerName}
+                                    </div>
+                                    <div className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
+                                      {APP_CONFIG.defaultCity}
+                                    </div>
+                                  </div>
+                                </div>
+                                <Quote size={20} className="shrink-0 text-primary/35" />
+                              </div>
+
+                              <div className="mb-2.5 flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-1.5">
+                                  <div className="flex gap-0.5">
+                                    {Array.from({ length: review.rating }).map((_, i) => (
+                                      <Star key={i} size={13} fill="#FFB900" color="#FFB900" />
+                                    ))}
+                                  </div>
+                                  <span className="text-xs font-bold text-secondary">
+                                    {Number(review.rating || 5).toFixed(1)}
+                                  </span>
+                                </div>
+
+                                <span className="max-w-[165px] truncate rounded-full border border-border-light bg-body-bg px-2.5 py-0.5 text-[10.5px] font-semibold text-secondary">
+                                  {vehicleLabel}
+                                </span>
+                              </div>
+
+                              <p className="line-clamp-3 text-[12.5px] leading-relaxed text-gray-700">
+                                &ldquo;{review.comment}&rdquo;
+                              </p>
+                            </div>
+
+                            <div className="mt-3.5 flex items-center justify-between border-t border-border-light/70 pt-2.5 text-[11px]">
+                              <span className="text-muted">{review.dateLabel}</span>
+                              <span className="inline-flex items-center gap-1 font-bold text-primary-hover">
+                                <CheckCircle2 size={12} /> VERIFIED
+                              </span>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </section>
 
         {/* Add Your Tempo Partner Showcase */}
