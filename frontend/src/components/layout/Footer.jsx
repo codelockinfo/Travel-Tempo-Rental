@@ -1,16 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowUp,
-  CheckCircle2,
-  Clock,
   Facebook,
   Instagram,
   Linkedin,
   Mail,
   MapPin,
   Phone,
-  Plus,
-  Search,
   ShieldCheck,
   Truck,
   Twitter,
@@ -22,11 +18,6 @@ import { SURAT_AREAS } from '../../constants/mockData';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 import { formatPhoneLink } from '../../utils/formatters';
-import { Button } from '../common/Button';
-
-const SUPPORT_PHONE = '+91 98765 43210';
-const SUPPORT_EMAIL = 'support@happytraveller.in';
-const OFFICE_ADDRESS = 'Adajan, Surat, Gujarat 395009';
 
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
 
@@ -44,9 +35,9 @@ export function Footer() {
 
   const brandName = siteSettings?.site_name || APP_CONFIG.appName;
   const logoUrl = resolveAssetUrl(siteSettings?.site_logo);
-  const supportPhone = siteSettings?.contact_phone || SUPPORT_PHONE;
-  const supportEmail = siteSettings?.contact_email || SUPPORT_EMAIL;
-  const officeAddress = siteSettings?.office_address || OFFICE_ADDRESS;
+  const supportPhone = siteSettings?.contact_phone?.trim() || '';
+  const supportEmail = siteSettings?.contact_email?.trim() || '';
+  const officeAddress = siteSettings?.office_address?.trim() || '';
   const socialLinks = [
     { key: 'facebook_url', label: 'Facebook', url: siteSettings?.facebook_url, icon: Facebook },
     { key: 'twitter_url', label: 'Twitter (X)', url: siteSettings?.twitter_url, icon: Twitter },
@@ -96,43 +87,6 @@ export function Footer() {
   return (
     <footer className="hidden border-t border-neutral-800 bg-dark-surface text-gray-300 lg:block">
       <div className="mx-auto max-w-[var(--desktop-container-max-width)] px-6 pb-7 pt-12">
-        {/* Top CTA Strip */}
-        <div className="mb-10 flex items-center justify-between gap-6 rounded-3xl border border-white/10 bg-gradient-to-r from-[#1D2026] via-[#22262E] to-[#2A2618] px-8 py-6 shadow-md">
-          <div>
-            <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-[11px] font-semibold text-primary">
-              <CheckCircle2 size={13} /> Zero Brokerage · Direct Owner Contact
-            </span>
-            <h3 className="text-xl font-bold text-white">
-              Need a Tempo in {APP_CONFIG.defaultCity} or Own One?
-            </h3>
-            <p className="mt-1 text-[13px] text-gray-400">
-              Browse verified local carriers nearby or list your tempo to receive direct customer calls.
-            </p>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-3">
-            <Button
-              variant="primary"
-              size="md"
-              icon={<Search size={15} />}
-              onClick={() => {
-                navigate(ROUTES.NEARBY_TEMPOS);
-                scrollToTop();
-              }}
-            >
-              Find Nearby Tempo
-            </Button>
-            <button
-              type="button"
-              onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
-              className="inline-flex h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] border-white/20 bg-white/5 px-[18px] text-[13px] font-semibold whitespace-nowrap text-white transition hover:border-primary hover:text-primary active:scale-[0.98]"
-            >
-              <Plus size={15} />
-              <span>Add Your Tempo</span>
-            </button>
-          </div>
-        </div>
-
         {/* Main Footer Columns */}
         <div className="mb-10 grid grid-cols-[1.55fr_0.9fr_0.95fr_0.9fr_1.2fr] gap-8">
           {/* Brand & Trust */}
@@ -293,32 +247,34 @@ export function Footer() {
               Support &amp; Office
             </h4>
             <ul className="flex flex-col gap-3 text-[13px]">
-              <li className="flex items-start gap-2.5 text-gray-400">
-                <MapPin size={15} className="mt-0.5 shrink-0 text-primary" />
-                <span>{officeAddress}</span>
-              </li>
-              <li>
-                <a
-                  href={formatPhoneLink(supportPhone)}
-                  className="inline-flex items-center gap-2.5 text-gray-300 transition hover:text-primary"
-                >
-                  <Phone size={15} className="shrink-0 text-primary" />
-                  <span>{supportPhone}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`mailto:${supportEmail}`}
-                  className="inline-flex items-center gap-2.5 text-gray-300 transition hover:text-primary"
-                >
-                  <Mail size={15} className="shrink-0 text-primary" />
-                  <span>{supportEmail}</span>
-                </a>
-              </li>
-              <li className="flex items-center gap-2.5 text-gray-400">
-                <Clock size={15} className="shrink-0 text-primary" />
-                <span>Daily: 6:00 AM – 11:00 PM</span>
-              </li>
+              {officeAddress && (
+                <li className="flex items-start gap-2.5 text-gray-400">
+                  <MapPin size={15} className="mt-0.5 shrink-0 text-primary" />
+                  <span>{officeAddress}</span>
+                </li>
+              )}
+              {supportPhone && (
+                <li>
+                  <a
+                    href={formatPhoneLink(supportPhone)}
+                    className="inline-flex items-center gap-2.5 text-gray-300 transition hover:text-primary"
+                  >
+                    <Phone size={15} className="shrink-0 text-primary" />
+                    <span>{supportPhone}</span>
+                  </a>
+                </li>
+              )}
+              {supportEmail && (
+                <li>
+                  <a
+                    href={`mailto:${supportEmail}`}
+                    className="inline-flex items-center gap-2.5 text-gray-300 transition hover:text-primary"
+                  >
+                    <Mail size={15} className="shrink-0 text-primary" />
+                    <span>{supportEmail}</span>
+                  </a>
+                </li>
+              )}
             </ul>
 
             <div className="mt-4 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5">

@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Bell,
+  CheckCheck,
   ChevronDown,
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   Settings,
   Shield,
   Tags,
@@ -15,7 +18,13 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
 import { APP_CONFIG } from '../../constants/appConfig';
 import { useAppContext } from '../../context/AppContext';
-import { clearAdminSession, getStoredAdmin } from '../../services/adminService';
+import {
+  clearAdminSession,
+  fetchAdminNotifications,
+  getStoredAdmin,
+  markAdminNotificationRead,
+  markAllAdminNotificationsRead,
+} from '../../services/adminService';
 
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
 
@@ -23,15 +32,29 @@ const ADMIN_NAV_ITEMS = [
   { to: ROUTES.ADMIN_DASHBOARD, label: 'Dashboard', icon: LayoutDashboard },
   { to: ROUTES.ADMIN_MERCHANTS, label: 'Merchant', icon: Users },
   { to: ROUTES.ADMIN_VEHICLE_TYPES, label: 'Vehicle Types', icon: Tags },
+  { to: ROUTES.ADMIN_INQUIRIES, label: 'Inquiries', icon: MessageSquare },
   { to: ROUTES.ADMIN_SETTINGS, label: 'Settings', icon: Settings },
 ];
+
+function formatRelativeTime(value) {
+  if (!value) return '';
+  const diffSec = Math.max(Math.floor((Date.now() - new Date(value).getTime()) / 1000), 0);
+  if (diffSec < 60) return 'Just now';
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+  return `${Math.floor(diffSec / 86400)}d ago`;
+}
 
 export function AdminLayout({ title, subtitle, actions, children }) {
   const navigate = useNavigate();
   const { siteSettings } = useAppContext();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [notifMenuOpen, setNotifMenuOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const profileRef = useRef(null);
+  const notifRef = useRef(null);
   const admin = getStoredAdmin();
   const brandName = siteSettings?.site_name || APP_CONFIG.appName;
   const logoUrl = siteSettings?.site_logo
@@ -40,15 +63,60 @@ export function AdminLayout({ title, subtitle, actions, children }) {
       : siteSettings.site_logo
     : '';
 
+  const loadNotifications = useCallback(async () => {
+    try {
+      const res = await fetchAdminNotifications({ limit: 15 });
+      setNotifications(res.data?.items || []);
+      setUnreadCount(Number(res.data?.unreadCount || 0));
+    } catch {
+      // ignore transient polling errors
+    }
+  }, []);
+
+  useEffect(() => {
+    loadNotifications();
+    const timer = setInterval(loadNotifications, 30000);
+    return () => clearInterval(timer);
+  }, [loadNotifications]);
+
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (profileRef.current && !profileRef.current.contains(e.target)) {
         setProfileMenuOpen(false);
       }
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setNotifMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const handleNotificationClick = async (item) => {
+    setNotifMenuOpen(false);
+    if (!item.is_read) {
+      try {
+        const res = await markAdminNotificationRead(item.id);
+        setNotifications(res.data?.items || []);
+        setUnreadCount(Number(res.data?.unreadCount || 0));
+      } catch {
+        // ignore error
+      }
+    }
+    if (item.link) {
+      navigate(item.link);
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      const res = await markAllAdminNotificationsRead();
+      setNotifications(res.data?.items || []);
+      setUnreadCount(Number(res.data?.unreadCount || 0));
+    } catch {
+      // ignore error
+    }
+  };
 
   const handleLogout = () => {
     clearAdminSession();
@@ -170,6 +238,102 @@ export function AdminLayout({ title, subtitle, actions, children }) {
 
             <div className="flex items-center gap-3">
               {actions && <div className="hidden items-center gap-2 sm:flex">{actions}</div>}
+
+              {/* Top-Right Admin Notification Bell */}
+              <div className="relative" ref={notifRef}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !notifMenuOpen;
+                    setNotifMenuOpen(next);
+                    if (next) loadNotifications();
+                  }}
+                  aria-label="Notifications"
+                  className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 transition-colors hover:bg-gray-50"
+                >
+                  <Bell className="h-4 w-4" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 py-0.5 text-[10px] font-semibold leading-none text-white">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
+                </button>
+
+                {notifMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-80 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl sm:w-96">
+                    <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+                      <div>
+                        <p className="text-xs font-semibold text-[#111111]">Notifications</p>
+                        <p className="text-[11px] font-normal text-gray-500">
+                          {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
+                        </p>
+                      </div>
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleMarkAllRead}
+                          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#111111] hover:bg-gray-100"
+                        >
+                          <CheckCheck className="h-3.5 w-3.5" />
+                          Mark all read
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="max-h-80 divide-y divide-gray-100 overflow-y-auto">
+                      {notifications.length === 0 ? (
+                        <div className="px-4 py-8 text-center text-xs text-gray-500">
+                          No notifications yet.
+                        </div>
+                      ) : (
+                        notifications.map((item) => {
+                          const isMerchant = item.type === 'merchant_joined';
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => handleNotificationClick(item)}
+                              className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 ${
+                                item.is_read ? 'bg-white' : 'bg-amber-50/50'
+                              }`}
+                            >
+                              <div
+                                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                                  isMerchant
+                                    ? 'bg-emerald-50 text-emerald-600'
+                                    : 'bg-blue-50 text-blue-600'
+                                }`}
+                              >
+                                {isMerchant ? (
+                                  <Users className="h-4 w-4" />
+                                ) : (
+                                  <MessageSquare className="h-4 w-4" />
+                                )}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="truncate text-xs font-semibold text-[#111111]">
+                                    {item.title}
+                                  </p>
+                                  <span className="shrink-0 text-[10px] font-normal text-gray-400">
+                                    {formatRelativeTime(item.created_at)}
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 line-clamp-2 text-[11px] font-normal text-gray-600">
+                                  {item.message}
+                                </p>
+                              </div>
+                              {!item.is_read && (
+                                <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#FFB900]" />
+                              )}
+                            </button>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
 
               {/* Top-Right Admin Profile Dropdown */}
               <div className="relative" ref={profileRef}>
