@@ -27,6 +27,21 @@ export function normalizeVehicle(row, currentMerchantId = null) {
     ? rawPhotos.map(resolvePhotoUrl)
     : [VEHICLE_IMAGES.mini];
 
+  let availableFor = [];
+  if (Array.isArray(row.available_for)) {
+    availableFor = row.available_for.filter(Boolean);
+  } else if (typeof row.available_for === 'string' && row.available_for.trim()) {
+    try {
+      const parsed = JSON.parse(row.available_for);
+      availableFor = Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+    } catch {
+      availableFor = row.available_for
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+  }
+
   return {
     id: row.id,
     merchantId: row.merchant_id,
@@ -35,7 +50,8 @@ export function normalizeVehicle(row, currentMerchantId = null) {
     vehicleName: row.vehicle_name || '',
     vehicleType: row.vehicle_name || '',
     vehicleCapacity: row.vehicle_capacity,
-    rentalFor: row.description || 'Goods & Shifting',
+    availableFor,
+    rentalFor: availableFor.length > 0 ? availableFor.join(', ') : row.description || 'Goods & Shifting',
     mobileNumber: row.owner_mobile || '',
     area: row.area || 'Adajan',
     city: row.city || 'Surat',

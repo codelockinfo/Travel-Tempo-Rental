@@ -5,6 +5,32 @@ const { findOrCreateVehicleType } = require('./vehicleTypeModel');
 
 const UPLOADS_VEHICLES_DIR = path.resolve(__dirname, '../../uploads/vehicles');
 
+function normalizeAvailableFor(input) {
+  let list = [];
+  if (Array.isArray(input)) {
+    list = input;
+  } else if (typeof input === 'string' && input.trim()) {
+    try {
+      const parsed = JSON.parse(input);
+      list = Array.isArray(parsed) ? parsed : input.split(',');
+    } catch {
+      list = input.split(',');
+    }
+  }
+  const seen = new Set();
+  const result = [];
+  for (const item of list) {
+    const clean = String(item || '').trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(clean);
+    }
+  }
+  return result;
+}
+
 function persistBase64Photos(photos = []) {
   if (!Array.isArray(photos) || photos.length === 0) return [];
   fs.mkdirSync(UPLOADS_VEHICLES_DIR, { recursive: true });
@@ -72,6 +98,7 @@ async function listPublicVehicles({ search = '', city = '', area = '', vehicleTy
        v.vehicle_name,
        v.vehicle_capacity,
        v.description,
+       v.available_for,
        v.vehicle_photos,
        v.city,
        v.area,
@@ -165,6 +192,7 @@ async function listMerchantVehicles(merchantId) {
 
 async function createVehicle(merchantId, payload) {
   const storedPhotos = persistBase64Photos(payload.vehicle_photos);
+  const availableForList = normalizeAvailableFor(payload.available_for);
   const rawTypeOrName = (payload.vehicle_type || payload.vehicle_name || '').trim();
   const matchedType = await findOrCreateVehicleType(
     rawTypeOrName,
@@ -176,15 +204,16 @@ async function createVehicle(merchantId, payload) {
   const [result] = await pool.query(
     `INSERT INTO vehicles (
        merchant_id, vehicle_type_id, vehicle_name, vehicle_capacity,
-       description, vehicle_photos, city, area, address, latitude, longitude, status
+       description, available_for, vehicle_photos, city, area, address, latitude, longitude, status
      )
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
     [
       merchantId,
       matchedType ? matchedType.id : null,
       vehicleName,
       payload.vehicle_capacity.trim(),
       payload.description ? payload.description.trim() : null,
+      availableForList.length ? JSON.stringify(availableForList) : null,
       JSON.stringify(storedPhotos),
       (payload.city || 'Surat').trim(),
       payload.area ? payload.area.trim() : null,
@@ -238,6 +267,11 @@ async function updateMerchantVehicle(id, merchantId, payload) {
   if (payload.description !== undefined) {
     fields.push('description = ?');
     params.push(payload.description ? payload.description.trim() : null);
+  }
+  if (payload.available_for !== undefined) {
+    const availableForList = normalizeAvailableFor(payload.available_for);
+    fields.push('available_for = ?');
+    params.push(availableForList.length ? JSON.stringify(availableForList) : null);
   }
   if (payload.status !== undefined && ['active', 'inactive', 'busy'].includes(payload.status)) {
     fields.push('status = ?');

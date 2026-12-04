@@ -280,11 +280,17 @@ export function AppProvider({ children }) {
   };
 
   const addVehicle = async (vehicleData) => {
+    const availableForList = Array.isArray(vehicleData.availableFor)
+      ? vehicleData.availableFor
+      : [];
     const payload = {
       vehicle_name: vehicleData.vehicleType,
       vehicle_type: vehicleData.vehicleType,
       vehicle_capacity: vehicleData.vehicleCapacity,
-      description: vehicleData.rentalFor || 'Goods & Shifting',
+      description:
+        vehicleData.rentalFor ||
+        (availableForList.length ? availableForList.join(', ') : 'Goods & Shifting'),
+      available_for: availableForList,
       vehicle_photos: vehicleData.photos || [],
       city: selectedLocation.city || 'Surat',
       area: vehicleData.area || selectedLocation.area || merchant?.area || 'Adajan',
@@ -306,6 +312,7 @@ export function AppProvider({ children }) {
       vehicle_type: updates.vehicleType,
       vehicle_capacity: updates.vehicleCapacity,
       address: updates.address,
+      available_for: updates.availableFor,
       vehicle_photos: updates.photos,
       status: updates.status ? updates.status.toLowerCase() : undefined,
     });
