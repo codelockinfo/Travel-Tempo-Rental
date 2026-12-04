@@ -178,9 +178,10 @@ async function createVehicle(merchantId, payload) {
        merchant_id, vehicle_type_id, vehicle_name, vehicle_capacity,
        description, vehicle_photos, city, area, address, latitude, longitude, status
      )
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
     [
       merchantId,
+      matchedType ? matchedType.id : null,
       vehicleName,
       payload.vehicle_capacity.trim(),
       payload.description ? payload.description.trim() : null,

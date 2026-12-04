@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Lock, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Lock, MapPin, Package, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '../../components/common/Badge';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
@@ -96,73 +96,83 @@ export function MyVehicles() {
           }
         />
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {myVehicles.map((vehicle) => (
-            <div key={vehicle.id} className="rounded-2xl border border-border-light bg-white p-3">
-              <div className="flex items-center gap-3">
-                <div
-                  className="h-[68px] w-[78px] shrink-0 cursor-pointer overflow-hidden rounded-lg bg-gray-100"
-                  onClick={() => navigate(`/tempo/${vehicle.id}`)}
+            <div
+              key={vehicle.id}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-border-light bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/70 hover:shadow-md"
+            >
+              <div
+                className="relative h-44 w-full cursor-pointer overflow-hidden bg-gray-100"
+                onClick={() => navigate(`/tempo/${vehicle.id}`)}
+              >
+                <img
+                  src={vehicle.photos?.[0]}
+                  alt={vehicle.vehicleName}
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleVehicleStatus(vehicle.id);
+                  }}
+                  className="absolute right-3 top-3 cursor-pointer border-0 bg-transparent p-0"
+                  title="Click to toggle Active / Inactive"
                 >
-                  <img
-                    src={vehicle.photos?.[0]}
-                    alt={vehicle.vehicleName}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-[15px] font-bold text-secondary">{vehicle.vehicleName}</h3>
-                  {vehicle.vehicleNumber && (
-                    <p className="mb-1.5 mt-0.5 text-[12.5px] text-muted">{vehicle.vehicleNumber}</p>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => toggleVehicleStatus(vehicle.id)}
-                    className="cursor-pointer border-0 bg-transparent p-0"
-                    title="Click to toggle Active / Inactive"
-                  >
-                    <Badge variant={vehicle.status === 'Active' ? 'active' : 'inactive'}>
-                      {vehicle.status}
-                    </Badge>
-                  </button>
-                </div>
+                  <Badge variant={vehicle.status === 'Active' ? 'active' : 'inactive'}>
+                    {vehicle.status}
+                  </Badge>
+                </button>
               </div>
 
-              <div className="mt-2.5 grid grid-cols-2 gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  icon={<Pencil size={14} />}
-                  onClick={() => setEditingVehicle(vehicle)}
+              <div className="flex flex-1 flex-col p-4">
+                <h3
+                  onClick={() => navigate(`/tempo/${vehicle.id}`)}
+                  className="cursor-pointer truncate text-base font-bold text-secondary hover:text-primary"
                 >
-                  Edit
-                </Button>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  icon={<Trash2 size={14} />}
-                  onClick={() => setDeletingVehicle(vehicle)}
-                >
-                  Delete
-                </Button>
+                  {vehicle.vehicleName}
+                </h3>
+
+                <div className="mt-1.5 flex flex-col gap-1 text-xs text-muted">
+                  {vehicle.vehicleCapacity && (
+                    <div className="flex items-center gap-1.5">
+                      <Package size={13} className="shrink-0 text-primary" />
+                      <span className="truncate">{vehicle.vehicleCapacity}</span>
+                    </div>
+                  )}
+                  {(vehicle.area || vehicle.city) && (
+                    <div className="flex items-center gap-1.5">
+                      <MapPin size={13} className="shrink-0 text-primary" />
+                      <span className="truncate">
+                        {[vehicle.area, vehicle.city].filter(Boolean).join(', ')}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-border-light pt-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    icon={<Pencil size={14} />}
+                    onClick={() => setEditingVehicle(vehicle)}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    icon={<Trash2 size={14} />}
+                    onClick={() => setDeletingVehicle(vehicle)}
+                  >
+                    Delete
+                  </Button>
+                </div>
               </div>
             </div>
           ))}
-        </div>
-      )}
-
-      {merchant && (
-        <div className="mt-4.5">
-          <Button
-            variant="secondary"
-            size="lg"
-            fullWidth
-            icon={<Plus size={18} />}
-            onClick={handleOpenAddModal}
-          >
-            Add New Vehicle
-          </Button>
         </div>
       )}
 
