@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
   ChevronDown,
+  Mail,
   MapPin,
   Pencil,
   Phone,
@@ -33,6 +34,7 @@ import { VEHICLE_IMAGES } from '../../constants/images';
 import { FAQ_ITEMS } from '../../constants/mockData';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
+import { formatPhoneLink } from '../../utils/formatters';
 
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
 
@@ -92,8 +94,13 @@ export function Home() {
     reviews,
     filters,
     setFilters,
+    siteSettings,
     requireMerchantAuth,
   } = useAppContext();
+
+  const supportPhone = siteSettings?.contact_phone || '+91 98765 43210';
+  const supportEmail = siteSettings?.contact_email || 'support@happytraveller.in';
+  const officeAddress = siteSettings?.office_address || 'Adajan, Surat, Gujarat 395009';
 
   const locationTitle = selectedLocation.city || selectedCity;
   const [featuredCategory, setFeaturedCategory] = useState('All');
@@ -323,21 +330,23 @@ export function Home() {
             actionLabel="View All Tempos"
             actionTo={ROUTES.NEARBY_TEMPOS}
           />
-          {featuredTabs.length > 1 && !vehiclesLoading && (
-            <CategoryTabSlider
-              allLabel="All"
-              tabs={featuredTabs.slice(1)}
-              activeTab={featuredCategory}
-              onSelect={setFeaturedCategory}
-            />
-          )}
           {vehiclesLoading ? (
             <Loader label={`Searching tempos in ${locationTitle}...`} />
           ) : (
             <>
-              {featuredFiltered.length > 0 && (
+              {(featuredTabs.length > 1 || featuredFiltered.length > 0) && (
                 <HorizontalSlider
-                  title={`Happy Traveller Vehicles (${featuredFiltered.length})`}
+                  headerLeft={
+                    featuredTabs.length > 1 ? (
+                      <CategoryTabSlider
+                        allLabel="All"
+                        tabs={featuredTabs.slice(1)}
+                        activeTab={featuredCategory}
+                        onSelect={setFeaturedCategory}
+                        className="mb-0"
+                      />
+                    ) : null
+                  }
                   resetKey={featuredCategory}
                   itemCount={featuredFiltered.length}
                 >
@@ -670,6 +679,32 @@ export function Home() {
                       <PhoneCall size={13} className="text-primary" /> Direct Owner Calls
                     </span>
                   </div>
+
+                  {/* Dynamic Admin Contact Info */}
+                  <ul className="mt-5 flex flex-col gap-2.5 border-t border-white/10 pt-5 text-[13px]">
+                    <li className="flex items-start gap-2.5 text-gray-300">
+                      <MapPin size={15} className="mt-0.5 shrink-0 text-primary" />
+                      <span>{officeAddress}</span>
+                    </li>
+                    <li>
+                      <a
+                        href={formatPhoneLink(supportPhone)}
+                        className="inline-flex items-center gap-2.5 text-gray-300 transition hover:text-primary"
+                      >
+                        <Phone size={15} className="shrink-0 text-primary" />
+                        <span>{supportPhone}</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href={`mailto:${supportEmail}`}
+                        className="inline-flex items-center gap-2.5 text-gray-300 transition hover:text-primary"
+                      >
+                        <Mail size={15} className="shrink-0 text-primary" />
+                        <span>{supportEmail}</span>
+                      </a>
+                    </li>
+                  </ul>
                 </div>
 
                 {/* Bottom Support Card (balances left column with FAQ list) */}
@@ -991,7 +1026,7 @@ export function Home() {
         </section>
 
         {/* Add Your Tempo Partner Showcase */}
-        <section className="mb-12 overflow-hidden rounded-3xl border border-border-light bg-white shadow-[0_14px_40px_rgba(17,17,17,0.06)]">
+        <section className="overflow-hidden rounded-3xl border border-border-light bg-white shadow-[0_14px_40px_rgba(17,17,17,0.06)]">
           <div className="grid grid-cols-[1.15fr_0.85fr] items-stretch">
             {/* Left Copy & CTAs */}
             <div className="flex flex-col justify-center bg-gradient-to-br from-[#FFFDF5] via-white to-[#FFF7DA] p-9 xl:p-11">
