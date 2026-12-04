@@ -14,6 +14,7 @@ export function VehicleForm({
   initialValues = null,
   onSubmit,
   submitLabel = 'Submit Details',
+  layout = 'stack',
 }) {
   const { vehicleTypes, dbVehicleTypes } = useAppContext();
   const typeOptions = [...vehicleTypes, OTHER_OPTION];
@@ -93,6 +94,90 @@ export function VehicleForm({
       photos,
     });
   };
+
+  if (layout === 'grid') {
+    return (
+      <form onSubmit={handleSubmit} className="flex flex-col">
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <Input
+            id="ownerName"
+            label="Owner Name"
+            placeholder="Your full name"
+            value={values.ownerName}
+            onChange={(e) => handleChange('ownerName', e.target.value)}
+            error={errors.ownerName}
+          />
+          <Input
+            id="mobileNumber"
+            label="Mobile Number"
+            type="tel"
+            placeholder="10-digit mobile number"
+            value={values.mobileNumber}
+            onChange={(e) => handleChange('mobileNumber', e.target.value)}
+            error={errors.mobileNumber}
+          />
+        </div>
+
+        <div className="mb-3.5 flex flex-col gap-1.5">
+          <label htmlFor="address" className="text-xs font-semibold text-secondary">
+            Address
+          </label>
+          <textarea
+            id="address"
+            rows={3}
+            placeholder="Street, area, city and PIN code"
+            value={values.address}
+            onChange={(e) => handleChange('address', e.target.value)}
+            className="w-full rounded-xl border-[1.5px] border-border-light bg-white px-3.5 py-2.5 text-[13px] text-secondary transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          />
+          {errors.address && (
+            <span className="text-[11px] font-medium text-red-600">{errors.address}</span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <Select
+            id="vehicleType"
+            label="Vehicle Type"
+            value={values.vehicleType}
+            options={typeOptions}
+            onChange={(e) => handleChange('vehicleType', e.target.value)}
+          />
+          <Input
+            id="vehicleCapacity"
+            label="Vehicle Capacity"
+            placeholder="e.g. 750 Kg"
+            value={values.vehicleCapacity}
+            onChange={(e) => handleChange('vehicleCapacity', e.target.value)}
+            error={errors.vehicleCapacity}
+          />
+        </div>
+
+        {values.vehicleType === OTHER_OPTION && (
+          <Input
+            id="customVehicleType"
+            label="Custom Vehicle Type"
+            placeholder="Enter your vehicle (e.g. Bolero Pickup, Traveller)"
+            icon={<Truck size={16} />}
+            value={values.customVehicleType}
+            onChange={(e) => handleChange('customVehicleType', e.target.value)}
+            error={errors.customVehicleType}
+          />
+        )}
+
+        <ImageUploader
+          images={photos}
+          onChange={setPhotos}
+          maxFiles={5}
+          label="Tempo Photos (maximum 5)"
+        />
+
+        <Button type="submit" variant="primary" size="lg" fullWidth>
+          {submitLabel}
+        </Button>
+      </form>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit}>

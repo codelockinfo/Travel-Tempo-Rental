@@ -7,6 +7,7 @@ import {
   registerMerchant,
   resetMerchantPassword,
   sendMerchantForgotOtp,
+  verifyMerchantForgotOtp,
 } from '../../services/merchantAuthService';
 import { Button } from './Button';
 import { Input } from './Input';
@@ -126,7 +127,7 @@ export function MerchantAuthPopup() {
         email: data.email || forgotForm.identifier.trim(),
         testOtp: data.testOtp || '',
       });
-      setForgotStep('reset');
+      setForgotStep('otp');
       setSuccessMsg(
         data.testOtp
           ? `OTP generated for ${data.email} (Test OTP: ${data.testOtp})`
@@ -139,7 +140,7 @@ export function MerchantAuthPopup() {
     }
   };
 
-  const handleForgotResetPassword = async (e) => {
+  const handleForgotVerifyOtp = async (e) => {
     e.preventDefault();
     setError('');
     setSuccessMsg('');
@@ -148,6 +149,27 @@ export function MerchantAuthPopup() {
       setError('Please enter the 6-digit OTP.');
       return;
     }
+
+    setLoading(true);
+    try {
+      await verifyMerchantForgotOtp({
+        identifier: forgotForm.identifier.trim(),
+        otp: forgotForm.otp.trim(),
+      });
+      setForgotStep('reset');
+      setSuccessMsg('OTP verified! Now enter your new password.');
+    } catch (err) {
+      setError(err.message || 'Invalid OTP');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgotResetPassword = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccessMsg('');
+
     if (!forgotForm.new_password || forgotForm.new_password.length < 6) {
       setError('New password must be at least 6 characters.');
       return;
@@ -159,17 +181,17 @@ export function MerchantAuthPopup() {
 
     setLoading(true);
     try {
-      await resetMerchantPassword({
+      const res = await resetMerchantPassword({
         identifier: forgotForm.identifier.trim(),
         otp: forgotForm.otp.trim(),
         new_password: forgotForm.new_password,
       });
+      await completeMerchantAuth(res.data, navigate);
       setMode('login');
       setForgotStep('request');
-      setLoginForm({ identifier: forgotForm.identifier.trim(), password: '' });
+      setLoginForm({ identifier: '', password: '' });
       setForgotForm({ identifier: '', otp: '', new_password: '', confirm_password: '' });
       setForgotMeta({ email: '', testOtp: '' });
-      setSuccessMsg('Password reset successful! Please login with your new password.');
     } catch (err) {
       setError(err.message || 'Failed to reset password');
     } finally {
@@ -205,7 +227,9 @@ export function MerchantAuthPopup() {
                 ? 'Create a merchant account to list your tempo'
                 : forgotStep === 'request'
                 ? 'Enter your registered email or mobile to receive an OTP'
-                : `Enter the OTP sent to ${forgotMeta.email || 'your email'}`}
+                : forgotStep === 'otp'
+                ? `Enter the OTP sent to ${forgotMeta.email || 'your email'}`
+                : 'Create a new password for your account'}
             </p>
           </div>
           <button
@@ -231,7 +255,7 @@ export function MerchantAuthPopup() {
         )}
 
         {mode === 'login' ? (
-          <form onSubmit={handleLoginSubmit}>
+          <form key="login-form" onSubmit={handleLoginSubmit}>
             <Input
               id="merchantLoginIdentifier"
               placeholder="Mobile Number or Email"
@@ -262,9 +286,10 @@ export function MerchantAuthPopup() {
           </form>
         ) : mode === 'forgot' ? (
           forgotStep === 'request' ? (
-            <form onSubmit={handleForgotSendOtp}>
+            <form key="forgot-request-form" onSubmit={handleForgotSendOtp}>
               <Input
                 id="merchantForgotIdentifier"
+                name="forgot_identifier"
                 placeholder="Registered Email or Mobile Number"
                 icon={<Mail size={16} />}
                 value={forgotForm.identifier}
@@ -274,35 +299,23 @@ export function MerchantAuthPopup() {
                 Send OTP
               </Button>
             </form>
-          ) : (
-            <form onSubmit={handleForgotResetPassword}>
+          ) : forgotStep === 'otp' ? (
+            <form key="forgot-otp-form" onSubmit={handleForgotVerifyOtp} autoComplete="off">
               <Input
                 id="merchantForgotOtp"
+                name="otp"
+                label="Enter 6-Digit OTP"
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                autoComplete="one-time-code"
                 placeholder="Enter 6-digit OTP"
                 icon={<ShieldCheck size={16} />}
                 value={forgotForm.otp}
                 onChange={(e) => setForgotForm((p) => ({ ...p, otp: e.target.value }))}
               />
-              <Input
-                id="merchantForgotNewPassword"
-                type="password"
-                placeholder="New Password (min 6 chars)"
-                icon={<KeyRound size={16} />}
-                value={forgotForm.new_password}
-                onChange={(e) => setForgotForm((p) => ({ ...p, new_password: e.target.value }))}
-              />
-              <Input
-                id="merchantForgotConfirmPassword"
-                type="password"
-                placeholder="Confirm New Password"
-                icon={<Lock size={16} />}
-                value={forgotForm.confirm_password}
-                onChange={(e) =>
-                  setForgotForm((p) => ({ ...p, confirm_password: e.target.value }))
-                }
-              />
               <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
-                Reset Password
+                Verify OTP
               </Button>
               <div className="mt-2.5 flex justify-center">
                 <button
@@ -314,6 +327,36 @@ export function MerchantAuthPopup() {
                   Resend OTP
                 </button>
               </div>
+            </form>
+          ) : (
+            <form key="forgot-reset-form" onSubmit={handleForgotResetPassword} autoComplete="off">
+              <Input
+                id="merchantForgotNewPassword"
+                name="new_password"
+                label="New Password"
+                type="password"
+                autoComplete="new-password"
+                placeholder="New Password (min 6 chars)"
+                icon={<KeyRound size={16} />}
+                value={forgotForm.new_password}
+                onChange={(e) => setForgotForm((p) => ({ ...p, new_password: e.target.value }))}
+              />
+              <Input
+                id="merchantForgotConfirmPassword"
+                name="confirm_password"
+                label="Confirm New Password"
+                type="password"
+                autoComplete="new-password"
+                placeholder="Confirm New Password"
+                icon={<Lock size={16} />}
+                value={forgotForm.confirm_password}
+                onChange={(e) =>
+                  setForgotForm((p) => ({ ...p, confirm_password: e.target.value }))
+                }
+              />
+              <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
+                Reset Password
+              </Button>
             </form>
           )
         ) : (

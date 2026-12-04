@@ -11,6 +11,7 @@ export function CategoryTabSlider({
   tabs = [],
   activeTab,
   onSelect,
+  className = 'mb-5',
 }) {
   const trackRef = useRef(null);
   const firstSetRef = useRef(null);
@@ -164,7 +165,7 @@ export function CategoryTabSlider({
     ));
 
   return (
-    <div className="mb-5 flex items-center gap-2.5">
+    <div className={`flex items-center gap-2.5 ${className}`}>
       {/* Fixed "All Tempos" button (stays pinned outside slider) */}
       <button
         type="button"

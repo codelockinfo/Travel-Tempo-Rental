@@ -5,11 +5,14 @@ const env = require('../config/env');
 const {
   createMerchant,
   findExistingMerchant,
+  findMerchantById,
   findMerchantByMobileOrEmail,
   saveMerchantResetOtp,
   getMerchantResetOtp,
   incrementMerchantResetAttempts,
   updateMerchantPasswordAndClearOtp,
+  findMerchantPasswordById,
+  updateMerchantPassword,
 } = require('../models/merchantAuthModel');
 const { createAdminNotification } = require('../models/adminNotificationModel');
 const { sendError, sendSuccess } = require('../utils/apiResponse');
@@ -206,6 +209,45 @@ async function forgotPasswordSendOtp(req, res, next) {
   }
 }
 
+async function forgotPasswordVerifyOtp(req, res, next) {
+  try {
+    const identifier = String(req.body?.identifier || req.body?.email || '').trim();
+    const otp = String(req.body?.otp || '').trim();
+
+    if (!identifier || !otp) {
+      return sendError(res, { statusCode: 400, message: 'Email/mobile and OTP are required' });
+    }
+
+    const record = await getMerchantResetOtp(identifier);
+    if (!record || !record.reset_otp_hash) {
+      return sendError(res, { statusCode: 400, message: 'No active reset OTP found. Please request a new OTP.' });
+    }
+
+    if (record.status !== 'active') {
+      return sendError(res, { statusCode: 403, message: 'Your merchant account is blocked' });
+    }
+
+    if (record.is_expired) {
+      return sendError(res, { statusCode: 400, message: 'OTP has expired. Please request a new OTP.' });
+    }
+
+    if (Number(record.reset_otp_attempts) >= 5) {
+      return sendError(res, { statusCode: 429, message: 'Too many invalid attempts. Please request a new OTP.' });
+    }
+
+    if (hashOtp(otp) !== record.reset_otp_hash) {
+      await incrementMerchantResetAttempts(record.id);
+      return sendError(res, { statusCode: 400, message: 'Invalid OTP. Please check and try again.' });
+    }
+
+    return sendSuccess(res, {
+      message: 'OTP verified successfully',
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function forgotPasswordReset(req, res, next) {
   try {
     const identifier = String(req.body?.identifier || req.body?.email || '').trim();
@@ -247,8 +289,51 @@ async function forgotPasswordReset(req, res, next) {
       passwordHash,
     });
 
+    const merchant = await findMerchantById(record.id);
+    const token = signMerchantToken(merchant);
+
     return sendSuccess(res, {
-      message: 'Password reset successful. Please login with your new password.',
+      message: 'Password reset successful. You are now logged in.',
+      data: { token, merchant },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function changeMerchantPassword(req, res, next) {
+  try {
+    const currentPassword = String(req.body?.current_password || '');
+    const newPassword = String(req.body?.new_password || '');
+
+    if (!currentPassword || !newPassword) {
+      return sendError(res, {
+        statusCode: 400,
+        message: 'Current password and new password are required',
+      });
+    }
+    if (newPassword.length < 6) {
+      return sendError(res, {
+        statusCode: 400,
+        message: 'New password must be at least 6 characters',
+      });
+    }
+
+    const row = await findMerchantPasswordById(req.merchant.id);
+    if (!row || !row.password_hash) {
+      return sendError(res, { statusCode: 404, message: 'Merchant account not found' });
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, row.password_hash);
+    if (!isMatch) {
+      return sendError(res, { statusCode: 400, message: 'Current password is incorrect' });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    await updateMerchantPassword(req.merchant.id, passwordHash);
+
+    return sendSuccess(res, {
+      message: 'Password changed successfully',
     });
   } catch (error) {
     return next(error);
@@ -260,5 +345,7 @@ module.exports = {
   loginMerchant,
   getMerchantProfile,
   forgotPasswordSendOtp,
+  forgotPasswordVerifyOtp,
   forgotPasswordReset,
+  changeMerchantPassword,
 };
