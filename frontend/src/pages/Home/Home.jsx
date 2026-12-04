@@ -695,30 +695,41 @@ export function Home() {
                   </div>
 
                   {/* Dynamic Admin Contact Info */}
-                  <ul className="mt-5 flex flex-col gap-2.5 border-t border-white/10 pt-5 text-[13px]">
-                    <li className="flex items-start gap-2.5 text-gray-300">
-                      <MapPin size={15} className="mt-0.5 shrink-0 text-primary" />
-                      <span>{officeAddress}</span>
-                    </li>
-                    <li>
-                      <a
-                        href={formatPhoneLink(supportPhone)}
-                        className="inline-flex items-center gap-2.5 text-gray-300 transition hover:text-primary"
-                      >
-                        <Phone size={15} className="shrink-0 text-primary" />
-                        <span>{supportPhone}</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a
-                        href={`mailto:${supportEmail}`}
-                        className="inline-flex items-center gap-2.5 text-gray-300 transition hover:text-primary"
-                      >
-                        <Mail size={15} className="shrink-0 text-primary" />
-                        <span>{supportEmail}</span>
-                      </a>
-                    </li>
-                  </ul>
+                  <div className="mt-5 grid grid-cols-1 gap-3 border-t border-white/10 pt-5 sm:grid-cols-2">
+                    <a
+                      href={formatPhoneLink(supportPhone)}
+                      className="group flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3.5 transition hover:border-primary/50 hover:bg-white/[0.07]"
+                    >
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary transition group-hover:bg-primary group-hover:text-secondary">
+                        <Phone size={16} />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                          Call Support
+                        </div>
+                        <div className="truncate text-[13px] font-semibold text-white">
+                          {supportPhone}
+                        </div>
+                      </div>
+                    </a>
+
+                    <a
+                      href={`mailto:${supportEmail}`}
+                      className="group flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3.5 transition hover:border-primary/50 hover:bg-white/[0.07]"
+                    >
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary transition group-hover:bg-primary group-hover:text-secondary">
+                        <Mail size={16} />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                          Email Us
+                        </div>
+                        <div className="truncate text-[13px] font-semibold text-white">
+                          {supportEmail}
+                        </div>
+                      </div>
+                    </a>
+                  </div>
                 </div>
 
                 {/* Bottom Support Card (balances left column with FAQ list) */}

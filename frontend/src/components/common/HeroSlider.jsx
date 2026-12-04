@@ -127,14 +127,6 @@ export function HeroSlider() {
               <p className="mt-1.5 text-[10.5px] leading-snug text-gray-300 min-[360px]:text-[11px]">
                 {slide.subtitle}
               </p>
-
-              <div className="mt-3">
-                <a href={formatPhoneLink(slide.phone)} className="inline-block">
-                  <Button variant="primary" size="sm" icon={<Phone size={13} />}>
-                    Call Now
-                  </Button>
-                </a>
-              </div>
             </div>
           </div>
         ))}
