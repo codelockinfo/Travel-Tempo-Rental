@@ -222,3 +222,46 @@ export function markAdminNotificationRead(id) {
 export function markAllAdminNotificationsRead() {
   return adminClient.patch('/notifications/read-all');
 }
+
+// Programmatic Location SEO (State -> City -> Area) & Dynamic Footer
+export function fetchAdminLocationDashboard() {
+  return adminClient.get('/seo-location/dashboard');
+}
+
+export function syncAdminLocationSeo() {
+  return adminClient.post('/seo-location/sync');
+}
+
+export function saveAdminLocationState(payload) {
+  return payload?.id
+    ? adminClient.put(`/seo-location/states/${payload.id}`, payload)
+    : adminClient.post('/seo-location/states', payload);
+}
+
+export function deleteAdminLocationState(id) {
+  return adminClient.delete(`/seo-location/states/${id}`);
+}
+
+export function saveAdminLocationCity(payload) {
+  return payload?.id
+    ? adminClient.put(`/seo-location/cities/${payload.id}`, payload)
+    : adminClient.post('/seo-location/cities', payload);
+}
+
+export function deleteAdminLocationCity(id) {
+  return adminClient.delete(`/seo-location/cities/${id}`);
+}
+
+export function saveAdminLocationArea(payload) {
+  return payload?.id
+    ? adminClient.put(`/seo-location/areas/${payload.id}`, payload)
+    : adminClient.post('/seo-location/areas', payload);
+}
+
+export function deleteAdminLocationArea(id) {
+  return adminClient.delete(`/seo-location/areas/${id}`);
+}
+
+export function saveAdminFooterAndSeoTemplates(payload) {
+  return adminClient.put('/seo-location/footer-config', payload);
+}

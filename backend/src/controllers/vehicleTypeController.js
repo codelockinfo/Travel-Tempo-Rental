@@ -10,7 +10,7 @@ const { notifyNewVehicleType } = require('../services/slackNotificationService')
 const { sendSuccess, sendError } = require('../utils/apiResponse');
 
 function validateVehicleTypePayload(body = {}, { isUpdate = false } = {}) {
-  const { name, default_capacity, description, image, status, sort_order } = body;
+  const { name, slug, default_capacity, description, image, status, sort_order } = body;
 
   if (!isUpdate || name !== undefined) {
     const cleanName = String(name || '').trim();
@@ -19,6 +19,16 @@ function validateVehicleTypePayload(body = {}, { isUpdate = false } = {}) {
     }
     if (cleanName.length < 2 || cleanName.length > 80) {
       return 'Vehicle type name must be between 2 and 80 characters';
+    }
+  }
+
+  if (slug !== undefined && slug !== null && String(slug).trim() !== '') {
+    const cleanSlug = String(slug).trim().toLowerCase();
+    if (!/^[a-z0-9-]+$/.test(cleanSlug)) {
+      return 'Slug may only contain lowercase letters, numbers, and hyphens';
+    }
+    if (cleanSlug.length > 120) {
+      return 'Slug must not exceed 120 characters';
     }
   }
 
@@ -96,6 +106,7 @@ async function addAdminVehicleType(req, res, next) {
 
     const {
       name,
+      slug = null,
       default_capacity = null,
       description = null,
       image = null,
@@ -105,6 +116,7 @@ async function addAdminVehicleType(req, res, next) {
 
     const created = await createVehicleType({
       name: String(name).trim(),
+      slug,
       default_capacity,
       description,
       image,
@@ -139,9 +151,10 @@ async function editAdminVehicleType(req, res, next) {
       return sendError(res, { statusCode: 400, message: validationError });
     }
 
-    const { name, default_capacity, description, image, status, sort_order } = req.body || {};
+    const { name, slug, default_capacity, description, image, status, sort_order } = req.body || {};
     const updated = await updateVehicleType(id, {
       name,
+      slug,
       default_capacity,
       description,
       image,

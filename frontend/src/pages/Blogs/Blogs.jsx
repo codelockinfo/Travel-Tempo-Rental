@@ -787,7 +787,7 @@ export function Blogs() {
               </div>
               <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-gray-600">
                 <span className="truncate font-semibold text-secondary">
-                  By {blog.authorName || 'Happy Traveller Team'}
+                  By {blog.authorName || `${brandName} Team`}
                 </span>
                 <span className="text-gray-300">•</span>
                 <span>
@@ -851,7 +851,7 @@ export function Blogs() {
                     {blog.relatedVehicles.map((v) => (
                       <Link
                         key={v.id}
-                        to={`/tempo/${v.id}`}
+                        to={v.slug ? `/${v.slug}` : `/tempo/${v.id}`}
                         className="group flex flex-col overflow-hidden rounded-2xl border border-border-light bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-primary hover:shadow-md"
                       >
                         <div className="h-32 w-full overflow-hidden bg-gray-100">
@@ -963,7 +963,7 @@ export function Blogs() {
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-secondary">
-                    {blog.authorName || 'Happy Traveller Team'}
+                    {blog.authorName || `${brandName} Team`}
                   </h4>
                   <p className="mt-0.5 text-xs leading-relaxed text-muted">
                     Local tempo rental insights and practical moving guides across Surat &amp; Gujarat.

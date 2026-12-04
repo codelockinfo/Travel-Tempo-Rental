@@ -248,7 +248,7 @@ export function Settings() {
       >
         <p className="mb-4 text-sm text-gray-700">
           {t('settings.logoutConfirm', {
-            defaultValue: 'Are you sure you want to logout from Happy Traveller?',
+            defaultValue: 'Are you sure you want to logout from {{siteName}}?',
           })}
         </p>
         <div className="flex gap-2.5">

@@ -146,10 +146,10 @@ function buildHomeSchemas(siteSettings, origin) {
       '@type': 'FAQPage',
       mainEntity: FAQ_ITEMS.map((item) => ({
         '@type': 'Question',
-        name: item.question,
+        name: String(item.question || '').replace(/Happy Traveller/g, siteName),
         acceptedAnswer: {
           '@type': 'Answer',
-          text: item.answer,
+          text: String(item.answer || '').replace(/Happy Traveller/g, siteName),
         },
       })),
     });
@@ -198,11 +198,79 @@ function buildTempoSchema(vehicle, siteSettings, canonicalUrl, imageUrl) {
   return schema;
 }
 
+function buildLocationSeoSchemas(seoData, siteSettings, origin, canonicalUrl) {
+  const seo = seoData?.seo;
+  if (!seo) return [];
+
+  const siteName = siteSettings?.site_name || 'Happy Traveller';
+  const loc = seoData?.location || {};
+  const breadcrumbItems = [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
+    ...(seoData.breadcrumbs || []).map((b, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 2,
+      name: b.name,
+      item: `${origin}${b.url}`,
+    })),
+  ];
+
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbItems,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: seo.h1 || seo.title,
+      description: seo.description || '',
+      serviceType: `${seoData.vehicleType?.name || 'Vehicle'} Rental`,
+      url: canonicalUrl,
+      areaServed: {
+        '@type': 'Place',
+        name: [loc.area?.name, loc.city?.name, loc.state?.name]
+          .filter(Boolean)
+          .join(', '),
+      },
+      provider: {
+        '@type': 'Organization',
+        name: siteName,
+        url: origin,
+      },
+    },
+  ];
+}
+
+const KNOWN_STATIC_PATHS = new Set([
+  '/',
+  '/nearby',
+  '/search',
+  '/add-tempo',
+  '/my-vehicles',
+  '/settings',
+  '/about',
+  '/contact',
+  '/blogs',
+  '/blog',
+  '/privacy-policy',
+  '/terms-and-conditions',
+]);
+
 export function SiteRuntimeInjector() {
   const { siteSettings, selectedLocation, filters, vehicles } = useAppContext();
   const { pathname } = useLocation();
   const isAdminRoute = pathname.startsWith('/admin');
   const [fetchedTempo, setFetchedTempo] = useState(null);
+  const [fetchedSeoPage, setFetchedSeoPage] = useState(null);
+
+  const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '') || '/';
+  const isLocationSeoPath =
+    !isAdminRoute &&
+    !KNOWN_STATIC_PATHS.has(cleanPath) &&
+    !cleanPath.startsWith('/tempo/') &&
+    !cleanPath.startsWith('/blog/') &&
+    /^\/[a-z0-9-]+(\/[a-z0-9-]+){0,4}$/.test(cleanPath);
 
   const tempoMatch = pathname.match(/^\/tempo\/(\d+)$/);
   const tempoId = tempoMatch ? tempoMatch[1] : null;
@@ -232,11 +300,31 @@ export function SiteRuntimeInjector() {
   }, [tempoId, contextVehicle]);
 
   useEffect(() => {
+    if (!isLocationSeoPath) {
+      setFetchedSeoPage(null);
+      return undefined;
+    }
+    let active = true;
+    apiClient
+      .get('/seo/resolve-path', { params: { path: cleanPath } })
+      .then((res) => {
+        if (!active) return;
+        const payload = res?.data;
+        setFetchedSeoPage(payload?.seo ? payload : null);
+      })
+      .catch(() => {
+        if (active) setFetchedSeoPage(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isLocationSeoPath, cleanPath]);
+
+  useEffect(() => {
     if (!siteSettings) return;
 
-    const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '') || '/';
     const origin = window.location.origin;
-    const canonicalUrl = `${origin}${cleanPath}`;
+    let canonicalUrl = `${origin}${cleanPath}`;
     const siteName = siteSettings.site_name || '';
     const defaultTitle = siteSettings.seo_title || siteName;
     const defaultDescription = siteSettings.seo_description || '';
@@ -315,6 +403,26 @@ export function SiteRuntimeInjector() {
       title = siteName ? `Privacy Policy | ${siteName}` : defaultTitle;
     } else if (cleanPath === '/terms-and-conditions') {
       title = siteName ? `Terms & Conditions | ${siteName}` : defaultTitle;
+    } else if (isLocationSeoPath && fetchedSeoPage?.seo) {
+      const seoMeta = fetchedSeoPage.seo;
+      title = seoMeta.title || seoMeta.h1 || defaultTitle;
+      description = seoMeta.description || defaultDescription;
+      keywords =
+        Array.isArray(seoMeta.keywords) && seoMeta.keywords.length > 0
+          ? seoMeta.keywords.join(', ')
+          : defaultKeywords;
+      robots = fetchedSeoPage.isIndexable ? 'index, follow' : 'noindex, follow';
+      canonicalUrl = `${origin}${fetchedSeoPage.canonicalPath || cleanPath}`;
+      if (fetchedSeoPage.kind === 'VEHICLE' && fetchedSeoPage.vehicle) {
+        const nv = normalizeVehicle(fetchedSeoPage.vehicle);
+        const firstPhoto = nv.photos?.[0];
+        if (firstPhoto && !firstPhoto.startsWith('data:')) {
+          ogImage = resolveAssetUrl(firstPhoto);
+        }
+        schemas = [buildTempoSchema(nv, siteSettings, canonicalUrl, ogImage)];
+      } else {
+        schemas = buildLocationSeoSchemas(fetchedSeoPage, siteSettings, origin, canonicalUrl);
+      }
     } else if (cleanPath === '/') {
       schemas = buildHomeSchemas(siteSettings, origin);
     }
@@ -347,10 +455,13 @@ export function SiteRuntimeInjector() {
   }, [
     siteSettings,
     pathname,
+    cleanPath,
     isAdminRoute,
+    isLocationSeoPath,
     tempoId,
     contextVehicle,
     fetchedTempo,
+    fetchedSeoPage,
     selectedLocation,
     filters,
   ]);

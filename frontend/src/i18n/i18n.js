@@ -1,6 +1,7 @@
 import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
+import { APP_CONFIG } from '../constants/appConfig';
 import en from './locales/en.json';
 import gu from './locales/gu.json';
 import hi from './locales/hi.json';
@@ -25,8 +26,22 @@ i18n
     },
     interpolation: {
       escapeValue: false,
+      defaultVariables: {
+        siteName: APP_CONFIG.appName,
+      },
     },
   });
+
+export function syncI18nSiteName(siteName) {
+  const resolved = String(siteName || '').trim() || APP_CONFIG.appName;
+  if (i18n.options?.interpolation) {
+    i18n.options.interpolation.defaultVariables = {
+      ...(i18n.options.interpolation.defaultVariables || {}),
+      siteName: resolved,
+    };
+  }
+  i18n.emit('languageChanged', i18n.language);
+}
 
 if (!localStorage.getItem(LANGUAGE_STORAGE_KEY)) {
   localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');

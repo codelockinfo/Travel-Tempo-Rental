@@ -17,6 +17,7 @@ export const ROUTES = {
   ADMIN_MERCHANTS: '/admin/merchants',
   ADMIN_MERCHANT_DETAIL: '/admin/merchants/:id',
   ADMIN_VEHICLE_TYPES: '/admin/vehicle-types',
+  ADMIN_LOCATIONS: '/admin/locations',
   ADMIN_INQUIRIES: '/admin/inquiries',
   ADMIN_REVIEWS: '/admin/reviews',
   ADMIN_BLOGS: '/admin/blogs',

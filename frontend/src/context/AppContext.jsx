@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useTranslation } from 'react-i18next';
 import { LANGUAGE_STORAGE_KEY } from '../i18n/i18n';
 import { APP_CONFIG } from '../constants/appConfig';
+import { syncI18nSiteName } from '../i18n/i18n';
 import { fetchMerchantProfile } from '../services/merchantAuthService';
 import { createReviewApi, fetchReviews, normalizeReview } from '../services/reviewService';
 import { fetchPublicVehicleTypes } from '../services/vehicleTypeService';
@@ -54,6 +55,7 @@ function loadSavedLocation() {
 
 export function AppProvider({ children }) {
   const [selectedLocation, setSelectedLocationState] = useState(loadSavedLocation);
+  const [pageSeoLocation, setPageSeoLocation] = useState(null);
   const [currentAddress, setCurrentAddress] = useState('');
   const [isLocationPopupOpen, setIsLocationPopupOpen] = useState(false);
   const [radiusKm, setRadiusKm] = useState(15);
@@ -227,6 +229,10 @@ export function AppProvider({ children }) {
       setSiteSettings(null);
     }
   }, []);
+
+  useEffect(() => {
+    syncI18nSiteName(siteSettings?.site_name);
+  }, [siteSettings?.site_name]);
 
   useEffect(() => {
     refreshLocationTempos(selectedLocation, merchant?.id);
@@ -434,6 +440,8 @@ export function AppProvider({ children }) {
       value={{
         selectedLocation,
         updateSelectedLocation,
+        pageSeoLocation,
+        setPageSeoLocation,
         selectedCity,
         radiusKm,
         setRadiusKm,

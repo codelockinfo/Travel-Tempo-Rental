@@ -154,6 +154,7 @@ async function searchDatabaseVehicles({
        v.id,
        v.merchant_id,
        v.vehicle_name,
+       v.slug,
        v.vehicle_capacity,
        v.description,
        v.available_for,

@@ -2,6 +2,10 @@ const { pool } = require('../config/db');
 const env = require('../config/env');
 const { getSiteSettings } = require('../models/siteSettingsModel');
 const { getPublicVehicleById } = require('../models/vehicleModel');
+const {
+  listIndexableProgrammaticSitemapUrls,
+  resolveDynamicPath,
+} = require('../models/seoProgrammaticService');
 
 const PUBLIC_STATIC_ROUTES = [
   { path: '/', changefreq: 'daily', priority: '1.0' },
@@ -242,23 +246,90 @@ async function buildSeoMetadata({ pathname = '/', origin = env.clientUrl } = {})
         .filter(Boolean)
         .join(', ');
 
+      const vehicleSlug = vehicle.slug ? `/${vehicle.slug}` : `/tempo/${vehicle.id}`;
+      const vehicleCanonical = `${cleanOrigin}${vehicleSlug}`;
       return {
         title,
         description,
         keywords,
         robots: 'index, follow',
-        canonical: canonicalUrl,
+        canonical: vehicleCanonical,
         favicon: faviconUrl,
         ogType: 'website',
         ogSiteName: siteName,
         ogTitle: title,
         ogDescription: description,
-        ogUrl: canonicalUrl,
+        ogUrl: vehicleCanonical,
         ogImage: vehicleImage,
         twitterCard: vehicleImage ? 'summary_large_image' : 'summary',
-        schemas: [buildTempoSchema(vehicle, settings, cleanOrigin, canonicalUrl, vehicleImage)],
+        schemas: [buildTempoSchema(vehicle, settings, cleanOrigin, vehicleCanonical, vehicleImage)],
       };
     }
+  }
+
+  // Programmatic Location & Vehicle SEO Resolution
+  const programmatic = await resolveDynamicPath(cleanPath);
+  if (
+    programmatic?.kind &&
+    !['HOME', 'RESERVED', 'NOT_FOUND', 'REDIRECT'].includes(programmatic.kind) &&
+    programmatic.seo
+  ) {
+    const canonicalProgUrl = `${cleanOrigin}${programmatic.canonicalPath || cleanPath}`;
+    const breadcrumbItems = [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${cleanOrigin}/` },
+      ...(programmatic.breadcrumbs || []).map((b, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 2,
+        name: b.name,
+        item: `${cleanOrigin}${b.url}`,
+      })),
+    ];
+
+    return {
+      title: programmatic.seo.title || defaultTitle,
+      description: programmatic.seo.description || defaultDescription,
+      keywords: Array.isArray(programmatic.seo.keywords)
+        ? programmatic.seo.keywords.join(', ')
+        : defaultKeywords,
+      robots: programmatic.isIndexable ? 'index, follow' : 'noindex, follow',
+      canonical: canonicalProgUrl,
+      favicon: faviconUrl,
+      ogType: 'website',
+      ogSiteName: siteName,
+      ogTitle: programmatic.seo.title || programmatic.seo.h1 || defaultTitle,
+      ogDescription: programmatic.seo.description || defaultDescription,
+      ogUrl: canonicalProgUrl,
+      ogImage: defaultImage,
+      twitterCard: defaultImage ? 'summary_large_image' : 'summary',
+      schemas: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: breadcrumbItems,
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Service',
+          name: programmatic.seo.h1,
+          serviceType: programmatic.vehicleType?.name || 'Tempo & Vehicle Rental',
+          description: programmatic.seo.description || '',
+          areaServed: {
+            '@type': 'Place',
+            name: [
+              programmatic.location?.area?.name,
+              programmatic.location?.city?.name,
+              programmatic.location?.state?.name,
+            ]
+              .filter(Boolean)
+              .join(', '),
+          },
+          offers: {
+            '@type': 'AggregateOffer',
+            offerCount: programmatic.listingCount || 0,
+          },
+        },
+      ],
+    };
   }
 
   // Route-specific dynamic titles & descriptions derived from site_settings
@@ -381,7 +452,7 @@ async function generateSitemapXml(origin) {
   const todayIso = new Date().toISOString().split('T')[0];
 
   const [vehicleRows] = await pool.query(
-    `SELECT v.id, v.updated_at
+    `SELECT v.id, v.slug, v.updated_at
      FROM vehicles v
      INNER JOIN merchants m ON m.id = v.merchant_id
      WHERE v.status = 'active' AND m.status = 'active'
@@ -394,6 +465,8 @@ async function generateSitemapXml(origin) {
      WHERE status = 'Published' AND published_at <= NOW()
      ORDER BY published_at DESC`
   );
+
+  const programmaticSitemapUrls = await listIndexableProgrammaticSitemapUrls();
 
   const staticEntries = PUBLIC_STATIC_ROUTES.map((route) => {
     const loc = route.path === '/' ? `${cleanOrigin}/` : `${cleanOrigin}${route.path}`;
@@ -411,9 +484,10 @@ async function generateSitemapXml(origin) {
     const lastMod = row.updated_at
       ? new Date(row.updated_at).toISOString().split('T')[0]
       : todayIso;
+    const vehiclePath = row.slug ? `/${row.slug}` : `/tempo/${row.id}`;
     return [
       '  <url>',
-      `    <loc>${escapeXml(`${cleanOrigin}/tempo/${row.id}`)}</loc>`,
+      `    <loc>${escapeXml(`${cleanOrigin}${vehiclePath}`)}</loc>`,
       `    <lastmod>${lastMod}</lastmod>`,
       '    <changefreq>weekly</changefreq>',
       '    <priority>0.8</priority>',
@@ -434,12 +508,27 @@ async function generateSitemapXml(origin) {
     ].join('\n');
   });
 
+  const seoLandingEntries = programmaticSitemapUrls.map((row) => {
+    const lastMod = row.updated_at
+      ? new Date(row.updated_at).toISOString().split('T')[0]
+      : todayIso;
+    return [
+      '  <url>',
+      `    <loc>${escapeXml(`${cleanOrigin}${row.url_path}`)}</loc>`,
+      `    <lastmod>${lastMod}</lastmod>`,
+      '    <changefreq>weekly</changefreq>',
+      `    <priority>${row.priority || '0.80'}</priority>`,
+      '  </url>',
+    ].join('\n');
+  });
+
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...staticEntries,
     ...vehicleEntries,
     ...blogEntries,
+    ...seoLandingEntries,
     '</urlset>',
     '',
   ].join('\n');

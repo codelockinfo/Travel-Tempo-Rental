@@ -107,7 +107,7 @@ export function MyVehicles() {
             >
               <div
                 className="relative h-44 w-full cursor-pointer overflow-hidden bg-gray-100"
-                onClick={() => navigate(`/tempo/${vehicle.id}`)}
+                onClick={() => navigate(vehicle.slug ? `/${vehicle.slug}` : `/tempo/${vehicle.id}`)}
               >
                 <img
                   src={vehicle.photos?.[0]}
@@ -132,7 +132,7 @@ export function MyVehicles() {
 
               <div className="flex flex-1 flex-col p-4">
                 <h3
-                  onClick={() => navigate(`/tempo/${vehicle.id}`)}
+                  onClick={() => navigate(vehicle.slug ? `/${vehicle.slug}` : `/tempo/${vehicle.id}`)}
                   className="cursor-pointer truncate text-base font-bold text-secondary hover:text-primary"
                 >
                   {translateVehicleType(t, vehicle.vehicleName)}

@@ -44,6 +44,7 @@ export function normalizeVehicle(row, currentMerchantId = null) {
 
   return {
     id: row.id,
+    slug: row.slug || '',
     merchantId: row.merchant_id,
     ownerName: row.owner_name || 'Tempo Owner',
     ownerEmail: row.owner_email || '',
@@ -87,10 +88,33 @@ export async function deleteVehicleApi(id) {
   return apiClient.delete(`/vehicles/${id}`);
 }
 
+export function getVehicleDetailPath(vehicle) {
+  if (!vehicle) return '/nearby';
+  if (vehicle.slug) {
+    return `/${String(vehicle.slug).replace(/^\/+/, '')}`;
+  }
+  const namePart = String(vehicle.vehicleName || vehicle.vehicle_name || '')
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  const cityPart = String(vehicle.city || '')
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (namePart && cityPart) {
+    return `/${namePart}-${cityPart}`;
+  }
+  return vehicle.id ? `/tempo/${vehicle.id}` : '/nearby';
+}
+
 export function resolveCallSourceLabel(pathname = '') {
   if (pathname === '/') return 'Home Page';
   if (pathname.startsWith('/nearby')) return 'Nearby Tempos';
-  if (pathname.startsWith('/tempo/')) return 'Tempo Details';
+  if (pathname.startsWith('/tempo/') || /^\/[^/]+-[^/]+$/.test(pathname)) return 'Tempo Details';
   return pathname || 'Website';
 }
 
