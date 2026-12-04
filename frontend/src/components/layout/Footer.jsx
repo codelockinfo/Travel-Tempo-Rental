@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { APP_CONFIG } from '../../constants/appConfig';
-import { SURAT_AREAS, VEHICLE_CATEGORIES } from '../../constants/mockData';
+import { SURAT_AREAS } from '../../constants/mockData';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 import { formatPhoneLink } from '../../utils/formatters';
@@ -64,11 +64,7 @@ export function Footer() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const fleetTypes = (
-    vehicleTypes.length > 0
-      ? vehicleTypes
-      : VEHICLE_CATEGORIES.filter((cat) => cat !== 'All')
-  ).slice(0, 6);
+  const fleetTypes = vehicleTypes.slice(0, 6);
   const serviceAreas = SURAT_AREAS.filter((area) => area !== 'All Areas');
 
   const handleCategoryClick = (category) => {
@@ -245,17 +241,29 @@ export function Footer() {
               Fleet Types
             </h4>
             <ul className="flex flex-col gap-2.5 text-[13px]">
-              {fleetTypes.map((category) => (
-                <li key={category}>
+              {fleetTypes.length > 0 ? (
+                fleetTypes.map((category) => (
+                  <li key={category}>
+                    <button
+                      type="button"
+                      onClick={() => handleCategoryClick(category)}
+                      className="cursor-pointer border-0 bg-transparent p-0 text-left text-gray-400 transition hover:text-primary"
+                    >
+                      {category}
+                    </button>
+                  </li>
+                ))
+              ) : (
+                <li>
                   <button
                     type="button"
-                    onClick={() => handleCategoryClick(category)}
+                    onClick={() => handleCategoryClick('All')}
                     className="cursor-pointer border-0 bg-transparent p-0 text-left text-gray-400 transition hover:text-primary"
                   >
-                    {category}
+                    All Tempos
                   </button>
                 </li>
-              ))}
+              )}
             </ul>
           </div>
 

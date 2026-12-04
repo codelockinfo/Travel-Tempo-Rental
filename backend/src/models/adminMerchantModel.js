@@ -127,6 +127,67 @@ async function getMerchantById(id) {
   };
 }
 
+async function findMerchantConflict({ mobile_number, email, excludeId = null }) {
+  const conditions = ['mobile_number = ?'];
+  const params = [mobile_number];
+
+  if (email) {
+    conditions.push('LOWER(email) = LOWER(?)');
+    params.push(email);
+  }
+
+  let sql = `SELECT id, mobile_number, email FROM merchants WHERE (${conditions.join(' OR ')})`;
+  if (excludeId) {
+    sql += ' AND id != ?';
+    params.push(excludeId);
+  }
+  sql += ' LIMIT 1';
+
+  const [rows] = await pool.query(sql, params);
+  return rows[0] || null;
+}
+
+async function createAdminMerchant({
+  name,
+  mobile_number,
+  email = null,
+  address = null,
+  password_hash,
+  city = 'Surat',
+  area = null,
+}) {
+  const [result] = await pool.query(
+    `INSERT INTO merchants (name, mobile_number, email, password_hash, status, address, city, area)
+     VALUES (?, ?, ?, ?, 'active', ?, ?, ?)`,
+    [name, mobile_number, email || null, password_hash, address || null, city || 'Surat', area || null]
+  );
+  return getMerchantById(result.insertId);
+}
+
+async function updateAdminMerchant(id, { name, mobile_number, email = null, address = null, password_hash = null }) {
+  const fields = ['name = ?', 'mobile_number = ?', 'email = ?', 'address = ?'];
+  const params = [name, mobile_number, email || null, address || null];
+
+  if (password_hash) {
+    fields.push('password_hash = ?');
+    params.push(password_hash);
+  }
+
+  params.push(id);
+
+  const [result] = await pool.query(
+    `UPDATE merchants SET ${fields.join(', ')} WHERE id = ?`,
+    params
+  );
+  if (result.affectedRows === 0) return null;
+  return getMerchantById(id);
+}
+
+async function deleteAdminMerchant(id) {
+  const [result] = await pool.query('DELETE FROM merchants WHERE id = ?', [id]);
+  return result.affectedRows > 0;
+}
+
 async function updateMerchantStatus(id, status) {
   const [result] = await pool.query(
     `UPDATE merchants SET status = ? WHERE id = ?`,
@@ -139,5 +200,9 @@ async function updateMerchantStatus(id, status) {
 module.exports = {
   listMerchants,
   getMerchantById,
+  findMerchantConflict,
+  createAdminMerchant,
+  updateAdminMerchant,
+  deleteAdminMerchant,
   updateMerchantStatus,
 };

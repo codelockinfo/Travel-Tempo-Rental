@@ -1,14 +1,3 @@
-export const VEHICLE_CATEGORIES = [
-  'All',
-  'Mini Tempo',
-  'Tata Ace',
-  'Pickup',
-  '12 Ft',
-  '14 Ft',
-  '17 Ft',
-  'Tempo Traveller',
-];
-
 export const SURAT_AREAS = [
   'All Areas',
   'Adajan',

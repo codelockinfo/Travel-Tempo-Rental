@@ -34,33 +34,6 @@ import { useAppContext } from '../../context/AppContext';
 
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
 
-const POPULAR_CATEGORIES = [
-  {
-    name: 'Mini Tempo',
-    capacity: '750–1000 Kg',
-    useCase: 'Ideal for 1BHK house shifting, furniture & quick city parcels.',
-    image: VEHICLE_IMAGES.mini,
-  },
-  {
-    name: 'Tata Ace',
-    capacity: '750 Kg',
-    useCase: 'Compact carrier built for narrow Surat lanes & daily shop loads.',
-    image: VEHICLE_IMAGES.mini,
-  },
-  {
-    name: 'Pickup',
-    capacity: '1250–1500 Kg',
-    useCase: 'Open-body utility pickup for textile bales, hardware & crates.',
-    image: VEHICLE_IMAGES.pickup,
-  },
-  {
-    name: 'Tempo Traveller',
-    capacity: '12–26 Seater',
-    useCase: 'Comfortable group travel for family tours, picnics & weddings.',
-    image: VEHICLE_IMAGES.traveller,
-  },
-];
-
 const SURAT_AREA_HUBS = [
   { area: 'Adajan', subtitle: 'Canal Road, Pal & LP Savani' },
   { area: 'Udhna', subtitle: 'Udhna Darwaja & Industrial Zone' },
@@ -241,16 +214,10 @@ export function Home() {
               <Loader label={`Searching tempos in ${locationTitle}...`} />
             ) : (
               <>
-                {homeVehicles.length > 0 && (
-                  <>
-                    <div className="text-xs font-bold text-secondary">
-                      Happy Traveller Vehicles ({activeVehicles.length})
-                    </div>
-                    {homeVehicles.map((vehicle) => (
-                      <VehicleCard key={vehicle.id} vehicle={vehicle} />
-                    ))}
-                  </>
-                )}
+                {homeVehicles.length > 0 &&
+                  homeVehicles.map((vehicle) => (
+                    <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                  ))}
 
                 {googleBusinesses.length > 0 && (
                   <div className="mt-2 flex flex-col gap-3">
@@ -544,16 +511,11 @@ export function Home() {
           ) : (
             <>
               {featuredFiltered.length > 0 && (
-                <>
-                  <div className="mb-3 text-sm font-bold text-secondary">
-                    Happy Traveller Vehicles ({featuredFiltered.length})
-                  </div>
-                  <div className="grid grid-cols-3 gap-5 xl:grid-cols-4">
-                    {featuredFiltered.map((vehicle) => (
-                      <VehicleCard key={vehicle.id} vehicle={vehicle} />
-                    ))}
-                  </div>
-                </>
+                <div className="grid grid-cols-3 gap-5 xl:grid-cols-4">
+                  {featuredFiltered.map((vehicle) => (
+                    <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                  ))}
+                </div>
               )}
 
               {filteredGoogleBusinesses.length > 0 && (
@@ -671,72 +633,72 @@ export function Home() {
             </div>
           </div>
         </section>
+        {dbVehicleTypes.length > 0 && (
+          <section className="pb-12">
+            <SectionHeading
+              title="Popular Vehicle Categories"
+              subtitle="Choose the right tempo size for house shifting, commercial goods, or group travel"
+              actionLabel="Explore All"
+              actionTo={ROUTES.SEARCH_FILTER}
+            />
 
-        {/* Popular Vehicle Categories */}
-        <section className="pb-12">
-          <SectionHeading
-            title="Popular Vehicle Categories"
-            subtitle="Choose the right tempo size for house shifting, commercial goods, or group travel"
-            actionLabel="Explore All"
-            actionTo={ROUTES.NEARBY_TEMPOS}
-          />
+            <div className="grid grid-cols-4 gap-5">
+              {dbVehicleTypes.slice(0, 4).map((category, idx) => {
+                const count = activeVehicles.filter(
+                  (v) => v.vehicleType?.toLowerCase() === category.name?.toLowerCase()
+                ).length;
+                const cardImage = category.image
+                  ? category.image.startsWith('/uploads/')
+                    ? `${BACKEND_ORIGIN}${category.image}`
+                    : category.image
+                  : VEHICLE_IMAGES.mini;
+                const cardCapacity = category.default_capacity || 'Standard';
+                const cardDesc =
+                  category.description || 'Verified local tempo available for direct booking.';
 
-          <div className="grid grid-cols-4 gap-5">
-            {POPULAR_CATEGORIES.map((category, idx) => {
-              const count = activeVehicles.filter((v) => v.vehicleType === category.name).length;
-              const meta = dbVehicleTypes.find(
-                (t) => t.name.toLowerCase() === category.name.toLowerCase()
-              );
-              const cardImage = meta?.image
-                ? meta.image.startsWith('/uploads/')
-                  ? `${BACKEND_ORIGIN}${meta.image}`
-                  : meta.image
-                : category.image;
-              const cardCapacity = meta?.default_capacity || category.capacity;
-              const cardDesc = meta?.description || category.useCase;
-
-              return (
-                <button
-                  key={category.name}
-                  type="button"
-                  className="group relative cursor-pointer overflow-hidden rounded-2xl border border-border-light bg-white text-left shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up"
-                  style={{ animationDelay: `${idx * 90}ms` }}
-                  onClick={() => {
-                    setFilters((prev) => ({ ...prev, vehicleType: category.name }));
-                    navigate(ROUTES.NEARBY_TEMPOS);
-                  }}
-                >
-                  <div className="relative h-[135px] w-full overflow-hidden bg-gray-100">
-                    <img
-                      src={cardImage}
-                      alt={category.name}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-                    <span className="absolute left-3 bottom-3 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-secondary shadow-sm">
-                      {cardCapacity}
-                    </span>
-                    <span className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-secondary shadow-sm transition group-hover:bg-primary">
-                      <ArrowUpRight size={15} />
-                    </span>
-                  </div>
-
-                  <div className="p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-[15px] font-bold text-secondary">{category.name}</h3>
-                      <span className="text-[11px] font-semibold text-primary-hover">
-                        {count > 0 ? `${count} active` : 'Available'}
+                return (
+                  <button
+                    key={category.id || category.name}
+                    type="button"
+                    className="group relative cursor-pointer overflow-hidden rounded-2xl border border-border-light bg-white text-left shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up"
+                    style={{ animationDelay: `${idx * 90}ms` }}
+                    onClick={() => {
+                      setFilters((prev) => ({ ...prev, vehicleType: category.name }));
+                      navigate(ROUTES.NEARBY_TEMPOS);
+                    }}
+                  >
+                    <div className="relative h-[135px] w-full overflow-hidden bg-gray-100">
+                      <img
+                        src={cardImage}
+                        alt={category.name}
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+                      <span className="absolute left-3 bottom-3 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-secondary shadow-sm">
+                        {cardCapacity}
+                      </span>
+                      <span className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-secondary shadow-sm transition group-hover:bg-primary">
+                        <ArrowUpRight size={15} />
                       </span>
                     </div>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">
-                      {cardDesc}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+
+                    <div className="p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-[15px] font-bold text-secondary">{category.name}</h3>
+                        <span className="text-[11px] font-semibold text-primary-hover">
+                          {count > 0 ? `${count} active` : 'Available'}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">
+                        {cardDesc}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* Simple 3-Step Direct Call Flow */}
         <section className="rounded-3xl border border-border-light bg-white p-8 shadow-sm xl:p-10">

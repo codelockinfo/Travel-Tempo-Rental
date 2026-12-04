@@ -1,5 +1,21 @@
 const { pool } = require('../config/db');
 
+let resetColumnsReady = false;
+
+async function ensureResetOtpColumns() {
+  if (resetColumnsReady) return;
+  const [cols] = await pool.query(`SHOW COLUMNS FROM merchants LIKE 'reset_otp_hash'`);
+  if (cols.length === 0) {
+    await pool.query(
+      `ALTER TABLE merchants
+       ADD COLUMN reset_otp_hash VARCHAR(64) DEFAULT NULL,
+       ADD COLUMN reset_otp_expires_at DATETIME DEFAULT NULL,
+       ADD COLUMN reset_otp_attempts INT UNSIGNED NOT NULL DEFAULT 0`
+    );
+  }
+  resetColumnsReady = true;
+}
+
 async function findMerchantById(id) {
   const [rows] = await pool.query(
     `SELECT id, name, mobile_number, email, status, profile_image, address, city, area, created_at
@@ -48,9 +64,64 @@ async function createMerchant({ name, mobile_number, email = null, password_hash
   return findMerchantById(result.insertId);
 }
 
+async function saveMerchantResetOtp({ merchantId, otpHash, expiryMinutes }) {
+  await ensureResetOtpColumns();
+  await pool.query(
+    `UPDATE merchants
+     SET reset_otp_hash = ?,
+         reset_otp_expires_at = DATE_ADD(NOW(), INTERVAL ? MINUTE),
+         reset_otp_attempts = 0
+     WHERE id = ?`,
+    [otpHash, expiryMinutes, merchantId]
+  );
+}
+
+async function getMerchantResetOtp(identifier) {
+  await ensureResetOtpColumns();
+  const clean = String(identifier || '').trim();
+  const [rows] = await pool.query(
+    `SELECT id, name, email, status, reset_otp_hash, reset_otp_expires_at, reset_otp_attempts,
+            (reset_otp_expires_at < NOW()) AS is_expired
+     FROM merchants
+     WHERE mobile_number = ? OR LOWER(email) = LOWER(?)
+     LIMIT 1`,
+    [clean, clean]
+  );
+  return rows[0] || null;
+}
+
+async function incrementMerchantResetAttempts(merchantId, maxAttempts = 5) {
+  await ensureResetOtpColumns();
+  await pool.query(
+    `UPDATE merchants
+     SET reset_otp_attempts = reset_otp_attempts + 1,
+         reset_otp_hash = CASE WHEN reset_otp_attempts + 1 >= ? THEN NULL ELSE reset_otp_hash END,
+         reset_otp_expires_at = CASE WHEN reset_otp_attempts + 1 >= ? THEN NULL ELSE reset_otp_expires_at END
+     WHERE id = ?`,
+    [maxAttempts, maxAttempts, merchantId]
+  );
+}
+
+async function updateMerchantPasswordAndClearOtp({ merchantId, passwordHash }) {
+  await ensureResetOtpColumns();
+  await pool.query(
+    `UPDATE merchants
+     SET password_hash = ?,
+         reset_otp_hash = NULL,
+         reset_otp_expires_at = NULL,
+         reset_otp_attempts = 0
+     WHERE id = ?`,
+    [passwordHash, merchantId]
+  );
+}
+
 module.exports = {
   findMerchantById,
   findMerchantByMobileOrEmail,
   findExistingMerchant,
   createMerchant,
+  saveMerchantResetOtp,
+  getMerchantResetOtp,
+  incrementMerchantResetAttempts,
+  updateMerchantPasswordAndClearOtp,
 };
