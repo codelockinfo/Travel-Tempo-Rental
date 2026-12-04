@@ -4,9 +4,18 @@ const { getDashboard } = require('../controllers/adminDashboardController');
 const {
   getMerchants,
   getMerchantDetails,
+  addAdminMerchant,
+  editAdminMerchant,
+  removeAdminMerchant,
   toggleMerchantStatus,
 } = require('../controllers/adminMerchantController');
-const { getAdminTempoDetails } = require('../controllers/adminTempoController');
+const {
+  getAdminTempoDetails,
+  addAdminMerchantTempo,
+  editAdminTempo,
+  toggleAdminTempoStatus,
+  removeAdminTempo,
+} = require('../controllers/adminTempoController');
 const {
   getAdminVehicleTypes,
   addAdminVehicleType,
@@ -32,13 +41,20 @@ router.use(requireAdminAuth);
 router.get('/auth/me', getMe);
 router.get('/dashboard', getDashboard);
 
-// Merchants (View + Block/Unblock only)
+// Merchants (List, View, Add, Edit, Block/Unblock, Delete)
 router.get('/merchants', getMerchants);
+router.post('/merchants', addAdminMerchant);
 router.get('/merchants/:id', getMerchantDetails);
+router.patch('/merchants/:id', editAdminMerchant);
 router.patch('/merchants/:id/status', toggleMerchantStatus);
+router.delete('/merchants/:id', removeAdminMerchant);
 
-// Merchant Tempos (View only)
+// Merchant Tempos (View, Add, Edit, Status, Delete)
+router.post('/merchants/:merchantId/tempos', addAdminMerchantTempo);
 router.get('/tempos/:id', getAdminTempoDetails);
+router.patch('/tempos/:id', editAdminTempo);
+router.patch('/tempos/:id/status', toggleAdminTempoStatus);
+router.delete('/tempos/:id', removeAdminTempo);
 
 // Vehicle Types (Add, Edit, Activate/Deactivate, Delete)
 router.get('/vehicle-types', getAdminVehicleTypes);

@@ -75,7 +75,7 @@ export function fetchAdminDashboard(range = 'all') {
   return adminClient.get('/dashboard', { params: { range } });
 }
 
-// Merchants (View + Block/Unblock only)
+// Merchants (List, View, Add, Edit, Block/Unblock, Delete)
 export function fetchAdminMerchants(params = {}) {
   return adminClient.get('/merchants', { params });
 }
@@ -84,13 +84,41 @@ export function fetchAdminMerchantById(id) {
   return adminClient.get(`/merchants/${id}`);
 }
 
+export function createAdminMerchant(payload) {
+  return adminClient.post('/merchants', payload);
+}
+
+export function updateAdminMerchant(id, payload) {
+  return adminClient.patch(`/merchants/${id}`, payload);
+}
+
 export function updateAdminMerchantStatus(id, status) {
   return adminClient.patch(`/merchants/${id}/status`, { status });
 }
 
-// Merchant Tempos (View only)
+export function deleteAdminMerchant(id) {
+  return adminClient.delete(`/merchants/${id}`);
+}
+
+// Merchant Tempos (View, Add, Edit, Status, Delete)
 export function fetchAdminTempoById(id) {
   return adminClient.get(`/tempos/${id}`);
+}
+
+export function createAdminMerchantTempo(merchantId, payload) {
+  return adminClient.post(`/merchants/${merchantId}/tempos`, payload);
+}
+
+export function updateAdminTempo(id, payload) {
+  return adminClient.patch(`/tempos/${id}`, payload);
+}
+
+export function updateAdminTempoStatus(id, status) {
+  return adminClient.patch(`/tempos/${id}/status`, { status });
+}
+
+export function deleteAdminTempo(id) {
+  return adminClient.delete(`/tempos/${id}`);
 }
 
 // Vehicle Types

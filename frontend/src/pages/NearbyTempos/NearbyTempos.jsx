@@ -134,10 +134,6 @@ export function NearbyTempos() {
         <>
           {filteredVehicles.length > 0 && (
             <section className="mb-5">
-              <div className="mb-2.5 text-xs font-bold text-secondary">
-                Happy Traveller Vehicles ({filteredVehicles.length})
-              </div>
-
               <div className="lg:hidden">
                 <div className="flex flex-col gap-3">
                   {filteredVehicles.map((vehicle) => (

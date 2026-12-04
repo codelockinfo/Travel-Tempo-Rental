@@ -1,5 +1,5 @@
 -- Migration: 002_create_vehicle_types_table
--- Purpose: Create Admin-managed `vehicle_types` master table (with image & description), link `vehicles.vehicle_type_id`, and seed default vehicle types
+-- Purpose: Create Admin-managed `vehicle_types` master table (with image & description) and link `vehicles.vehicle_type_id`
 
 USE travel_tempo_rental;
 
@@ -18,18 +18,6 @@ CREATE TABLE IF NOT EXISTS vehicle_types (
   INDEX idx_vehicle_types_status (status),
   INDEX idx_vehicle_types_sort (sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT IGNORE INTO vehicle_types (name, default_capacity, description, status, sort_order)
-VALUES
-  ('Mini Tempo', '750 Kg', 'Compact tempo for narrow city lanes and quick local deliveries.', 'active', 1),
-  ('Tata Ace', '750 Kg', 'Popular Chhota Hathi mini truck for shifting and commercial parcel loads.', 'active', 2),
-  ('Pickup', '1000 Kg', 'Open pickup carrier ideal for hardware, furniture, and medium goods.', 'active', 3),
-  ('12 Ft', '1500 Kg', 'Medium-sized 12 ft carrier suitable for 1-2 BHK shifting and textile goods.', 'active', 4),
-  ('14 Ft', '2500 Kg', 'Spacious 14 ft tempo for heavy commercial cargo and intercity moves.', 'active', 5),
-  ('17 Ft', '3500 Kg', 'Large 17 ft carrier for bulk industrial transport and full home shifting.', 'active', 6),
-  ('Tempo Traveller', '17 Seater', 'AC/Non-AC passenger tempo traveller for family tours, weddings, and group trips.', 'active', 7),
-  ('Goods Tempo', '1000 Kg', 'Reliable commercial goods carrier for Surat local and GIDC logistics.', 'active', 8),
-  ('Urbania', '14 Seater', 'Luxury Force Urbania van with push-back seats for corporate & outstation tours.', 'active', 9);
 
 ALTER TABLE vehicles
   MODIFY COLUMN vehicle_number VARCHAR(30) DEFAULT NULL,

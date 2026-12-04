@@ -17,8 +17,10 @@ export function VehicleForm({
   const { vehicleTypes, dbVehicleTypes } = useAppContext();
   const typeOptions = [...vehicleTypes, OTHER_OPTION];
 
-  const initialType = initialValues?.vehicleType || vehicleTypes[0] || 'Mini Tempo';
-  const isCustomInitial = Boolean(initialType && !vehicleTypes.includes(initialType));
+  const initialType = initialValues?.vehicleType || vehicleTypes[0] || OTHER_OPTION;
+  const isCustomInitial = Boolean(
+    initialType && initialType !== OTHER_OPTION && !vehicleTypes.includes(initialType)
+  );
   const matchedInitialMeta = dbVehicleTypes.find(
     (t) => t.name.toLowerCase() === String(initialType).toLowerCase()
   );
