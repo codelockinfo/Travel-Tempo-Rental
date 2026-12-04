@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 /**
- * Horizontal card slider with prev/next buttons, snap scrolling, and progress dots.
+ * Horizontal card slider with top prev/next buttons and snap scrolling.
  */
 export function HorizontalSlider({
   title,
+  headerLeft = null,
   resetKey,
   itemCount = 0,
   children,
@@ -14,8 +15,6 @@ export function HorizontalSlider({
   const trackRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
-  const [activePage, setActivePage] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
 
   const updateScrollState = useCallback(() => {
     const el = trackRef.current;
@@ -26,24 +25,15 @@ export function HorizontalSlider({
 
     setCanScrollLeft(left > 4);
     setCanScrollRight(maxScroll - left > 4);
-
-    if (maxScroll <= 4 || el.clientWidth <= 0) {
-      setTotalPages(1);
-      setActivePage(0);
-      return;
-    }
-
-    const pages = Math.max(1, Math.ceil(el.scrollWidth / el.clientWidth));
-    const progress = left / maxScroll;
-    const current = Math.min(pages - 1, Math.round(progress * (pages - 1)));
-
-    setTotalPages(pages);
-    setActivePage(current);
   }, []);
 
   useEffect(() => {
     const el = trackRef.current;
-    if (!el) return undefined;
+    if (!el || itemCount === 0) {
+      setCanScrollLeft(false);
+      setCanScrollRight(false);
+      return undefined;
+    }
 
     el.scrollTo({ left: 0, behavior: 'auto' });
     const raf = requestAnimationFrame(updateScrollState);
@@ -52,7 +42,7 @@ export function HorizontalSlider({
 
   useEffect(() => {
     const el = trackRef.current;
-    if (!el) return undefined;
+    if (!el || itemCount === 0) return undefined;
 
     updateScrollState();
     const observer = new ResizeObserver(updateScrollState);
@@ -63,7 +53,7 @@ export function HorizontalSlider({
       observer.disconnect();
       window.removeEventListener('resize', updateScrollState);
     };
-  }, [updateScrollState]);
+  }, [itemCount, updateScrollState]);
 
   const scrollByStep = (direction) => {
     const el = trackRef.current;
@@ -71,15 +61,6 @@ export function HorizontalSlider({
 
     const step = Math.max(280, Math.round(el.clientWidth * 0.78));
     el.scrollBy({ left: direction * step, behavior: 'smooth' });
-  };
-
-  const scrollToPage = (pageIndex) => {
-    const el = trackRef.current;
-    if (!el || totalPages <= 1) return;
-
-    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-    const targetLeft = (pageIndex / (totalPages - 1)) * maxScroll;
-    el.scrollTo({ left: targetLeft, behavior: 'smooth' });
   };
 
   const hasOverflow = canScrollLeft || canScrollRight;
@@ -91,61 +72,54 @@ export function HorizontalSlider({
         : 'cursor-not-allowed border-border-light/60 bg-white/60 text-muted/40'
     }`;
 
+  const hasHeaderContent = Boolean(title || headerLeft || hasOverflow);
+
   return (
     <div className={className}>
-      {title && <div className="mb-3 text-sm font-bold text-secondary">{title}</div>}
-
-      <div
-        ref={trackRef}
-        onScroll={updateScrollState}
-        className="no-scrollbar -mx-1 -my-3 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-1 py-3"
-      >
-        {children}
-      </div>
-
-      {hasOverflow && (
-        <div className="mt-4 flex items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => scrollByStep(-1)}
-            disabled={!canScrollLeft}
-            aria-label="Previous vehicles"
-            className={navButtonClass(canScrollLeft)}
-          >
-            <ChevronLeft size={16} strokeWidth={2.3} />
-          </button>
-
-          {totalPages > 1 && (
-            <div className="flex items-center gap-1.5">
-              {Array.from({ length: totalPages }).map((_, idx) => {
-                const isActive = idx === activePage;
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => scrollToPage(idx)}
-                    aria-label={`Go to slide ${idx + 1}`}
-                    aria-current={isActive ? 'true' : undefined}
-                    className={`h-2 cursor-pointer rounded-full border-0 p-0 transition-all duration-200 ${
-                      isActive
-                        ? 'w-6 bg-primary'
-                        : 'w-2 bg-border-light hover:bg-primary/60'
-                    }`}
-                  />
-                );
-              })}
-            </div>
+      {hasHeaderContent && (
+        <div
+          className={`mb-4 flex items-center gap-4 ${
+            title || headerLeft ? 'justify-between' : 'justify-end'
+          }`}
+        >
+          {headerLeft ? (
+            <div className="min-w-0 flex-1">{headerLeft}</div>
+          ) : (
+            title && <div className="text-sm font-bold text-secondary">{title}</div>
           )}
 
-          <button
-            type="button"
-            onClick={() => scrollByStep(1)}
-            disabled={!canScrollRight}
-            aria-label="Next vehicles"
-            className={navButtonClass(canScrollRight)}
-          >
-            <ChevronRight size={16} strokeWidth={2.3} />
-          </button>
+          {hasOverflow && (
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollByStep(-1)}
+                disabled={!canScrollLeft}
+                aria-label="Previous vehicles"
+                className={navButtonClass(canScrollLeft)}
+              >
+                <ChevronLeft size={16} strokeWidth={2.3} />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollByStep(1)}
+                disabled={!canScrollRight}
+                aria-label="Next vehicles"
+                className={navButtonClass(canScrollRight)}
+              >
+                <ChevronRight size={16} strokeWidth={2.3} />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {itemCount > 0 && (
+        <div
+          ref={trackRef}
+          onScroll={updateScrollState}
+          className="no-scrollbar -mx-1 -my-3 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-1 py-3"
+        >
+          {children}
         </div>
       )}
     </div>
