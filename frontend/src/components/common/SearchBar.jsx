@@ -20,7 +20,7 @@ export function SearchBar({
   return (
     <form
       className={`flex items-center gap-2.5 rounded-full bg-white ${
-        submitLabel ? 'py-2 pl-4 pr-2' : 'px-3.5 py-2.5'
+        submitLabel ? 'py-1 pl-4 pr-1' : 'px-3.5 py-2.5'
       } shadow-sm ${borderClassName} ${className}`}
       onSubmit={handleSubmit}
       onClick={onClick}
@@ -37,7 +37,7 @@ export function SearchBar({
       {submitLabel && (
         <button
           type="submit"
-          className="inline-flex h-9 min-w-[92px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary px-6 text-xs font-semibold text-secondary shadow-sm transition hover:brightness-95"
+          className="inline-flex h-8 min-w-[92px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary px-6 text-xs font-semibold text-secondary shadow-sm transition hover:brightness-95"
         >
           {submitLabel}
         </button>
