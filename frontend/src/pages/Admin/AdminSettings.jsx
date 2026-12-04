@@ -22,16 +22,15 @@ const DEFAULT_FORM = {
   seo_keywords: '',
   site_name: '',
   site_logo: null,
+  footer_logo: null,
   share_banner: null,
   site_favicon: null,
   facebook_url: '',
   twitter_url: '',
   instagram_url: '',
-  linkedin_url: '',
   youtube_url: '',
   contact_email: '',
   contact_phone: '',
-  office_address: '',
   show_developed_by: true,
   developed_by_text: '',
   developed_by_link: '',
@@ -135,16 +134,15 @@ export function AdminSettings() {
           seo_keywords: s.seo_keywords || '',
           site_name: s.site_name || '',
           site_logo: s.site_logo || null,
+          footer_logo: s.footer_logo || null,
           share_banner: s.share_banner || null,
           site_favicon: s.site_favicon || null,
           facebook_url: s.facebook_url || '',
           twitter_url: s.twitter_url || '',
           instagram_url: s.instagram_url || '',
-          linkedin_url: s.linkedin_url || '',
           youtube_url: s.youtube_url || '',
           contact_email: s.contact_email || '',
           contact_phone: s.contact_phone || '',
-          office_address: s.office_address || '',
           show_developed_by: s.show_developed_by !== false,
           developed_by_text: s.developed_by_text || '',
           developed_by_link: s.developed_by_link || '',
@@ -181,6 +179,7 @@ export function AdminSettings() {
         setForm((prev) => ({
           ...prev,
           site_logo: s.site_logo || null,
+          footer_logo: s.footer_logo || null,
           share_banner: s.share_banner || null,
           site_favicon: s.site_favicon || null,
         }));
@@ -272,7 +271,7 @@ export function AdminSettings() {
                     type="text"
                     value={form.seo_title}
                     onChange={(e) => updateField('seo_title', e.target.value)}
-                    placeholder="Happy Traveller | Tempo Rental Near You"
+                    placeholder="TempoWala | Tempo Rental Near You"
                     required
                     className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-normal text-[#111111] focus:border-[#FFB900] focus:outline-none"
                   />
@@ -324,7 +323,7 @@ export function AdminSettings() {
                       type="text"
                       value={form.site_name}
                       onChange={(e) => updateField('site_name', e.target.value)}
-                      placeholder="Happy Traveller"
+                      placeholder="TempoWala"
                       required
                       className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-normal text-[#111111] focus:border-[#FFB900] focus:outline-none"
                     />
@@ -353,6 +352,12 @@ export function AdminSettings() {
                     value={form.site_favicon}
                     onChange={(val) => updateField('site_favicon', val)}
                   />
+                  <ImageSettingField
+                    label="Footer Logo"
+                    helper="Displayed in the website footer (falls back to Site Logo if empty)."
+                    value={form.footer_logo}
+                    onChange={(val) => updateField('footer_logo', val)}
+                  />
                 </div>
               </div>
             )}
@@ -373,7 +378,6 @@ export function AdminSettings() {
                   { key: 'facebook_url', label: 'Facebook URL', placeholder: 'https://www.facebook.com/happytraveller' },
                   { key: 'twitter_url', label: 'Twitter (X) URL', placeholder: 'https://x.com/happytraveller' },
                   { key: 'instagram_url', label: 'Instagram URL', placeholder: 'https://www.instagram.com/happytraveller' },
-                  { key: 'linkedin_url', label: 'LinkedIn URL', placeholder: 'https://www.linkedin.com/company/happytraveller' },
                   { key: 'youtube_url', label: 'YouTube URL', placeholder: 'https://www.youtube.com/@happytraveller' },
                 ].map((item) => (
                   <div key={item.key} className="space-y-1.5">
@@ -445,23 +449,6 @@ export function AdminSettings() {
                       className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-normal text-[#111111] focus:border-[#FFB900] focus:outline-none"
                     />
                   </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="office_address"
-                    className="block text-[11px] font-medium uppercase tracking-wide text-gray-700"
-                  >
-                    Office Address
-                  </label>
-                  <input
-                    id="office_address"
-                    type="text"
-                    value={form.office_address}
-                    onChange={(e) => updateField('office_address', e.target.value)}
-                    placeholder="Adajan, Surat, Gujarat 395009"
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-normal text-[#111111] focus:border-[#FFB900] focus:outline-none"
-                  />
                 </div>
 
                 <div className="space-y-4 border-t border-gray-100 pt-4">

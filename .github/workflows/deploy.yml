@@ -1,0 +1,113 @@
+name: Auto Deploy Tempowala to VPS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      restart_backend:
+        description: 'Restart Backend Server (pm2 reload tempo-backend)'
+        required: false
+        type: boolean
+        default: false
+      force_frontend_build:
+        description: 'Force Frontend Build (even if no frontend files changed)'
+        required: false
+        type: boolean
+        default: false
+      force_db_migration:
+        description: 'Force Database Migration (run npm run db:migrate)'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to VPS via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 200.141.11.67
+          username: root
+          password: ${{ secrets.VPS_PASSWORD }}
+          script: |
+            set -e
+            echo "=========================================="
+            echo "Starting Deployment for Tempowala (Travel Tempo Rental)"
+            echo "=========================================="
+            cd /var/www/travel-tempo-rental
+
+            # Record commit before pulling
+            OLD_HEAD=$(git rev-parse HEAD 2>/dev/null || echo "")
+            git checkout -- .
+            git clean -fd -e uploads/ -e backend/uploads/
+            git pull origin main
+            NEW_HEAD=$(git rev-parse HEAD)
+
+            # Determine granular changes
+            FRONTEND_CHANGED=""
+            BACKEND_CHANGED=""
+            DEPS_CHANGED=""
+            DB_CHANGED=""
+            if [ -n "$OLD_HEAD" ] && [ "$OLD_HEAD" != "$NEW_HEAD" ]; then
+              FRONTEND_CHANGED=$(git diff --name-only "$OLD_HEAD" "$NEW_HEAD" 2>/dev/null | grep -E '^frontend/' || true)
+              BACKEND_CHANGED=$(git diff --name-only "$OLD_HEAD" "$NEW_HEAD" 2>/dev/null | grep -E '^backend/' || true)
+              DEPS_CHANGED=$(git diff --name-only "$OLD_HEAD" "$NEW_HEAD" 2>/dev/null | grep -E '^backend/package.*\.json' || true)
+              DB_CHANGED=$(git diff --name-only "$OLD_HEAD" "$NEW_HEAD" 2>/dev/null | grep -E '^database/(migrations/|schema\.sql)' || true)
+            fi
+
+            # ----------------------------------------------------
+            # 1. SMART FRONTEND BUILD
+            # ----------------------------------------------------
+            if [ -n "$FRONTEND_CHANGED" ] || [ "${{ inputs.force_frontend_build }}" = "true" ]; then
+              echo "Frontend changes detected! Building frontend..."
+              cd /var/www/travel-tempo-rental/frontend
+              npm install
+              export VITE_API_BASE_URL='/api'
+              npm run build
+              systemctl reload nginx
+              echo "Frontend build complete and Nginx reloaded."
+            else
+              echo "No frontend changes detected. Skipping frontend build."
+            fi
+
+            # ----------------------------------------------------
+            # 2. BACKEND DEPENDENCIES
+            # ----------------------------------------------------
+            if [ -n "$DEPS_CHANGED" ]; then
+              echo "Backend package.json changed! Installing backend dependencies..."
+              cd /var/www/travel-tempo-rental/backend
+              npm install --omit=dev
+              echo "Backend dependencies updated."
+            else
+              echo "No backend dependency changes. Skipping npm install."
+            fi
+
+            # ----------------------------------------------------
+            # 3. DATABASE MIGRATIONS
+            # ----------------------------------------------------
+            if [ -n "$DB_CHANGED" ] || [ "${{ inputs.force_db_migration }}" = "true" ]; then
+              echo "Database migration files changed! Running migrations..."
+              cd /var/www/travel-tempo-rental/backend
+              npm run db:migrate || true
+              echo "Database migrations updated."
+            else
+              echo "No database migration changes detected. Skipping migrations."
+            fi
+
+            # ----------------------------------------------------
+            # 4. BACKEND SERVER RELOAD
+            # ----------------------------------------------------
+            if [ -n "$BACKEND_CHANGED" ] || [ "${{ inputs.restart_backend }}" = "true" ]; then
+              echo "Reloading tempo-backend..."
+              pm2 reload tempo-backend --update-env
+              echo "tempo-backend reloaded gracefully."
+            else
+              echo "No backend changes detected. Skipping PM2 reload."
+            fi
+
+            echo "=========================================="
+            echo "Deployment finished!"
+            echo "=========================================="

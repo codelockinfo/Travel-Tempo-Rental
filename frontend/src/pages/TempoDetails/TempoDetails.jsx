@@ -5,6 +5,7 @@ import { BadgeCheck, Star } from 'lucide-react';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
+import { TempoDetailsSkeleton } from '../../components/common/Skeletons';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { VehicleActionButtons } from '../../components/vehicle/VehicleActionButtons';
 import { VehicleDetails } from '../../components/vehicle/VehicleDetails';
@@ -27,7 +28,7 @@ export function TempoDetails({ vehicleOverride = null }) {
   const lang = i18n.language;
   const { id } = useParams();
   const navigate = useNavigate();
-  const { vehicles, reviews, openReviewPopup, refreshReviews } = useAppContext();
+  const { vehicles, vehiclesLoading, reviews, openReviewPopup, refreshReviews } = useAppContext();
 
   const normalizedOverride = useMemo(
     () => (vehicleOverride ? normalizeVehicle(vehicleOverride) : null),
@@ -63,6 +64,14 @@ export function TempoDetails({ vehicleOverride = null }) {
       await navigator.clipboard.writeText(window.location.href);
     }
   };
+
+  if (!vehicle && vehiclesLoading) {
+    return (
+      <PageContainer title={t('vehicle.tempoDetails')} flushTop>
+        <TempoDetailsSkeleton />
+      </PageContainer>
+    );
+  }
 
   if (!vehicle) {
     return (

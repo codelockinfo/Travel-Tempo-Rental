@@ -4,7 +4,6 @@ import {
   ArrowUp,
   Facebook,
   Instagram,
-  Linkedin,
   Mail,
   MapPin,
   Phone,
@@ -35,19 +34,17 @@ export function Footer() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const navigate = useNavigate();
-  const { merchant, vehicleTypes, siteSettings, setFilters, requireMerchantAuth } = useAppContext();
+  const { merchant, vehicleTypes, siteSettings, siteSettingsLoaded, setFilters, requireMerchantAuth } = useAppContext();
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   const brandName = siteSettings?.site_name || APP_CONFIG.appName;
-  const logoUrl = resolveAssetUrl(siteSettings?.site_logo);
+  const logoUrl = resolveAssetUrl(siteSettings?.footer_logo || siteSettings?.site_logo);
   const supportPhone = siteSettings?.contact_phone?.trim() || '';
   const supportEmail = siteSettings?.contact_email?.trim() || '';
-  const officeAddress = siteSettings?.office_address?.trim() || '';
   const socialLinks = [
     { key: 'facebook_url', label: 'Facebook', url: siteSettings?.facebook_url, icon: Facebook },
     { key: 'twitter_url', label: 'Twitter (X)', url: siteSettings?.twitter_url, icon: Twitter },
     { key: 'instagram_url', label: 'Instagram', url: siteSettings?.instagram_url, icon: Instagram },
-    { key: 'linkedin_url', label: 'LinkedIn', url: siteSettings?.linkedin_url, icon: Linkedin },
     { key: 'youtube_url', label: 'YouTube', url: siteSettings?.youtube_url, icon: Youtube },
   ].filter((item) => Boolean(item.url && item.url.trim()));
 
@@ -101,20 +98,14 @@ export function Footer() {
                 <img
                   src={logoUrl}
                   alt={brandName}
-                  className="h-10 max-w-[160px] rounded-lg object-contain"
+                  className="max-w-[260px] rounded-lg object-contain"
                 />
+              ) : !siteSettingsLoaded ? (
+                <div className="h-10 w-36 animate-pulse rounded-lg bg-white/10" />
               ) : (
-                <>
-                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-secondary shadow-sm">
-                    <Truck size={22} />
-                  </div>
-                  <div>
-                    <div className="text-base font-bold leading-tight text-white">
-                      {brandName}
-                    </div>
-                    <div className="text-[11px] text-gray-400">{t('common.tagline')}</div>
-                  </div>
-                </>
+                <div className="text-base font-bold leading-tight text-white">
+                  {brandName}
+                </div>
               )}
             </Link>
 
@@ -176,7 +167,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to={ROUTES.BLOGS} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
-                  Blogs &amp; Guides
+                  {t('blogs.navLabel')}
                 </Link>
               </li>
               <li>
@@ -246,12 +237,6 @@ export function Footer() {
               {t('navigation.supportOffice')}
             </h4>
             <ul className="flex flex-col gap-3 text-[13px]">
-              {officeAddress && (
-                <li className="flex items-start gap-2.5 text-gray-400">
-                  <MapPin size={15} className="mt-0.5 shrink-0 text-primary" />
-                  <span>{localizeDynamicText(officeAddress, lang)}</span>
-                </li>
-              )}
               {supportPhone && (
                 <li>
                   <a

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
   ArrowUpDown,
@@ -17,6 +18,7 @@ import { PageContainer } from '../../components/layout/PageContainer';
 import { APP_CONFIG } from '../../constants/appConfig';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
+import { localizeDynamicText, translateVehicleType } from '../../i18n/i18n';
 import {
   fetchBlogBySlug,
   fetchPublicBlogCategories,
@@ -28,9 +30,9 @@ import { getFallbackVehicleImage } from '../../utils/formatters';
 const BLOGS_PER_PAGE = 9;
 
 const SORT_OPTIONS = [
-  { value: 'Latest', label: 'Latest Stories' },
-  { value: 'Popular', label: 'Popular Reads' },
-  { value: 'Oldest', label: 'Oldest First' },
+  { value: 'Latest', labelKey: 'blogs.sortLatest' },
+  { value: 'Popular', labelKey: 'blogs.sortPopular' },
+  { value: 'Oldest', labelKey: 'blogs.sortOldest' },
 ];
 
 function stripHtmlExcerpt(html = '', max = 145) {
@@ -99,11 +101,13 @@ function BlogDetailSkeleton() {
 }
 
 export function Blogs() {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const { slug } = useParams();
   const navigate = useNavigate();
   const { vehicleTypes, siteSettings, setFilters } = useAppContext();
 
-  const brandName = siteSettings?.site_name || APP_CONFIG.appName;
+  const brandName = localizeDynamicText(siteSettings?.site_name || APP_CONFIG.appName, lang);
   const [blogs, setBlogs] = useState([]);
   const [blog, setBlog] = useState(null);
   const [categories, setCategories] = useState([]);
@@ -281,7 +285,7 @@ export function Blogs() {
   };
 
   return (
-    <PageContainer title={slug && blog ? blog.title : 'Blogs & Moving Guides'}>
+    <PageContainer title={slug && blog ? localizeDynamicText(blog.title, lang) : t('blogs.pageTitle')}>
       {loading && (slug ? <BlogDetailSkeleton /> : <BlogListingSkeleton />)}
 
       {!loading && error && (
@@ -292,7 +296,7 @@ export function Blogs() {
               to={ROUTES.BLOGS}
               className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-xs font-semibold text-white"
             >
-              ← Back to All Blogs
+              {t('blogs.backToAll')}
             </Link>
           )}
         </div>
@@ -309,13 +313,13 @@ export function Blogs() {
             />
             <div className="relative max-w-2xl">
               <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#FFB900]/30 bg-[#FFB900]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FFB900]">
-                <BookOpen size={13} /> {brandName} Journal
+                <BookOpen size={13} /> {t('blogs.journalBadge', { brand: brandName })}
               </span>
               <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-                Tempo Guides &amp; <span className="text-[#FFB900]">Moving Stories.</span>
+                {t('blogs.heroTitleStart')} <span className="text-[#FFB900]">{t('blogs.heroTitleHighlight')}</span>
               </h1>
               <p className="mt-3 max-w-xl text-xs leading-relaxed text-gray-300 sm:text-sm">
-                House shifting checklists, commercial transport insights, route tips, and tempo selection guides for Surat &amp; Gujarat.
+                {t('blogs.heroSubtitle')}
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-4">
@@ -328,21 +332,21 @@ export function Blogs() {
                   }
                   className="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-[#FFB900] px-6 py-2.5 text-xs font-bold text-[#111111] shadow-sm transition hover:bg-[#e5a600] sm:text-sm"
                 >
-                  Explore Blogs <ArrowRight size={15} />
+                  {t('blogs.exploreBlogs')} <ArrowRight size={15} />
                 </button>
                 <div className="flex items-center gap-5 text-xs text-gray-300">
                   <div>
                     <span className="block text-base font-extrabold text-white">
                       {blogs.length}+
                     </span>
-                    Published Guides
+                    {t('blogs.publishedGuides')}
                   </div>
                   <div className="h-6 w-px bg-white/15" />
                   <div>
                     <span className="block text-base font-extrabold text-white">
                       {categoriesWithCounts.length || categories.length}
                     </span>
-                    Topics
+                    {t('blogs.topics')}
                   </div>
                 </div>
               </div>
@@ -363,7 +367,7 @@ export function Blogs() {
                 }`}
               >
                 <span className="flex items-center gap-2.5 text-sm font-semibold">
-                  <BookOpen size={16} /> All Blogs
+                  <BookOpen size={16} /> {t('blogs.allBlogs')}
                 </span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-bold ${
@@ -389,7 +393,7 @@ export function Blogs() {
                         : 'border-transparent bg-white text-gray-700 hover:border-border-light hover:bg-gray-50'
                     }`}
                   >
-                    <span className="truncate">{cat.name}</span>
+                    <span className="truncate">{localizeDynamicText(cat.name, lang)}</span>
                     <span className="text-xs font-semibold text-muted">{cat.count}</span>
                   </button>
                 );
@@ -402,10 +406,10 @@ export function Blogs() {
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                   <div>
                     <h2 className="text-2xl font-extrabold tracking-tight text-secondary">
-                      Latest Blogs
+                      {t('blogs.latestBlogs')}
                     </h2>
                     <p className="mt-0.5 text-xs text-muted sm:text-sm">
-                      Fresh guides, shifting checklists, and local logistics insights.
+                      {t('blogs.latestSubtitle')}
                     </p>
                   </div>
 
@@ -418,8 +422,10 @@ export function Blogs() {
                         className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border-light bg-white px-3.5 py-2 text-xs font-semibold text-secondary shadow-xs transition hover:border-secondary/40"
                       >
                         <ArrowUpDown size={13} className="text-primary-hover" />
-                        <span className="text-muted">Sort:</span>
-                        <span>{sortBy}</span>
+                        <span className="text-muted">{t('blogs.sortLabel')}</span>
+                        <span>
+                          {t(SORT_OPTIONS.find((o) => o.value === sortBy)?.labelKey || 'blogs.sortLatest')}
+                        </span>
                         <ChevronDown
                           size={14}
                           className={`text-muted transition-transform ${
@@ -446,7 +452,7 @@ export function Blogs() {
                                     : 'text-gray-700 hover:bg-gray-50'
                                 }`}
                               >
-                                <span>{opt.label}</span>
+                                <span>{t(opt.labelKey)}</span>
                                 {selected && <Check size={13} />}
                               </button>
                             );
@@ -495,7 +501,7 @@ export function Blogs() {
                         : 'border-border-light bg-white text-secondary'
                     }`}
                   >
-                    All ({blogs.length})
+                    {t('blogs.allCount', { count: blogs.length })}
                   </button>
                   {categoriesWithCounts.map((cat) => (
                     <button
@@ -508,7 +514,7 @@ export function Blogs() {
                           : 'border-border-light bg-white text-secondary'
                       }`}
                     >
-                      {cat.name}
+                      {localizeDynamicText(cat.name, lang)}
                     </button>
                   ))}
                 </div>
@@ -517,9 +523,9 @@ export function Blogs() {
               {paginatedBlogs.length === 0 ? (
                 <div className="rounded-3xl border border-border-light bg-white px-6 py-14 text-center shadow-xs">
                   <BookOpen className="mx-auto mb-2.5 h-8 w-8 text-gray-300" />
-                  <h3 className="text-base font-bold text-secondary">No Blogs Published Yet</h3>
+                  <h3 className="text-base font-bold text-secondary">{t('blogs.noBlogsTitle')}</h3>
                   <p className="mt-1 text-xs text-muted">
-                    Check back soon for new tempo rental guides and shifting tips.
+                    {t('blogs.noBlogsDesc')}
                   </p>
                 </div>
               ) : viewMode === 'grid' ? (
@@ -542,7 +548,7 @@ export function Blogs() {
                           />
                           {item.isFeatured && (
                             <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#FFB900] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#111111] shadow-sm">
-                              <Star size={10} fill="#111111" /> Featured
+                              <Star size={10} fill="#111111" /> {t('blogs.featured')}
                             </span>
                           )}
                         </div>
@@ -550,7 +556,9 @@ export function Blogs() {
                         <div className="flex flex-1 flex-col p-4.5">
                           <div className="mb-2.5 flex items-center justify-between gap-2">
                             <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                              {item.category?.name || 'Tempo Guide'}
+                              {item.category?.name
+                                ? localizeDynamicText(item.category.name, lang)
+                                : t('blogs.defaultCategory')}
                             </span>
                             <span className="text-[11px] font-medium text-muted">
                               {new Date(item.publishedAt || item.createdAt).toLocaleDateString(
@@ -561,15 +569,18 @@ export function Blogs() {
                           </div>
 
                           <h3 className="mb-2 line-clamp-2 text-[16px] font-bold leading-snug text-secondary transition group-hover:text-primary-hover">
-                            {item.title}
+                            {localizeDynamicText(item.title, lang)}
                           </h3>
                           <p className="mb-4 line-clamp-2 flex-1 text-xs leading-relaxed text-gray-600">
-                            {item.shortDescription || stripHtmlExcerpt(item.content)}
+                            {localizeDynamicText(
+                              item.shortDescription || stripHtmlExcerpt(item.content),
+                              lang
+                            )}
                           </p>
 
                           <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-3">
                             <span className="text-[11.5px] font-semibold text-muted">
-                              {item.authorName} · {item.readingTime}
+                              {localizeDynamicText(item.authorName, lang)} · {item.readingTime}
                             </span>
                             <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-secondary transition group-hover:bg-[#FFB900]">
                               <ArrowRight size={14} />
@@ -600,7 +611,7 @@ export function Blogs() {
                           />
                           {item.isFeatured && (
                             <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#FFB900] px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#111111]">
-                              <Star size={10} fill="#111111" /> Featured
+                              <Star size={10} fill="#111111" /> {t('blogs.featured')}
                             </span>
                           )}
                         </div>
@@ -609,7 +620,9 @@ export function Blogs() {
                           <div>
                             <div className="mb-1.5 flex items-center justify-between gap-2">
                               <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                                {item.category?.name || 'Tempo Guide'}
+                                {item.category?.name
+                                  ? localizeDynamicText(item.category.name, lang)
+                                  : t('blogs.defaultCategory')}
                               </span>
                               <span className="text-xs text-muted">
                                 {new Date(item.publishedAt || item.createdAt).toLocaleDateString(
@@ -619,19 +632,22 @@ export function Blogs() {
                               </span>
                             </div>
                             <h3 className="line-clamp-1 text-lg font-bold text-secondary group-hover:text-primary-hover">
-                              {item.title}
+                              {localizeDynamicText(item.title, lang)}
                             </h3>
                             <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-gray-600">
-                              {item.shortDescription || stripHtmlExcerpt(item.content)}
+                              {localizeDynamicText(
+                                item.shortDescription || stripHtmlExcerpt(item.content),
+                                lang
+                              )}
                             </p>
                           </div>
 
                           <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-2.5 text-xs">
                             <span className="font-semibold text-muted">
-                              {item.authorName} · {item.readingTime}
+                              {localizeDynamicText(item.authorName, lang)} · {item.readingTime}
                             </span>
                             <span className="inline-flex items-center gap-1 font-bold text-secondary group-hover:text-primary-hover">
-                              Read More <ArrowRight size={13} />
+                              {t('blogs.readMore')} <ArrowRight size={13} />
                             </span>
                           </div>
                         </div>
@@ -645,15 +661,11 @@ export function Blogs() {
               {totalPages > 1 && (
                 <div className="mt-7 flex flex-col items-center justify-between gap-3 border-t border-gray-200 pt-5 sm:flex-row">
                   <p className="text-xs text-muted">
-                    Showing{' '}
-                    <strong className="text-secondary">
-                      {(currentPage - 1) * BLOGS_PER_PAGE + 1}
-                    </strong>{' '}
-                    to{' '}
-                    <strong className="text-secondary">
-                      {Math.min(currentPage * BLOGS_PER_PAGE, filteredBlogs.length)}
-                    </strong>{' '}
-                    of <strong className="text-secondary">{filteredBlogs.length}</strong> blogs
+                    {t('blogs.showingRange', {
+                      from: (currentPage - 1) * BLOGS_PER_PAGE + 1,
+                      to: Math.min(currentPage * BLOGS_PER_PAGE, filteredBlogs.length),
+                      total: filteredBlogs.length,
+                    })}
                   </p>
                   <div className="flex items-center gap-1.5">
                     <button
@@ -662,7 +674,7 @@ export function Blogs() {
                       onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                       className="rounded-xl border border-border-light bg-white px-3 py-1.5 text-xs font-bold text-secondary disabled:opacity-40"
                     >
-                      ← Prev
+                      {t('blogs.prev')}
                     </button>
                     {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
                       <button
@@ -684,7 +696,7 @@ export function Blogs() {
                       onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
                       className="rounded-xl border border-border-light bg-white px-3 py-1.5 text-xs font-bold text-secondary disabled:opacity-40"
                     >
-                      Next →
+                      {t('blogs.next')}
                     </button>
                   </div>
                 </div>
@@ -750,32 +762,36 @@ export function Blogs() {
           {/* Breadcrumb */}
           <nav className="mb-3 flex flex-wrap items-center gap-2 text-xs font-medium text-muted">
             <Link to={ROUTES.HOME} className="hover:text-secondary">
-              Home
+              {t('navigation.home')}
             </Link>
             <span>&gt;</span>
             <Link to={ROUTES.BLOGS} className="hover:text-secondary">
-              Blogs
+              {t('blogs.navLabel')}
             </Link>
             <span>&gt;</span>
             <span className="truncate font-semibold text-secondary">
-              {blog.category?.name || 'Guides'}
+              {blog.category?.name
+                ? localizeDynamicText(blog.category.name, lang)
+                : t('blogs.guides')}
             </span>
           </nav>
 
           {/* Category Pill */}
           <div className="mb-2.5">
             <span className="inline-block rounded-full border border-[#FFB900]/40 bg-amber-50 px-3 py-1 text-[10.5px] font-bold uppercase tracking-wider text-amber-800">
-              {blog.category?.name || 'Tempo Rental Guide'}
+              {blog.category?.name
+                ? localizeDynamicText(blog.category.name, lang)
+                : t('blogs.defaultCategoryFull')}
             </span>
           </div>
 
           <h1 className="mb-2.5 text-2xl font-extrabold leading-tight tracking-tight text-secondary sm:text-3xl">
-            {blog.title}
+            {localizeDynamicText(blog.title, lang)}
           </h1>
 
           {blog.shortDescription && (
             <p className="mb-4 max-w-4xl text-sm leading-relaxed text-gray-600">
-              {blog.shortDescription}
+              {localizeDynamicText(blog.shortDescription, lang)}
             </p>
           )}
 
@@ -808,7 +824,7 @@ export function Blogs() {
               className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-border-light bg-white px-3 py-1.5 text-xs font-semibold text-secondary hover:bg-gray-50"
             >
               <Share2 size={13} />
-              <span>{shareCopied ? 'Copied!' : 'Share'}</span>
+              <span>{shareCopied ? t('blogs.copied') : t('blogs.share')}</span>
             </button>
           </div>
 
@@ -840,10 +856,10 @@ export function Blogs() {
                   <div className="mb-4">
                     <h2 className="flex items-center gap-2 text-xl font-extrabold text-secondary">
                       <span className="h-4 w-1.5 rounded-full bg-[#FFB900]" />
-                      Top Recommended Tempos on {brandName}
+                      {t('blogs.topRecommended', { brand: brandName })}
                     </h2>
                     <p className="mt-1 pl-3.5 text-xs text-muted">
-                      Verified tempo owners ready for direct calls with 0% commission.
+                      {t('blogs.topRecommendedDesc')}
                     </p>
                   </div>
 
@@ -864,16 +880,18 @@ export function Blogs() {
                         <div className="flex flex-1 flex-col justify-between p-3.5">
                           <div>
                             <h3 className="line-clamp-1 text-sm font-bold text-secondary group-hover:text-primary-hover">
-                              {v.owner_name}
+                              {localizeDynamicText(v.owner_name, lang)}
                             </h3>
                             <p className="mt-0.5 line-clamp-1 text-[11.5px] text-muted">
-                              {v.vehicle_name}
+                              {translateVehicleType(t, v.vehicle_name)}
                               {v.vehicle_capacity ? ` · ${v.vehicle_capacity}` : ''}
                             </p>
                             <div className="mt-1.5 flex items-center gap-1 text-[11px] text-muted">
                               <MapPin size={11} />
                               <span className="truncate">
-                                {[v.area, v.city].filter(Boolean).join(', ')}
+                                {[localizeDynamicText(v.area, lang), localizeDynamicText(v.city, lang)]
+                                  .filter(Boolean)
+                                  .join(', ')}
                               </span>
                             </div>
                           </div>
@@ -883,7 +901,7 @@ export function Blogs() {
                               {Number(v.avg_rating || 5).toFixed(1)}
                             </span>
                             <span className="inline-flex items-center gap-1 text-primary-hover">
-                              View Details <ArrowRight size={12} />
+                              {t('common.viewDetails')} <ArrowRight size={12} />
                             </span>
                           </div>
                         </div>
@@ -897,17 +915,17 @@ export function Blogs() {
               <div className="my-6 flex flex-col items-start justify-between gap-4 rounded-2xl bg-[#111111] p-6 text-white sm:flex-row sm:items-center">
                 <div>
                   <h3 className="text-lg font-extrabold text-white">
-                    Need a Tempo on Rent Right Now?
+                    {t('blogs.ctaTitle')}
                   </h3>
                   <p className="mt-1 text-xs text-gray-300">
-                    Connect directly with verified tempo owners in your area with 0% brokerage.
+                    {t('blogs.ctaDesc')}
                   </p>
                 </div>
                 <Link
                   to={ROUTES.NEARBY_TEMPOS}
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FFB900] px-5 py-2.5 text-xs font-bold text-[#111111] transition hover:bg-[#e5a600]"
                 >
-                  Find Nearby Tempos <ArrowRight size={14} />
+                  {t('blogs.findNearbyTempos')} <ArrowRight size={14} />
                 </Link>
               </div>
 
@@ -928,12 +946,12 @@ export function Blogs() {
               {/* Helpful Feedback */}
               <div className="my-5 flex items-center justify-between gap-4 rounded-2xl border border-border-light bg-white p-4">
                 <span className="text-xs font-bold text-secondary sm:text-sm">
-                  Was this guide helpful?
+                  {t('blogs.wasHelpful')}
                 </span>
                 <div className="flex items-center gap-2">
                   {helpfulFeedback ? (
                     <span className="text-xs font-semibold text-emerald-700">
-                      Thank you for your feedback!
+                      {t('blogs.feedbackThanks')}
                     </span>
                   ) : (
                     <>
@@ -942,14 +960,14 @@ export function Blogs() {
                         onClick={() => setHelpfulFeedback('yes')}
                         className="cursor-pointer rounded-xl border border-border-light bg-gray-50 px-3 py-1.5 text-xs font-semibold text-secondary hover:bg-gray-100"
                       >
-                        👍 Yes
+                        {t('blogs.yes')}
                       </button>
                       <button
                         type="button"
                         onClick={() => setHelpfulFeedback('no')}
                         className="cursor-pointer rounded-xl border border-border-light bg-gray-50 px-3 py-1.5 text-xs font-semibold text-secondary hover:bg-gray-100"
                       >
-                        👎 No
+                        {t('blogs.no')}
                       </button>
                     </>
                   )}
@@ -966,7 +984,7 @@ export function Blogs() {
                     {blog.authorName || `${brandName} Team`}
                   </h4>
                   <p className="mt-0.5 text-xs leading-relaxed text-muted">
-                    Local tempo rental insights and practical moving guides across Surat &amp; Gujarat.
+                    {t('blogs.authorBio')}
                   </p>
                 </div>
               </div>
@@ -979,7 +997,7 @@ export function Blogs() {
                 <div className="rounded-2xl border border-border-light bg-white p-4.5 shadow-xs">
                   <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-secondary">
                     <span className="h-3.5 w-1 rounded-full bg-[#FFB900]" />
-                    In This Article
+                    {t('blogs.inThisArticle')}
                   </h3>
                   <nav className="flex flex-col gap-1.5">
                     {tableOfContents.map((item, idx) => (
@@ -1009,7 +1027,7 @@ export function Blogs() {
                 <div className="rounded-2xl border border-border-light bg-white p-4.5 shadow-xs">
                   <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-secondary">
                     <span className="h-3.5 w-1 rounded-full bg-[#FFB900]" />
-                    Trending Guides
+                    {t('blogs.trendingGuides')}
                   </h3>
                   <div className="flex flex-col gap-3">
                     {trendingGuides.map((item) => {
@@ -1031,7 +1049,7 @@ export function Blogs() {
                           </div>
                           <div className="min-w-0 flex-1">
                             <h4 className="line-clamp-2 text-xs font-bold leading-snug text-secondary group-hover:text-primary-hover">
-                              {item.title}
+                              {localizeDynamicText(item.title, lang)}
                             </h4>
                             <span className="mt-1 block text-[11px] text-muted">
                               {new Date(item.publishedAt || item.createdAt).toLocaleDateString(
@@ -1052,7 +1070,7 @@ export function Blogs() {
                 <div className="rounded-2xl border border-border-light bg-white p-4.5 shadow-xs">
                   <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-secondary">
                     <span className="h-3.5 w-1 rounded-full bg-[#FFB900]" />
-                    Explore Fleet Types
+                    {t('blogs.exploreFleetTypes')}
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {vehicleTypes.slice(0, 8).map((vt) => (
@@ -1062,7 +1080,7 @@ export function Blogs() {
                         onClick={() => handleFleetClick(vt)}
                         className="cursor-pointer rounded-full border border-border-light bg-gray-50 px-3 py-1 text-xs font-medium text-secondary transition hover:border-primary hover:bg-amber-50"
                       >
-                        {vt}
+                        {translateVehicleType(t, vt)}
                       </button>
                     ))}
                   </div>
@@ -1071,15 +1089,15 @@ export function Blogs() {
 
               {/* List Your Tempo CTA */}
               <div className="rounded-2xl bg-[#111111] p-5 text-white shadow-xs">
-                <h4 className="text-sm font-bold text-white">Own a Tempo or Traveller?</h4>
+                <h4 className="text-sm font-bold text-white">{t('blogs.ownerCtaTitle')}</h4>
                 <p className="mt-1 text-xs leading-relaxed text-gray-300">
-                  List your tempo for free on {brandName} and get direct customer calls with 0% commission.
+                  {t('blogs.ownerCtaDesc', { brand: brandName })}
                 </p>
                 <Link
                   to={ROUTES.ADD_TEMPO}
                   className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FFB900] px-4 py-2.5 text-xs font-bold text-[#111111] transition hover:bg-[#e5a600]"
                 >
-                  + Add Your Tempo <ArrowRight size={13} />
+                  {t('navigation.addYourTempo')} <ArrowRight size={13} />
                 </Link>
               </div>
             </aside>

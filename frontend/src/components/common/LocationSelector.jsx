@@ -1,6 +1,7 @@
 import { ChevronDown, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAppContext } from '../../context/AppContext';
+import { localizeDynamicText } from '../../i18n/i18n';
 
   
 export function LocationSelector({
@@ -9,8 +10,9 @@ export function LocationSelector({
   compactDark = false,
   iconOnly = false,
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { selectedCity, setIsLocationPopupOpen } = useAppContext();
+  const displayCity = localizeDynamicText(selectedCity, i18n.language);
 
   if (iconOnly) {
     return (
@@ -19,7 +21,7 @@ export function LocationSelector({
         className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[#FFB900] text-secondary shadow-xs transition hover:brightness-95 lg:h-10 lg:w-10"
         onClick={() => setIsLocationPopupOpen(true)}
         aria-label={t('navigation.selectLocation')}
-        title={selectedCity}
+        title={displayCity}
       >
         <MapPin size={18} className="text-secondary" />
       </button>
@@ -42,7 +44,7 @@ export function LocationSelector({
       aria-label={t('navigation.selectLocation')}
     >
       <MapPin size={compactDark ? 13 : 16} className="shrink-0 text-primary" />
-      <span className="truncate">{selectedCity}</span>
+      <span className="truncate">{displayCity}</span>
       <ChevronDown size={compactDark ? 12 : 14} className="shrink-0 opacity-80" />
     </button>
   );

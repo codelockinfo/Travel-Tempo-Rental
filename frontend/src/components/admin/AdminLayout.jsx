@@ -64,10 +64,11 @@ export function AdminLayout({ title, subtitle, actions, children }) {
   const notifRef = useRef(null);
   const admin = getStoredAdmin();
   const brandName = siteSettings?.site_name || APP_CONFIG.appName;
-  const logoUrl = siteSettings?.site_logo
-    ? siteSettings.site_logo.startsWith('/uploads/')
-      ? `${BACKEND_ORIGIN}${siteSettings.site_logo}`
-      : siteSettings.site_logo
+  const rawLogo = siteSettings?.footer_logo || siteSettings?.site_logo;
+  const logoUrl = rawLogo
+    ? rawLogo.startsWith('/uploads/')
+      ? `${BACKEND_ORIGIN}${rawLogo}`
+      : rawLogo
     : '';
 
   const loadNotifications = useCallback(async () => {
@@ -152,7 +153,7 @@ export function AdminLayout({ title, subtitle, actions, children }) {
               <img
                 src={logoUrl}
                 alt={brandName}
-                className="h-9 max-w-[130px] rounded-lg object-contain"
+                className=" max-w-[200px] rounded-lg object-contain"
               />
             ) : (
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFB900] text-[#111111]">
@@ -160,12 +161,6 @@ export function AdminLayout({ title, subtitle, actions, children }) {
               </div>
             )}
             <div>
-              <p className="text-sm font-semibold leading-tight text-white">
-                {brandName}
-              </p>
-              <p className="text-[10px] font-medium uppercase tracking-wider text-gray-400">
-                Admin Panel
-              </p>
             </div>
           </div>
           <button

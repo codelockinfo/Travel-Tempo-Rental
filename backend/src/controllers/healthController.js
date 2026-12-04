@@ -5,7 +5,7 @@ async function getHealth(req, res) {
   try {
     const dbStatus = await checkDatabaseStatus();
     return sendSuccess(res, {
-      message: 'Happy Traveller API is running',
+      message: 'TempoWala API is running',
       data: {
         status: 'ok',
         database: 'connected',

@@ -105,7 +105,7 @@ function formatBlogRow(row) {
     bannerImage: row.banner_image || null,
     featuredImage: row.featured_image || null,
     featuredImageAlt: row.featured_image_alt || '',
-    authorName: row.author_name || 'Happy Traveller Team',
+    authorName: row.author_name || 'TempoWala Team',
     tags,
     isFeatured: Boolean(row.is_featured),
     seoTitle: row.seo_title || '',
@@ -314,7 +314,7 @@ function normalizeBlogPayload(body = {}) {
   const shortDescription = body.shortDescription ? String(body.shortDescription).trim() : null;
   const content = String(body.content || '').trim();
   const status = body.status === 'Published' ? 'Published' : 'Draft';
-  const authorName = String(body.authorName || '').trim() || 'Happy Traveller Team';
+  const authorName = String(body.authorName || '').trim() || 'TempoWala Team';
   const isFeatured = Boolean(
     body.isFeatured === true || body.isFeatured === 'true' || body.isFeatured === 1
   );

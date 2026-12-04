@@ -10,7 +10,7 @@ function normalizeOptions(options) {
 }
 
 /**
- * Accessible custom dropdown menu styled to match the Happy Traveller palette.
+ * Accessible custom dropdown menu styled to match the TempoWala palette.
  */
 export function Dropdown({
   id,

@@ -11,14 +11,14 @@ export const SURAT_AREAS = [
 
 export const FAQ_ITEMS = [
   {
-    question: 'How do I book a tempo on Happy Traveller?',
+    question: 'How do I book a tempo on TempoWala?',
     answer:
       'Browse nearby tempos by area or vehicle type, open the vehicle details, and tap Call Now to connect directly with the tempo owner.',
   },
   {
     question: 'Are there any middleman or booking commissions?',
     answer:
-      'No. Happy Traveller connects you directly with verified local tempo owners in Surat with zero brokerage.',
+      'No. TempoWala connects you directly with verified local tempo owners in Surat with zero brokerage.',
   },
   {
     question: 'How can I list my own tempo for rent?',

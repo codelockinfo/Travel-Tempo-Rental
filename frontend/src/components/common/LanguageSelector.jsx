@@ -51,12 +51,15 @@ export function LanguageSelector({ compact = false }) {
             : 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-[#FFB900] bg-white px-3 py-2 text-[13px] font-semibold text-secondary shadow-[0_2px_10px_rgba(245,158,11,0.12)] transition-all duration-200 hover:border-[#FFB900]'
         }
       >
-        <Globe
-          size={compact ? 18 : 15}
-          className={`shrink-0 ${compact ? 'text-secondary' : 'text-primary'}`}
-        />
-        {!compact && (
+        {compact ? (
+          <span className="inline-flex items-baseline text-[11px] font-bold leading-none tracking-tight text-secondary lg:text-xs">
+            <span>A</span>
+            <span className="mx-[1px] font-normal opacity-75">/</span>
+            <span>अ</span>
+          </span>
+        ) : (
           <>
+            <Globe size={15} className="shrink-0 text-primary" />
             <span>{currentOption.shortLabel}</span>
             <ChevronDown
               size={13}

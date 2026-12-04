@@ -25,7 +25,7 @@ import { CategoryTabSlider } from '../../components/common/CategoryTabSlider';
 import { EmptyState } from '../../components/common/EmptyState';
 import { HeroSlider } from '../../components/common/HeroSlider';
 import { HorizontalSlider } from '../../components/common/HorizontalSlider';
-import { Loader } from '../../components/common/Loader';
+import { HomeVehiclesSkeleton } from '../../components/common/Skeletons';
 import { SearchBar } from '../../components/common/SearchBar';
 import { SectionHeading } from '../../components/common/SectionHeading';
 import { VehicleCard } from '../../components/vehicle/VehicleCard';
@@ -105,7 +105,6 @@ export function Home() {
 
   const supportPhone = siteSettings?.contact_phone || '+91 98765 43210';
   const supportEmail = siteSettings?.contact_email || 'support@happytraveller.in';
-  const officeAddress = siteSettings?.office_address || 'Adajan, Surat, Gujarat 395009';
 
   const locationTitle = localizeDynamicText(selectedLocation.city || selectedCity, lang);
   const [featuredCategory, setFeaturedCategory] = useState('All');
@@ -198,7 +197,7 @@ export function Home() {
           />
           <div className="flex flex-col gap-3">
             {vehiclesLoading ? (
-              <Loader label={t('home.searchingTemposIn', { city: locationTitle })} />
+              <HomeVehiclesSkeleton variant="mobile" />
             ) : (
               <>
                 {homeVehicles.length > 0 &&
@@ -331,7 +330,7 @@ export function Home() {
             actionTo={ROUTES.NEARBY_TEMPOS}
           />
           {vehiclesLoading ? (
-            <Loader label={t('home.searchingTemposIn', { city: locationTitle })} />
+            <HomeVehiclesSkeleton variant="desktop" />
           ) : (
             <>
               {(featuredTabs.length > 1 || featuredFiltered.length > 0) && (

@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppContext, useAppContext } from './appContextStore';
 import { LANGUAGE_STORAGE_KEY } from '../i18n/i18n';
 import { APP_CONFIG } from '../constants/appConfig';
 import { syncI18nSiteName } from '../i18n/i18n';
@@ -15,8 +16,6 @@ import {
   normalizeVehicle,
   updateVehicleApi,
 } from '../services/vehicleService';
-
-const AppContext = createContext(null);
 
 const DEFAULT_LOCATION = {
   name: `${APP_CONFIG.defaultCity}, Gujarat`,
@@ -103,7 +102,21 @@ export function AppProvider({ children }) {
   const [myVehiclesList, setMyVehiclesList] = useState([]);
   const [dbVehicleTypes, setDbVehicleTypes] = useState([]);
   const [vehicleTypesLoaded, setVehicleTypesLoaded] = useState(false);
-  const [siteSettings, setSiteSettings] = useState(null);
+  const [siteSettings, setSiteSettings] = useState(() => {
+    try {
+      const raw = localStorage.getItem('tw_site_settings');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [siteSettingsLoaded, setSiteSettingsLoaded] = useState(() => {
+    try {
+      return Boolean(localStorage.getItem('tw_site_settings'));
+    } catch {
+      return false;
+    }
+  });
   const [reviews, setReviews] = useState([]);
   const { i18n } = useTranslation();
   const language = ['en', 'gu', 'hi'].includes(i18n.language) ? i18n.language : 'en';
@@ -224,9 +237,17 @@ export function AppProvider({ children }) {
   const refreshSiteSettings = useCallback(async () => {
     try {
       const res = await fetchPublicSiteSettings();
-      setSiteSettings(res?.data?.settings || null);
+      const next = res?.data?.settings || null;
+      setSiteSettings(next);
+      try {
+        if (next) localStorage.setItem('tw_site_settings', JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
     } catch {
-      setSiteSettings(null);
+      // Keep cached settings if fetch fails
+    } finally {
+      setSiteSettingsLoaded(true);
     }
   }, []);
 
@@ -470,6 +491,7 @@ export function AppProvider({ children }) {
         vehicleTypes,
         refreshVehicleTypes,
         siteSettings,
+        siteSettingsLoaded,
         siteName,
         refreshSiteSettings,
         myVehicles,
@@ -496,10 +518,4 @@ export function AppProvider({ children }) {
   );
 }
 
-export function useAppContext() {
-  const ctx = useContext(AppContext);
-  if (!ctx) {
-    throw new Error('useAppContext must be used inside AppProvider');
-  }
-  return ctx;
-}
+export { useAppContext };

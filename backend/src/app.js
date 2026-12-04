@@ -56,7 +56,7 @@ if (fs.existsSync(FRONTEND_DIST_INDEX)) {
   app.get('/', (req, res) => {
     res.json({
       success: true,
-      message: 'Welcome to Happy Traveller - Travel Tempo Rental API',
+      message: 'Welcome to TempoWala - Travel Tempo Rental API',
       health: '/api/health',
     });
   });
