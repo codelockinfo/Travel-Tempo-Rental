@@ -27,6 +27,16 @@ const {
   fetchAdminSettings,
   saveAdminSettings,
 } = require('../controllers/siteSettingsController');
+const {
+  getAdminInquiries,
+  toggleAdminInquiryStatus,
+  removeAdminInquiry,
+} = require('../controllers/inquiryController');
+const {
+  getAdminNotifications,
+  readAdminNotification,
+  readAllAdminNotifications,
+} = require('../controllers/adminNotificationController');
 const { requireAdminAuth } = require('../middleware/adminAuth');
 
 const router = express.Router();
@@ -66,5 +76,15 @@ router.delete('/vehicle-types/:id', removeAdminVehicleType);
 // Site Settings (SEO & Identity, Social Media, Contact Information, Scripts & Advanced)
 router.get('/settings', fetchAdminSettings);
 router.put('/settings', saveAdminSettings);
+
+// Contact Inquiries (List, Status, Delete)
+router.get('/inquiries', getAdminInquiries);
+router.patch('/inquiries/:id/status', toggleAdminInquiryStatus);
+router.delete('/inquiries/:id', removeAdminInquiry);
+
+// Admin Notifications
+router.get('/notifications', getAdminNotifications);
+router.patch('/notifications/read-all', readAllAdminNotifications);
+router.patch('/notifications/:id/read', readAdminNotification);
 
 module.exports = router;

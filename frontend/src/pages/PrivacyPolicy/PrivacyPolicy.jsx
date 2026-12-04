@@ -17,6 +17,7 @@ import { Button } from '../../components/common/Button';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { APP_CONFIG } from '../../constants/appConfig';
 import { ROUTES } from '../../constants/routes';
+import { useAppContext } from '../../context/AppContext';
 import { formatPhoneLink } from '../../utils/formatters';
 
 const HIGHLIGHT_CARDS = [
@@ -102,6 +103,10 @@ const POLICY_SECTIONS = [
 
 export function PrivacyPolicy() {
   const navigate = useNavigate();
+  const { siteSettings } = useAppContext();
+  const officeAddress = siteSettings?.office_address?.trim() || '';
+  const supportPhone = siteSettings?.contact_phone?.trim() || '';
+  const supportEmail = siteSettings?.contact_email?.trim() || '';
 
   return (
     <PageContainer title="Privacy Policy">
@@ -196,26 +201,34 @@ export function PrivacyPolicy() {
           <p className="mt-1 text-xs text-muted lg:text-[13px]">
             Reach out to our {APP_CONFIG.defaultCity} support team for data updates, listing help, or account removal.
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-secondary">
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin size={14} className="text-primary" />
-              Surat, Gujarat 395009
-            </span>
-            <a
-              href={formatPhoneLink('+91 98765 43210')}
-              className="inline-flex items-center gap-1.5 font-semibold hover:text-primary-hover"
-            >
-              <Phone size={14} className="text-primary" />
-              +91 98765 43210
-            </a>
-            <a
-              href="mailto:support@happytraveller.in"
-              className="inline-flex items-center gap-1.5 font-semibold hover:text-primary-hover"
-            >
-              <Mail size={14} className="text-primary" />
-              support@happytraveller.in
-            </a>
-          </div>
+          {(officeAddress || supportPhone || supportEmail) && (
+            <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-secondary">
+              {officeAddress && (
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin size={14} className="text-primary" />
+                  {officeAddress}
+                </span>
+              )}
+              {supportPhone && (
+                <a
+                  href={formatPhoneLink(supportPhone)}
+                  className="inline-flex items-center gap-1.5 font-semibold hover:text-primary-hover"
+                >
+                  <Phone size={14} className="text-primary" />
+                  {supportPhone}
+                </a>
+              )}
+              {supportEmail && (
+                <a
+                  href={`mailto:${supportEmail}`}
+                  className="inline-flex items-center gap-1.5 font-semibold hover:text-primary-hover"
+                >
+                  <Mail size={14} className="text-primary" />
+                  {supportEmail}
+                </a>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2.5 lg:mt-0 lg:shrink-0">
