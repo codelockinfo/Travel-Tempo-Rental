@@ -49,8 +49,25 @@ export function MobileBottomNavigation() {
             merchant ? 'grid-cols-5' : 'grid-cols-4'
           }`}
         >
-          <NavigationItem to={ROUTES.HOME} end label={t('navigation.home')} icon={<Home size={20} />} />
-          <NavigationItem to={ROUTES.NEARBY_TEMPOS} label={t('navigation.nearby')} icon={<MapPin size={20} />} />
+          <NavigationItem
+            to={ROUTES.HOME}
+            end
+            label={t('navigation.home')}
+            icon={
+              <span className="inline-flex h-9 w-9 items-center justify-center">
+                <Home size={24} />
+              </span>
+            }
+          />
+          <NavigationItem
+            to={ROUTES.NEARBY_TEMPOS}
+            label={t('navigation.nearby')}
+            icon={
+              <span className="inline-flex h-9 w-9 items-center justify-center">
+                <MapPin size={24} />
+              </span>
+            }
+          />
 
           <button
             type="button"
@@ -68,26 +85,33 @@ export function MobileBottomNavigation() {
             <span className="mt-0.5 text-[10px] font-semibold text-secondary">{t('common.add')}</span>
           </button>
 
-          <NavigationItem to={ROUTES.SETTINGS} label={t('navigation.settings')} icon={<Settings size={20} />} />
+          <NavigationItem
+            to={ROUTES.SETTINGS}
+            label={t('navigation.settings')}
+            icon={
+              <span className="inline-flex h-9 w-9 items-center justify-center">
+                <Settings size={24} />
+              </span>
+            }
+          />
 
           {merchant && (
-            <div className="relative flex justify-center" ref={profileMenuRef}>
+            <div className="relative flex h-full w-full items-center justify-center" ref={profileMenuRef}>
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((prev) => !prev)}
                 aria-expanded={profileMenuOpen}
                 aria-haspopup="menu"
                 aria-label={t('navigation.profileMenu')}
-                className={`flex min-w-[54px] cursor-pointer flex-col items-center justify-center gap-0.5 border-0 bg-transparent py-1 text-[10.5px] font-medium leading-none transition-colors ${
+                className={`flex h-full w-full cursor-pointer flex-col items-center justify-center gap-0.5 border-0 bg-transparent p-0 text-[11px] transition-colors ${
                   profileMenuOpen || location.pathname === ROUTES.MY_VEHICLES
-                    ? 'font-bold text-secondary'
-                    : 'text-muted'
+                    ? 'font-semibold text-primary'
+                    : 'font-medium text-gray-500'
                 }`}
               >
-                <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-full bg-primary text-[11px] font-bold text-secondary">
-                  {merchantInitial || <User size={14} />}
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-bold leading-none text-secondary shadow-xs">
+                  {merchantInitial || <User size={18} />}
                 </span>
-                <span>{t('common.profile')}</span>
               </button>
 
               {profileMenuOpen && (
