@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Lock, MapPin, Package, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '../../components/common/Badge';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
@@ -11,6 +12,7 @@ import { PageContainer } from '../../components/layout/PageContainer';
 import { useAppContext } from '../../context/AppContext';
 
 export function MyVehicles() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const {
     merchant,
@@ -66,24 +68,24 @@ export function MyVehicles() {
   };
 
   return (
-    <PageContainer title="My Vehicles">
-      <Breadcrumb items={[{ label: 'My Vehicles' }]} />
+    <PageContainer title={t('myVehicles.pageTitle')}>
+      <Breadcrumb items={[{ label: t('myVehicles.pageTitle') }]} />
 
       {!merchant ? (
         <EmptyState
           icon={<Lock size={22} />}
-          title="Merchant Login Required"
-          description="Login or register as a merchant to view and manage your listed tempos."
+          title={t('myVehicles.loginRequiredTitle')}
+          description={t('myVehicles.loginRequiredDesc')}
           action={
             <Button variant="primary" size="md" onClick={() => setIsAuthPopupOpen(true)}>
-              Login / Register Merchant
+              {t('myVehicles.loginBtn')}
             </Button>
           }
         />
       ) : myVehicles.length === 0 ? (
         <EmptyState
-          title="No Vehicles Listed Yet"
-          description="Add your tempo to start receiving direct rental calls from customers."
+          title={t('myVehicles.emptyTitle')}
+          description={t('myVehicles.emptyDesc')}
           action={
             <Button
               variant="primary"
@@ -91,7 +93,7 @@ export function MyVehicles() {
               icon={<Plus size={16} />}
               onClick={handleOpenAddModal}
             >
-              Add New Vehicle
+              {t('myVehicles.addNewVehicle')}
             </Button>
           }
         />
@@ -122,7 +124,7 @@ export function MyVehicles() {
                   title="Click to toggle Active / Inactive"
                 >
                   <Badge variant={vehicle.status === 'Active' ? 'active' : 'inactive'}>
-                    {vehicle.status}
+                    {vehicle.status === 'Active' ? t('common.active') : t('common.inactive')}
                   </Badge>
                 </button>
               </div>
@@ -159,7 +161,7 @@ export function MyVehicles() {
                     icon={<Pencil size={14} />}
                     onClick={() => setEditingVehicle(vehicle)}
                   >
-                    Edit
+                    {t('common.edit')}
                   </Button>
                   <Button
                     variant="danger"
@@ -167,7 +169,7 @@ export function MyVehicles() {
                     icon={<Trash2 size={14} />}
                     onClick={() => setDeletingVehicle(vehicle)}
                   >
-                    Delete
+                    {t('common.delete')}
                   </Button>
                 </div>
               </div>
@@ -179,7 +181,7 @@ export function MyVehicles() {
       {/* Add New Vehicle Modal */}
       <Modal
         open={addModalOpen}
-        title="Add New Vehicle"
+        title={t('myVehicles.addNewVehicle')}
         onClose={() => setAddModalOpen(false)}
       >
         {addError && (
@@ -195,7 +197,7 @@ export function MyVehicles() {
               address: merchant.address || '',
             }}
             onSubmit={handleAddSubmit}
-            submitLabel={addSubmitting ? 'Saving...' : 'Add Vehicle'}
+            submitLabel={addSubmitting ? t('addTempo.saving') : t('myVehicles.addNewVehicle')}
           />
         )}
       </Modal>
@@ -203,14 +205,14 @@ export function MyVehicles() {
       {/* Edit Modal */}
       <Modal
         open={Boolean(editingVehicle)}
-        title="Edit Vehicle Details"
+        title={t('myVehicles.editVehicle')}
         onClose={() => setEditingVehicle(null)}
       >
         {editingVehicle && (
           <VehicleForm
             initialValues={editingVehicle}
             onSubmit={handleEditSubmit}
-            submitLabel="Save Changes"
+            submitLabel={t('myVehicles.saveChanges')}
           />
         )}
       </Modal>
@@ -218,19 +220,20 @@ export function MyVehicles() {
       {/* Delete Confirmation Modal */}
       <Modal
         open={Boolean(deletingVehicle)}
-        title="Delete Vehicle"
+        title={t('myVehicles.deleteConfirmTitle')}
         onClose={() => setDeletingVehicle(null)}
       >
         <p className="mb-4 text-sm text-gray-700">
-          Are you sure you want to remove <strong>{deletingVehicle?.vehicleName}</strong> (
-          {deletingVehicle?.vehicleNumber})?
+          {t('myVehicles.deleteConfirmDesc', {
+            name: deletingVehicle?.vehicleName || '',
+          })}
         </p>
         <div className="flex gap-2.5">
           <Button variant="outline" fullWidth onClick={() => setDeletingVehicle(null)}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button variant="danger" fullWidth onClick={handleConfirmDelete}>
-            Delete
+            {t('myVehicles.confirmDelete')}
           </Button>
         </div>
       </Modal>

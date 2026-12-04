@@ -7,6 +7,7 @@ const PUBLIC_STATIC_ROUTES = [
   { path: '/', changefreq: 'daily', priority: '1.0' },
   { path: '/nearby', changefreq: 'daily', priority: '0.9' },
   { path: '/search', changefreq: 'daily', priority: '0.9' },
+  { path: '/blogs', changefreq: 'daily', priority: '0.8' },
   { path: '/about', changefreq: 'monthly', priority: '0.6' },
   { path: '/contact', changefreq: 'monthly', priority: '0.6' },
   { path: '/privacy-policy', changefreq: 'yearly', priority: '0.3' },
@@ -387,6 +388,13 @@ async function generateSitemapXml(origin) {
      ORDER BY v.updated_at DESC, v.id DESC`
   );
 
+  const [blogRows] = await pool.query(
+    `SELECT slug, updated_at, published_at
+     FROM blogs
+     WHERE status = 'Published' AND published_at <= NOW()
+     ORDER BY published_at DESC`
+  );
+
   const staticEntries = PUBLIC_STATIC_ROUTES.map((route) => {
     const loc = route.path === '/' ? `${cleanOrigin}/` : `${cleanOrigin}${route.path}`;
     return [
@@ -413,11 +421,25 @@ async function generateSitemapXml(origin) {
     ].join('\n');
   });
 
+  const blogEntries = blogRows.map((row) => {
+    const dateVal = row.updated_at || row.published_at;
+    const lastMod = dateVal ? new Date(dateVal).toISOString().split('T')[0] : todayIso;
+    return [
+      '  <url>',
+      `    <loc>${escapeXml(`${cleanOrigin}/blog/${row.slug}`)}</loc>`,
+      `    <lastmod>${lastMod}</lastmod>`,
+      '    <changefreq>weekly</changefreq>',
+      '    <priority>0.75</priority>',
+      '  </url>',
+    ].join('\n');
+  });
+
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...staticEntries,
     ...vehicleEntries,
+    ...blogEntries,
     '</urlset>',
     '',
   ].join('\n');

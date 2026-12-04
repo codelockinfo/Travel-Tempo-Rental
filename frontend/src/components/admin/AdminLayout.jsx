@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Bell,
+  BookOpen,
   CheckCheck,
   ChevronDown,
   LayoutDashboard,
@@ -35,6 +36,7 @@ const ADMIN_NAV_ITEMS = [
   { to: ROUTES.ADMIN_VEHICLE_TYPES, label: 'Vehicle Types', icon: Tags },
   { to: ROUTES.ADMIN_INQUIRIES, label: 'Inquiries', icon: MessageSquare },
   { to: ROUTES.ADMIN_REVIEWS, label: 'Reviews', icon: Star },
+  { to: ROUTES.ADMIN_BLOGS, label: 'Blogs', icon: BookOpen },
   { to: ROUTES.ADMIN_SETTINGS, label: 'Settings', icon: Settings },
 ];
 

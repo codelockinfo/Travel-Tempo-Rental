@@ -1,8 +1,10 @@
 import { ArrowLeft, Truck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { APP_CONFIG } from '../../constants/appConfig';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
+import { LanguageSelector } from '../common/LanguageSelector';
 import { LocationSelector } from '../common/LocationSelector';
 
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
@@ -14,6 +16,7 @@ export function MobileHeader({
   showBack = true,
   rightAction = null,
 }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { merchant, siteSettings } = useAppContext();
 
@@ -71,13 +74,14 @@ export function MobileHeader({
 
         <div className="flex shrink-0 items-center gap-2">
           <LocationSelector lightText={false} />
+          <LanguageSelector compact />
 
           {merchant && (
             <button
               type="button"
               className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-primary text-[11px] font-bold text-secondary"
               onClick={() => navigate(ROUTES.MY_VEHICLES)}
-              aria-label="My Vehicles"
+              aria-label={t('navigation.myVehicles')}
             >
               {merchantInitials || 'ME'}
             </button>
@@ -100,7 +104,7 @@ export function MobileHeader({
           <button
             type="button"
             onClick={handleBack}
-            aria-label="Go back"
+            aria-label={t('common.back')}
             className={`inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition ${
               dark
                 ? 'border-white/15 bg-white/5 text-white hover:bg-white/10'
@@ -117,6 +121,7 @@ export function MobileHeader({
 
       <div className="flex shrink-0 items-center gap-2">
         {rightAction || <LocationSelector lightText={dark} />}
+        <LanguageSelector compact />
       </div>
     </header>
   );

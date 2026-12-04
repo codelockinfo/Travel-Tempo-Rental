@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, MapPin, Navigation, Search, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAppContext } from '../../context/AppContext';
 import { fetchLocationAutocomplete, selectPlaceLocation } from '../../services/locationService';
 
@@ -44,6 +45,7 @@ function HighlightedText({ text, query }) {
 }
 
 export function LocationPopup() {
+  const { t } = useTranslation();
   const {
     isLocationPopupOpen,
     setIsLocationPopupOpen,
@@ -74,8 +76,6 @@ export function LocationPopup() {
       setAcError('');
     }
   }, [isLocationPopupOpen]);
-
-  // Debounced Google Places Autocomplete (New) after 2-3 chars
   useEffect(() => {
     if (!isLocationPopupOpen) return undefined;
     const trimmed = query.trim();
@@ -107,7 +107,7 @@ export function LocationPopup() {
 
   const detectCurrentLocation = (closeOnSuccess = false) => {
     if (!navigator.geolocation) {
-      setGpsError('Geolocation is not supported by your browser. Please search manually.');
+      setGpsError(t('location.gpsNotSupported'));
       return;
     }
 
@@ -154,9 +154,9 @@ export function LocationPopup() {
       (err) => {
         setGpsLoading(false);
         if (err.code === err.PERMISSION_DENIED) {
-          setGpsError('Location permission denied. Please enable GPS or search your area manually.');
+          setGpsError(t('location.gpsDenied'));
         } else {
-          setGpsError('Unable to detect location. Please search your area manually.');
+          setGpsError(t('location.gpsUnavailable'));
         }
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -247,25 +247,22 @@ export function LocationPopup() {
         className="max-h-[85vh] w-full max-w-[400px] overflow-y-auto rounded-[20px] bg-white p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Popup Header */}
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <MapPin size={20} className="text-blue-600" />
             <h2 id="select-location-title" className="text-[17px] font-bold text-secondary">
-              Select Location
+              {t('location.title')}
             </h2>
           </div>
           <button
             type="button"
             className="inline-flex cursor-pointer items-center justify-center border-0 bg-transparent p-1 text-gray-500 hover:text-secondary"
-            aria-label="Close location popup"
+            aria-label={t('common.close')}
             onClick={() => setIsLocationPopupOpen(false)}
           >
             <X size={20} />
           </button>
         </div>
-
-        {/* Search Input */}
         <form
           className="mb-3 flex items-center gap-2.5 rounded-xl border-[1.5px] border-blue-500 bg-white px-3.5 py-2.5"
           onSubmit={(e) => {
@@ -281,7 +278,7 @@ export function LocationPopup() {
           <input
             type="text"
             className="w-full flex-1 border-0 bg-transparent text-[13px] text-secondary placeholder:text-gray-400 focus:outline-none"
-            placeholder="Search your area, city, street..."
+            placeholder={t('location.searchPlaceholder')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
@@ -290,8 +287,6 @@ export function LocationPopup() {
             <Loader2 size={16} className="shrink-0 animate-spin text-blue-600" />
           )}
         </form>
-
-        {/* Google Places Autocomplete Suggestions */}
         {acError && (
           <div className="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
             {acError}
@@ -328,14 +323,12 @@ export function LocationPopup() {
                   onClick={() => handleSelectManual(query)}
                   className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-blue-600 underline"
                 >
-                  Search &ldquo;{query.trim()}&rdquo;
+                  {t('location.searchOption', { query: query.trim() })}
                 </button>
               </div>
             )}
           </div>
         )}
-
-        {/* Current Address Card */}
         <div
           className={`mb-3.5 flex items-start gap-2.5 rounded-xl border border-blue-100 bg-slate-50 px-3.5 py-3 ${
             currentAddress ? 'cursor-pointer hover:bg-blue-50/40' : ''
@@ -346,12 +339,12 @@ export function LocationPopup() {
         >
           <MapPin size={18} className="mt-0.5 shrink-0 text-blue-600" />
           <div className="min-w-0 flex-1">
-            <div className="mb-1 text-[11px] font-bold tracking-wide text-secondary">
-              CURRENT ADDRESS
+            <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-secondary">
+              {t('location.currentAddress')}
             </div>
             {gpsLoading ? (
               <div className="text-[12.5px] leading-snug text-gray-700">
-                Detecting your current address...
+                {t('location.detectingGps')}
               </div>
             ) : gpsError ? (
               <div className="text-xs leading-snug text-red-600">{gpsError}</div>
@@ -359,13 +352,11 @@ export function LocationPopup() {
               <div className="text-[12.5px] leading-snug text-gray-700">{currentAddress}</div>
             ) : (
               <div className="text-xs leading-snug text-muted">
-                Tap &ldquo;Use current location (GPS)&rdquo; below to detect your address or search manually above.
+                {t('location.emptyHint')}
               </div>
             )}
           </div>
         </div>
-
-        {/* Use Current Location (GPS) Button */}
         <button
           type="button"
           className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-[13px] font-semibold text-blue-600 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-65"
@@ -377,7 +368,7 @@ export function LocationPopup() {
           ) : (
             <Navigation size={17} className="text-blue-600" />
           )}
-          <span>Use current location (GPS)</span>
+          <span>{t('location.useGps')}</span>
         </button>
       </div>
     </div>

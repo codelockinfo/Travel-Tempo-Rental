@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Lock } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Button } from '../../components/common/Button';
@@ -11,6 +12,7 @@ import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 
 export function AddTempo() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { merchant, addVehicle, refreshVehicleTypes, setIsAuthPopupOpen, setPendingAuthRoute } = useAppContext();
   const [submitting, setSubmitting] = useState(false);
@@ -34,34 +36,33 @@ export function AddTempo() {
       await addVehicle(formData);
       navigate(ROUTES.MY_VEHICLES);
     } catch (err) {
-      setError(err.message || 'Failed to save vehicle. Please try again.');
+      setError(err.message || t('messages.saveVehicleFailed'));
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <PageContainer title="Add Your Tempo">
-      <Breadcrumb items={[{ label: 'Add Your Tempo' }]} />
+    <PageContainer title={t('addTempo.pageTitle')}>
+      <Breadcrumb items={[{ label: t('addTempo.pageTitle') }]} />
 
       <div className="py-1">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
           {/* Left Hero Column */}
           <div className="lg:col-span-5">
-            
             <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-secondary lg:text-[34px]">
-              Put Your Tempo
+              {t('addTempo.heroHeadingStart')}
               <br />
-              on the <span className="text-primary">Road to Growth.</span>
+              {t('addTempo.heroHeadingLine2Start')}{' '}
+              <span className="text-primary">{t('addTempo.heroHeadingHighlight')}</span>
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              Introduce your vehicle to customers searching for local transport. Add your details
-              and a few clear photos to get started.
+              {t('addTempo.heroSubtitle')}
             </p>
             <div className="mt-6 overflow-hidden rounded-2xl border border-border-light bg-gray-100 shadow-md">
               <img
                 src={VEHICLE_IMAGES.mini}
-                alt="Put Your Tempo on the Road to Growth"
+                alt={t('addTempo.pageTitle')}
                 className="aspect-[16/10] w-full object-cover"
               />
             </div>
@@ -73,8 +74,8 @@ export function AddTempo() {
               <div className="flex flex-1 items-center justify-center rounded-2xl border border-border-light bg-white p-6 shadow-sm">
                 <EmptyState
                   icon={<Lock size={22} />}
-                  title="Login Required"
-                  description="Please login or register as a merchant to list your tempo."
+                  title={t('addTempo.loginRequiredTitle')}
+                  description={t('addTempo.loginRequiredDesc')}
                   action={
                     <Button
                       variant="primary"
@@ -84,7 +85,7 @@ export function AddTempo() {
                         setIsAuthPopupOpen(true);
                       }}
                     >
-                      Login / Register Merchant
+                      {t('addTempo.loginRegisterBtn')}
                     </Button>
                   }
                 />
@@ -105,7 +106,7 @@ export function AddTempo() {
                     address: merchant.address || '',
                   }}
                   onSubmit={handleSubmit}
-                  submitLabel={submitting ? 'Saving...' : 'Submit Details →'}
+                  submitLabel={submitting ? t('addTempo.saving') : t('addTempo.submitDetails')}
                 />
               </div>
             )}

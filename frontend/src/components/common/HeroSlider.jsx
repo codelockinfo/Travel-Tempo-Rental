@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Phone, Truck } from 'lucide-react';
 import { VEHICLE_IMAGES } from '../../constants/images';
 import { formatPhoneLink } from '../../utils/formatters';
 import { Button } from '../common/Button';
-
 const HERO_SLIDES = [
   {
     id: 1,
+    titleKey: 'home.heroSlides.s1Title',
     badge: 'Zero Brokerage',
     titleStart: 'Find the ',
     titleHighlight: 'Perfect',
@@ -18,6 +19,7 @@ const HERO_SLIDES = [
   },
   {
     id: 2,
+    titleKey: 'home.heroSlides.s2Title',
     badge: '12–26 Seater Fleet',
     titleStart: 'Group Trip? ',
     titleHighlight: 'Book',
@@ -29,6 +31,7 @@ const HERO_SLIDES = [
   },
   {
     id: 3,
+    titleKey: 'home.heroSlides.s3Title',
     badge: 'City Goods Carrier',
     titleStart: 'Need a ',
     titleHighlight: 'Mini Tempo',
@@ -41,6 +44,7 @@ const HERO_SLIDES = [
 ];
 
 export function HeroSlider() {
+  const { t } = useTranslation();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef(0);
@@ -93,7 +97,6 @@ export function HeroSlider() {
             key={slide.id}
             className="relative flex min-h-[198px] min-w-full items-center overflow-hidden min-[360px]:min-h-[214px]"
           >
-            {/* Right-Anchored Flipped Tempo Photo (matches Desktop Hero style) */}
             <div className="pointer-events-none absolute inset-y-0 right-0 w-[64%]">
               <img
                 src={slide.image}
@@ -104,14 +107,9 @@ export function HeroSlider() {
               <div className="absolute inset-0 bg-gradient-to-r from-[#111318] via-[#111318]/65 via-25% to-transparent" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#111318]/75 via-transparent to-[#111318]/30" />
             </div>
-
-            {/* Selective Blur Behind Left Copy */}
             <div className="pointer-events-none absolute inset-0 backdrop-blur-[6px] [mask-image:linear-gradient(to_right,black_0%,black_38%,transparent_58%)] [-webkit-mask-image:linear-gradient(to_right,black_0%,black_38%,transparent_58%)]" />
-
-            {/* Left Readability Scrim */}
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#111318] via-[#111318]/88 via-[44%] to-transparent" />
 
-            {/* Foreground Copy & CTA */}
             <div className="relative z-10 max-w-[56%] px-3.5 pb-8 pt-4 min-[360px]:px-4">
               <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[9.5px] font-bold text-secondary shadow-xs">
                 <Truck size={10.5} />
@@ -131,8 +129,6 @@ export function HeroSlider() {
           </div>
         ))}
       </div>
-
-      {/* Slide Dots */}
       <div
         className="absolute bottom-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5"
         role="tablist"

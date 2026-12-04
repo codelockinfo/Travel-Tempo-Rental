@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Mail, MapPin, Phone, User } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { RatingStars } from '../common/RatingStars';
@@ -11,6 +12,7 @@ const LETTERS_ONLY_NAME = /[^a-zA-Z\s.'-]/g;
 const LETTERS_ONLY_CITY = /[^a-zA-Z\s.-]/g;
 
 export function ReviewForm({ onSubmit, submitting = false }) {
+  const { t } = useTranslation();
   const [reviewerName, setReviewerName] = useState('');
   const [reviewerMobile, setReviewerMobile] = useState('');
   const [reviewerEmail, setReviewerEmail] = useState('');
@@ -96,7 +98,7 @@ export function ReviewForm({ onSubmit, submitting = false }) {
     <form onSubmit={handleSubmit} noValidate>
       <div className="mb-3 flex items-center justify-between rounded-xl border border-border-light bg-body-bg/60 px-3 py-2">
         <label className="text-xs font-semibold text-secondary">
-          Your Rating <span className="text-red-500">*</span>
+          {t('reviews.yourRating')} <span className="text-red-500">*</span>
         </label>
         <RatingStars interactive rating={rating} onChange={setRating} size={22} />
       </div>
@@ -104,10 +106,10 @@ export function ReviewForm({ onSubmit, submitting = false }) {
       <div className="grid grid-cols-2 gap-x-2.5">
         <Input
           id="reviewerName"
-          label="Your Name"
+          label={t('reviews.yourName')}
           required
           maxLength={60}
-          placeholder="Your name"
+          placeholder={t('reviews.yourNamePlaceholder')}
           icon={<User size={15} />}
           value={reviewerName}
           onChange={(e) => {
@@ -121,12 +123,12 @@ export function ReviewForm({ onSubmit, submitting = false }) {
 
         <Input
           id="reviewerMobile"
-          label="Mobile Number"
+          label={t('addTempo.mobileNumber')}
           required
           type="tel"
           inputMode="numeric"
           maxLength={10}
-          placeholder="10-digit mobile"
+          placeholder={t('addTempo.mobileNumberPlaceholder')}
           icon={<Phone size={15} />}
           value={reviewerMobile}
           onChange={(e) => {
@@ -159,7 +161,7 @@ export function ReviewForm({ onSubmit, submitting = false }) {
 
         <Input
           id="reviewerCity"
-          label="City"
+          label={t('settings.city')}
           maxLength={60}
           placeholder="e.g. Surat"
           icon={<MapPin size={15} />}
@@ -176,12 +178,12 @@ export function ReviewForm({ onSubmit, submitting = false }) {
 
       <Textarea
         id="reviewComment"
-        label="Your Review"
+        label={t('reviews.yourReview')}
         required
         rows={2}
         className="!min-h-[66px]"
         maxLength={1000}
-        placeholder="Write your review here..."
+        placeholder={t('reviews.reviewPlaceholder')}
         value={comment}
         onChange={(e) => {
           setComment(e.target.value);
@@ -195,11 +197,11 @@ export function ReviewForm({ onSubmit, submitting = false }) {
         images={photos}
         onChange={setPhotos}
         maxFiles={5}
-        label="Add Photos (Optional, up to 5)"
+        label={t('reviews.addPhoto')}
       />
 
       <Button type="submit" variant="primary" size="md" fullWidth loading={submitting}>
-        {submitting ? 'Submitting...' : 'Submit Review'}
+        {submitting ? t('reviews.submitting') : t('reviews.submitReview')}
       </Button>
     </form>
   );

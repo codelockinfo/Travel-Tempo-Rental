@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   CheckCircle2,
   Headphones,
@@ -36,6 +37,7 @@ const TOPIC_OPTIONS = [
 ];
 
 export function Contact() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { siteSettings, requireMerchantAuth } = useAppContext();
 

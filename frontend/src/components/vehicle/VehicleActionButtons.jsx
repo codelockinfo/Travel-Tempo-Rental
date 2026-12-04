@@ -1,4 +1,5 @@
 import { Phone, Star } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { useAppContext } from '../../context/AppContext';
 import { resolveCallSourceLabel, trackCallNowClick } from '../../services/vehicleService';
@@ -6,6 +7,7 @@ import { formatPhoneLink } from '../../utils/formatters';
 import { Button } from '../common/Button';
 
 export function VehicleActionButtons({ vehicle }) {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const { openReviewPopup } = useAppContext();
 
@@ -17,7 +19,7 @@ export function VehicleActionButtons({ vehicle }) {
         className="w-full"
       >
         <Button variant="primary" size="lg" fullWidth icon={<Phone size={17} />}>
-          Call Now
+          {t('common.callNow')}
         </Button>
       </a>
       <Button
@@ -27,7 +29,7 @@ export function VehicleActionButtons({ vehicle }) {
         icon={<Star size={16} />}
         onClick={() => openReviewPopup(vehicle.id)}
       >
-        Write a Review
+        {t('vehicle.writeFirstReview')}
       </Button>
     </div>
   );

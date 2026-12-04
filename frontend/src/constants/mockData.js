@@ -1,3 +1,4 @@
+
 export const SURAT_AREAS = [
   'All Areas',
   'Adajan',
@@ -40,3 +41,5 @@ export const FAQ_ITEMS = [
       'Yes. Every tempo listing displays verified star ratings and real reviews from previous local Surat customers.',
   },
 ];
+
+export const getFaqItems = () => FAQ_ITEMS;

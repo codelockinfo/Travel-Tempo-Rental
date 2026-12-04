@@ -88,9 +88,9 @@ async function searchDatabaseVehicles({
   if (cleanQuery) {
     const like = `%${cleanQuery.toLowerCase()}%`;
     finalConditions.push(
-      `(LOWER(v.vehicle_name) LIKE ? OR LOWER(v.vehicle_type) LIKE ? OR LOWER(v.area) LIKE ? OR LOWER(v.city) LIKE ? OR LOWER(v.address) LIKE ? OR LOWER(m.name) LIKE ? OR LOWER(COALESCE(m.email, '')) LIKE ?)`
+      `(LOWER(v.vehicle_name) LIKE ? OR LOWER(v.vehicle_type) LIKE ? OR LOWER(v.area) LIKE ? OR LOWER(v.city) LIKE ? OR LOWER(v.address) LIKE ? OR LOWER(m.name) LIKE ? OR LOWER(COALESCE(m.email, '')) LIKE ? OR LOWER(COALESCE(CAST(v.available_for AS CHAR), '')) LIKE ?)`
     );
-    finalParams.push(like, like, like, like, like, like, like);
+    finalParams.push(like, like, like, like, like, like, like, like);
   }
 
   if (hasCoords) {
@@ -156,6 +156,7 @@ async function searchDatabaseVehicles({
        v.vehicle_name,
        v.vehicle_capacity,
        v.description,
+       v.available_for,
        v.vehicle_photos,
        v.city,
        v.area,

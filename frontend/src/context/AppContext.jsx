@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { LANGUAGE_STORAGE_KEY } from '../i18n/i18n';
 import { APP_CONFIG } from '../constants/appConfig';
 import { fetchMerchantProfile } from '../services/merchantAuthService';
 import { createReviewApi, fetchReviews, normalizeReview } from '../services/reviewService';
@@ -65,8 +67,6 @@ export function AppProvider({ children }) {
     }
     return selectedLocation.name || selectedLocation.city || 'Select Location';
   }, [selectedLocation]);
-
-  // Merchant Auth State
   const [merchant, setMerchant] = useState(() => {
     try {
       const saved = localStorage.getItem('merchant_data');
@@ -103,7 +103,16 @@ export function AppProvider({ children }) {
   const [vehicleTypesLoaded, setVehicleTypesLoaded] = useState(false);
   const [siteSettings, setSiteSettings] = useState(null);
   const [reviews, setReviews] = useState([]);
-  const [language, setLanguage] = useState('English');
+  const { i18n } = useTranslation();
+  const language = ['en', 'gu', 'hi'].includes(i18n.language) ? i18n.language : 'en';
+  const setLanguage = useCallback(
+    (lng) => {
+      const nextLng = ['en', 'gu', 'hi'].includes(lng) ? lng : 'en';
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLng);
+      i18n.changeLanguage(nextLng);
+    },
+    [i18n]
+  );
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [userProfile, setUserProfile] = useState(() =>
     merchant
@@ -307,11 +316,18 @@ export function AppProvider({ children }) {
   };
 
   const addVehicle = async (vehicleData) => {
+    const availableForList = Array.isArray(vehicleData.availableFor)
+      ? vehicleData.availableFor
+      : [];
     const payload = {
       vehicle_name: vehicleData.vehicleType,
       vehicle_type: vehicleData.vehicleType,
       vehicle_capacity: vehicleData.vehicleCapacity,
-      description: vehicleData.description?.trim() || vehicleData.rentalFor || 'Goods & Shifting',
+      description:
+        vehicleData.description?.trim() ||
+        vehicleData.rentalFor ||
+        (availableForList.length ? availableForList.join(', ') : 'Goods & Shifting'),
+      available_for: availableForList,
       vehicle_photos: vehicleData.photos || [],
       city: selectedLocation.city || 'Surat',
       area: vehicleData.area || selectedLocation.area || merchant?.area || 'Adajan',
@@ -337,6 +353,7 @@ export function AppProvider({ children }) {
           ? updates.description.trim() || 'Goods & Shifting'
           : updates.rentalFor,
       address: updates.address,
+      available_for: updates.availableFor,
       vehicle_photos: updates.photos,
       status: updates.status ? updates.status.toLowerCase() : undefined,
     });
@@ -405,6 +422,11 @@ export function AppProvider({ children }) {
     [dbVehicleTypes]
   );
 
+  const siteName = useMemo(
+    () => siteSettings?.site_name?.trim() || APP_CONFIG.appName,
+    [siteSettings]
+  );
+
   const myVehicles = useMemo(() => myVehiclesList, [myVehiclesList]);
 
   return (
@@ -440,6 +462,7 @@ export function AppProvider({ children }) {
         vehicleTypes,
         refreshVehicleTypes,
         siteSettings,
+        siteName,
         refreshSiteSettings,
         myVehicles,
         reviews,

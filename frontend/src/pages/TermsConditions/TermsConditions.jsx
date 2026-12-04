@@ -12,6 +12,7 @@ import {
   Truck,
   Users,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Button } from '../../components/common/Button';
@@ -111,6 +112,7 @@ const TERMS_SECTIONS = [
 ];
 
 export function TermsConditions() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { siteSettings } = useAppContext();
   const officeAddress = siteSettings?.office_address?.trim() || '';

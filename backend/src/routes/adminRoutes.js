@@ -38,6 +38,16 @@ const {
   removeAdminReview,
 } = require('../controllers/reviewController');
 const {
+  getAdminBlogs,
+  getAdminBlogById,
+  addAdminBlog,
+  editAdminBlog,
+  removeAdminBlog,
+  getPublicBlogCategories,
+  addAdminBlogCategory,
+  uploadBlogEditorImage,
+} = require('../controllers/blogController');
+const {
   getAdminNotifications,
   readAdminNotification,
   readAllAdminNotifications,
@@ -91,6 +101,16 @@ router.delete('/inquiries/:id', removeAdminInquiry);
 router.get('/reviews', getAdminReviews);
 router.patch('/reviews/:id/status', toggleAdminReviewStatus);
 router.delete('/reviews/:id', removeAdminReview);
+
+// Blogs & Blog Categories (List, Get, Create, Update, Delete, Image Upload)
+router.get('/blogs', getAdminBlogs);
+router.get('/blogs/categories', getPublicBlogCategories);
+router.post('/blogs/categories', addAdminBlogCategory);
+router.post('/blogs/upload-image', uploadBlogEditorImage);
+router.get('/blogs/:id', getAdminBlogById);
+router.post('/blogs', addAdminBlog);
+router.put('/blogs/:id', editAdminBlog);
+router.delete('/blogs/:id', removeAdminBlog);
 
 // Admin Notifications
 router.get('/notifications', getAdminNotifications);

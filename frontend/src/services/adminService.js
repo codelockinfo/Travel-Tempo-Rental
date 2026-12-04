@@ -177,6 +177,39 @@ export function deleteAdminReview(id) {
   return adminClient.delete(`/reviews/${id}`);
 }
 
+// Blogs & Blog Categories
+export function fetchAdminBlogs(params = {}) {
+  return adminClient.get('/blogs', { params });
+}
+
+export function fetchAdminBlogById(id) {
+  return adminClient.get(`/blogs/${id}`);
+}
+
+export function createAdminBlog(payload) {
+  return adminClient.post('/blogs', payload);
+}
+
+export function updateAdminBlog(id, payload) {
+  return adminClient.put(`/blogs/${id}`, payload);
+}
+
+export function deleteAdminBlog(id) {
+  return adminClient.delete(`/blogs/${id}`);
+}
+
+export function fetchAdminBlogCategories() {
+  return adminClient.get('/blogs/categories');
+}
+
+export function createAdminBlogCategory(payload) {
+  return adminClient.post('/blogs/categories', payload);
+}
+
+export function uploadAdminBlogImage(image) {
+  return adminClient.post('/blogs/upload-image', { image });
+}
+
 // Notifications
 export function fetchAdminNotifications(params = {}) {
   return adminClient.get('/notifications', { params });
