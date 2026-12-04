@@ -33,6 +33,11 @@ const {
   removeAdminInquiry,
 } = require('../controllers/inquiryController');
 const {
+  getAdminReviews,
+  toggleAdminReviewStatus,
+  removeAdminReview,
+} = require('../controllers/reviewController');
+const {
   getAdminNotifications,
   readAdminNotification,
   readAllAdminNotifications,
@@ -81,6 +86,11 @@ router.put('/settings', saveAdminSettings);
 router.get('/inquiries', getAdminInquiries);
 router.patch('/inquiries/:id/status', toggleAdminInquiryStatus);
 router.delete('/inquiries/:id', removeAdminInquiry);
+
+// Customer Reviews (List, Approve/Reject Status, Delete)
+router.get('/reviews', getAdminReviews);
+router.patch('/reviews/:id/status', toggleAdminReviewStatus);
+router.delete('/reviews/:id', removeAdminReview);
 
 // Admin Notifications
 router.get('/notifications', getAdminNotifications);

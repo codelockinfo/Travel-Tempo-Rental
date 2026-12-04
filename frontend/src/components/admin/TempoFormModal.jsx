@@ -56,12 +56,14 @@ export function TempoFormModal({ open, merchant, tempo = null, onClose, onSubmit
         address: tempo.address || merchant.address || '',
         vehicleType: tempo.vehicle_name || '',
         vehicleCapacity: tempo.vehicle_capacity || '',
+        description: tempo.description || '',
         photos: parsePhotos(tempo.vehicle_photos),
       }
     : {
         ownerName: merchant.name || '',
         mobileNumber: to10DigitMobile(merchant.mobile_number),
         address: merchant.address || '',
+        description: '',
       };
 
   const handleSubmit = async (formData) => {
@@ -76,7 +78,7 @@ export function TempoFormModal({ open, merchant, tempo = null, onClose, onSubmit
         address: formData.address,
         city: tempo?.city || merchant.city || 'Surat',
         area: tempo?.area !== undefined ? tempo.area : merchant.area || null,
-        description: tempo?.description || 'Goods & Shifting',
+        description: formData.description?.trim() || 'Goods & Shifting',
         vehicle_photos: serializePhotosForApi(formData.photos || []),
       });
     } catch (err) {

@@ -35,6 +35,7 @@ export function normalizeVehicle(row, currentMerchantId = null) {
     vehicleName: row.vehicle_name || '',
     vehicleType: row.vehicle_name || '',
     vehicleCapacity: row.vehicle_capacity,
+    description: row.description || '',
     rentalFor: row.description || 'Goods & Shifting',
     mobileNumber: row.owner_mobile || '',
     area: row.area || 'Adajan',

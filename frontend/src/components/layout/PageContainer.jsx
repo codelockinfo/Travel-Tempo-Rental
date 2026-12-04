@@ -3,6 +3,7 @@ import { MobileBottomNavigation } from './MobileBottomNavigation';
 import { Footer } from './Footer';
 import { LocationPopup } from '../common/LocationPopup';
 import { MerchantAuthPopup } from '../common/MerchantAuthPopup';
+import { ReviewPopup } from '../common/ReviewPopup';
 
 export function PageContainer({
   children,
@@ -13,6 +14,7 @@ export function PageContainer({
   rightAction = null,
   hideMobileHeader = false,
   flushTop = false,
+  topBanner = null,
 }) {
   return (
     <div className="flex min-h-screen flex-col">
@@ -30,6 +32,8 @@ export function PageContainer({
         </div>
       )}
 
+      {topBanner}
+
       <main
         className={`mx-auto w-full max-w-[var(--mobile-container-max-width)] flex-1 md:max-w-[var(--desktop-container-max-width)] md:px-6 md:pb-12 md:pt-6 ${
           flushTop
@@ -44,6 +48,7 @@ export function PageContainer({
       <MobileBottomNavigation />
       <LocationPopup />
       <MerchantAuthPopup />
+      <ReviewPopup />
     </div>
   );
 }
