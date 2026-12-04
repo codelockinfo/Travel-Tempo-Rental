@@ -51,7 +51,7 @@ export function VehicleCard({ vehicle }) {
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
             <h3
-              className="cursor-pointer truncate text-[13px] font-bold text-secondary transition hover:text-primary-hover lg:text-[15px]"
+              className="cursor-pointer truncate text-[13px] font-bold text-secondary transition hover:text-primary-hover lg:text-base"
               onClick={goToDetails}
             >
               {vehicle.ownerName}

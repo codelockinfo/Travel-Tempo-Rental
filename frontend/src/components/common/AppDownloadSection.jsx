@@ -126,11 +126,11 @@ export function AppDownloadSection({ city = APP_CONFIG.defaultCity }) {
       <div className="relative grid grid-cols-[1.08fr_0.92fr] items-center gap-8 xl:gap-10">
         {/* Left: Copy + Highlighted Store Buttons */}
         <div>
-          <h2 className="text-[32px] font-bold leading-[1.18] tracking-tight text-secondary xl:text-[40px]">
+          <h2 className="text-[28px] font-bold leading-tight tracking-tight text-secondary xl:text-[32px]">
             Get the <span className="text-primary-hover">{APP_CONFIG.appName}</span> App
           </h2>
 
-          <p className="mt-3.5 max-w-[475px] text-[15px] leading-relaxed text-muted">
+          <p className="mt-3 max-w-[475px] text-sm leading-relaxed text-muted">
             Find nearby Mini Tempos, Tata Ace, pickup trucks, and Tempo Travellers across {city} in seconds — with direct owner calling and 0% brokerage.
           </p>
 

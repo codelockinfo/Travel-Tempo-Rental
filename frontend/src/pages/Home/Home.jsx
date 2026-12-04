@@ -21,7 +21,6 @@ import { AppDownloadSection } from '../../components/common/AppDownloadSection';
 import { Button } from '../../components/common/Button';
 import { CategoryTabSlider } from '../../components/common/CategoryTabSlider';
 import { EmptyState } from '../../components/common/EmptyState';
-import { Dropdown } from '../../components/common/Dropdown';
 import { HeroSlider } from '../../components/common/HeroSlider';
 import { HorizontalSlider } from '../../components/common/HorizontalSlider';
 import { Loader } from '../../components/common/Loader';
@@ -31,7 +30,7 @@ import { VehicleCard } from '../../components/vehicle/VehicleCard';
 import { GoogleBusinessCard } from '../../components/vehicle/GoogleBusinessCard';
 import { APP_CONFIG } from '../../constants/appConfig';
 import { VEHICLE_IMAGES } from '../../constants/images';
-import { FAQ_ITEMS, SURAT_AREAS } from '../../constants/mockData';
+import { FAQ_ITEMS } from '../../constants/mockData';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 
@@ -79,62 +78,6 @@ const HOW_IT_WORKS_STEPS = [
   },
 ];
 
-const HERO_RATING_OPTIONS = [
-  { value: 0, label: 'All ratings' },
-  { value: 4.5, label: '4.5+ stars' },
-  { value: 5, label: '5.0 stars' },
-];
-
-function HeroFilterDropdown({ id, label, icon: Icon, value, options, onChange }) {
-  return (
-    <div className="border-l border-border-light pl-1">
-      <Dropdown
-        id={id}
-        value={value}
-        options={options}
-        menuTitle={label}
-        onChange={onChange}
-        renderTrigger={({ isOpen, selectedOption, triggerProps }) => (
-          <button
-            {...triggerProps}
-            className={`group flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left transition focus:outline-none ${
-              isOpen
-                ? 'bg-body-bg ring-2 ring-primary/50'
-                : 'hover:bg-body-bg focus-visible:bg-body-bg focus-visible:ring-2 focus-visible:ring-primary/40'
-            }`}
-          >
-            <span
-              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
-                isOpen
-                  ? 'bg-primary text-secondary shadow-xs'
-                  : 'bg-primary/15 text-secondary group-hover:bg-primary/25'
-              }`}
-            >
-              <Icon size={16} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <span className="block text-[10.5px] font-bold uppercase tracking-wider text-muted">
-                {label}
-              </span>
-              <div className="mt-0.5 flex items-center justify-between gap-2">
-                <span className="truncate text-[13px] font-semibold text-secondary">
-                  {selectedOption?.label}
-                </span>
-                <ChevronDown
-                  size={15}
-                  className={`shrink-0 transition-transform duration-200 ${
-                    isOpen ? 'rotate-180 text-secondary' : 'text-muted'
-                  }`}
-                />
-              </div>
-            </div>
-          </button>
-        )}
-      />
-    </div>
-  );
-}
-
 export function Home() {
   const navigate = useNavigate();
   const {
@@ -142,7 +85,6 @@ export function Home() {
     selectedCity,
     setIsLocationPopupOpen,
     vehicles,
-    vehicleTypes,
     dbVehicleTypes,
     googleBusinesses,
     googleStatus,
@@ -153,20 +95,10 @@ export function Home() {
     requireMerchantAuth,
   } = useAppContext();
 
-  const heroVehicleTypeOptions = ['All', ...vehicleTypes].map((type) => ({
-    value: type,
-    label: type === 'All' ? 'Any vehicle' : type,
-  }));
-
   const locationTitle = selectedLocation.city || selectedCity;
-  const [heroSearch, setHeroSearch] = useState({
-    query: '',
-    area: 'All Areas',
-    vehicleType: 'All',
-    minRating: 0,
-  });
   const [featuredCategory, setFeaturedCategory] = useState('All');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
+  const vehiclesSectionRef = useRef(null);
 
   const searchQuery = (filters?.query || '').trim().toLowerCase();
 
@@ -224,18 +156,6 @@ export function Home() {
           ...reviews.slice(0, Math.ceil(reviews.length / 2)),
         ]
       : reviews;
-
-  const handleHeroSearchSubmit = (e) => {
-    e.preventDefault();
-    setFilters((prev) => ({
-      ...prev,
-      query: heroSearch.query.trim(),
-      area: heroSearch.area,
-      vehicleType: heroSearch.vehicleType,
-      minRating: Number(heroSearch.minRating),
-    }));
-    navigate(ROUTES.NEARBY_TEMPOS);
-  };
 
   const handleAreaSelect = (area) => {
     setFilters((prev) => ({
@@ -334,7 +254,7 @@ export function Home() {
       {/* ==================== DESKTOP RESPONSIVE EXPERIENCE ==================== */}
       <div className="hidden lg:block">
         {/* Full-Width Hero Banner */}
-        <section className="relative left-1/2 -mt-6 flex min-h-[540px] w-screen -translate-x-1/2 items-center overflow-hidden bg-[#111318] text-white xl:min-h-[600px]">
+        <section className="relative left-1/2 -mt-6 mb-8 flex min-h-[480px] w-screen -translate-x-1/2 items-center overflow-hidden bg-[#111318] text-white xl:min-h-[540px]">
           {/* Right-Anchored Tempo Photo (keeps whole vehicle uncropped on wide screens) */}
           <div className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[70%] xl:w-[64%]">
             <img
@@ -354,7 +274,7 @@ export function Home() {
           {/* Left Ambient Gradient Scrim for guaranteed text readability */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#111318] via-[#111318]/85 via-[38%] to-transparent" />
 
-          <div className="relative mx-auto w-full max-w-[var(--desktop-container-max-width)] px-6 pb-24 pt-14 xl:pb-28 xl:pt-16">
+          <div className="relative mx-auto w-full max-w-[var(--desktop-container-max-width)] px-6 py-16 xl:py-20">
             <div className="max-w-[560px]">
               <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-secondary shadow-sm">
                 <Truck size={14} /> Tempo Rental Near You
@@ -390,80 +310,6 @@ export function Home() {
             </div>
           </div>
         </section>
-
-        {/* Floating Segmented Search & Filter Bar */}
-        <form
-          onSubmit={handleHeroSearchSubmit}
-          className="relative z-30 -mt-11 mb-12 rounded-3xl border border-border-light bg-white p-2.5 shadow-[0_20px_50px_rgba(17,17,17,0.14)] ring-1 ring-black/5"
-        >
-          <div className="grid grid-cols-[1.3fr_1fr_1fr_0.95fr_auto] items-center gap-1.5">
-            {/* Search Query */}
-            <label
-              htmlFor="heroQuery"
-              className="group flex cursor-text items-center gap-3 rounded-2xl px-3.5 py-2.5 transition hover:bg-body-bg focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40"
-            >
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <Search size={16} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <span className="block text-[10.5px] font-bold uppercase tracking-wider text-muted">
-                  Search Tempo
-                </span>
-                <input
-                  id="heroQuery"
-                  type="text"
-                  value={heroSearch.query}
-                  onChange={(e) =>
-                    setHeroSearch((prev) => ({ ...prev, query: e.target.value }))
-                  }
-                  placeholder="Area or owner name..."
-                  className="mt-0.5 w-full border-0 bg-transparent text-[13px] font-semibold text-secondary placeholder:font-normal placeholder:text-muted focus:outline-none"
-                />
-              </div>
-            </label>
-
-            {/* Pickup Area */}
-            <HeroFilterDropdown
-              id="heroArea"
-              label="Pickup Area"
-              icon={MapPin}
-              value={heroSearch.area}
-              options={SURAT_AREAS}
-              onChange={(area) => setHeroSearch((prev) => ({ ...prev, area }))}
-            />
-
-            {/* Vehicle Type */}
-            <HeroFilterDropdown
-              id="heroVehicleType"
-              label="Vehicle Type"
-              icon={Truck}
-              value={heroSearch.vehicleType}
-              options={heroVehicleTypeOptions}
-              onChange={(vehicleType) => setHeroSearch((prev) => ({ ...prev, vehicleType }))}
-            />
-
-            {/* Min Rating */}
-            <HeroFilterDropdown
-              id="heroRating"
-              label="Min Rating"
-              icon={Star}
-              value={heroSearch.minRating}
-              options={HERO_RATING_OPTIONS}
-              onChange={(minRating) =>
-                setHeroSearch((prev) => ({ ...prev, minRating: Number(minRating) }))
-              }
-            />
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              className="inline-flex h-[56px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-7 text-sm font-bold whitespace-nowrap text-secondary shadow-[0_8px_20px_rgba(255,185,0,0.35)] transition hover:bg-primary-hover active:scale-[0.98]"
-            >
-              <Search size={17} strokeWidth={2.4} />
-              <span>Search Tempo</span>
-            </button>
-          </div>
-        </form>
 
         {/* Featured Nearby Tempos */}
         <section
@@ -566,10 +412,10 @@ export function Home() {
               <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3.5 py-1 text-xs font-semibold text-primary">
                 <MapPin size={13} /> Hyperlocal Coverage
               </span>
-              <h2 className="text-3xl font-bold leading-tight text-white">
+              <h2 className="text-[28px] font-bold leading-tight tracking-tight text-white xl:text-[32px]">
                 Tempo Rental Across <span className="text-primary">Surat</span>
               </h2>
-              <p className="mt-3 max-w-[440px] text-[14px] leading-relaxed text-gray-300">
+              <p className="mt-3 max-w-[440px] text-sm leading-relaxed text-gray-300">
                 Select your neighborhood to find verified Mini Tempos, Tata Ace, commercial carriers, and Tempo Travellers stationed just minutes away.
               </p>
 
@@ -635,9 +481,6 @@ export function Home() {
 
             <div className="grid grid-cols-4 gap-5">
               {dbVehicleTypes.slice(0, 4).map((category, idx) => {
-                const count = activeVehicles.filter(
-                  (v) => v.vehicleType?.toLowerCase() === category.name?.toLowerCase()
-                ).length;
                 const cardImage = category.image
                   ? category.image.startsWith('/uploads/')
                     ? `${BACKEND_ORIGIN}${category.image}`
@@ -647,65 +490,53 @@ export function Home() {
                 const cardDesc =
                   category.description || 'Verified local tempo available for direct booking.';
 
-          <div className="grid grid-cols-4 gap-5">
-            {POPULAR_CATEGORIES.map((category, idx) => {
-              const meta = dbVehicleTypes.find(
-                (t) => t.name.toLowerCase() === category.name.toLowerCase()
-              );
-              const cardImage = meta?.image
-                ? meta.image.startsWith('/uploads/')
-                  ? `${BACKEND_ORIGIN}${meta.image}`
-                  : meta.image
-                : category.image;
-              const cardCapacity = meta?.default_capacity || category.capacity;
-              const cardDesc = meta?.description || category.useCase;
+                return (
+                  <button
+                    key={category.id || category.name}
+                    type="button"
+                    className="group relative cursor-pointer overflow-hidden rounded-2xl border border-border-light bg-white text-left shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up"
+                    style={{ animationDelay: `${idx * 90}ms` }}
+                    onClick={() => {
+                      setFilters((prev) => ({ ...prev, vehicleType: category.name }));
+                      navigate(ROUTES.NEARBY_TEMPOS);
+                    }}
+                  >
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
+                      <img
+                        src={cardImage}
+                        alt={category.name}
+                        className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+                      <span className="absolute left-3 bottom-3 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-secondary shadow-sm">
+                        {cardCapacity}
+                      </span>
+                      <span className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-secondary shadow-sm transition group-hover:bg-primary">
+                        <ArrowUpRight size={15} />
+                      </span>
+                    </div>
 
-              return (
-                <button
-                  key={category.name}
-                  type="button"
-                  className="group relative cursor-pointer overflow-hidden rounded-2xl border border-border-light bg-white text-left shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up"
-                  style={{ animationDelay: `${idx * 90}ms` }}
-                  onClick={() => {
-                    setFilters((prev) => ({ ...prev, vehicleType: category.name }));
-                    navigate(ROUTES.NEARBY_TEMPOS);
-                  }}
-                >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
-                    <img
-                      src={cardImage}
-                      alt={category.name}
-                      className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-                    <span className="absolute left-3 bottom-3 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-secondary shadow-sm">
-                      {cardCapacity}
-                    </span>
-                    <span className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-secondary shadow-sm transition group-hover:bg-primary">
-                      <ArrowUpRight size={15} />
-                    </span>
-                  </div>
-
-                  <div className="p-4">
-                    <h3 className="text-[15px] font-bold text-secondary">{category.name}</h3>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">
-                      {cardDesc}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+                    <div className="p-4">
+                      <h3 className="text-base font-bold text-secondary">{category.name}</h3>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">
+                        {cardDesc}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* Simple 3-Step Direct Call Flow */}
         <section className="rounded-3xl border border-border-light bg-white p-8 shadow-sm xl:p-10">
           <div className="mb-7 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div>
-              <h2 className="text-2xl font-bold text-secondary xl:text-[28px]">
+              <h2 className="text-[28px] font-bold leading-tight tracking-tight text-secondary xl:text-[32px]">
                 Book a Tempo in 3 Easy Steps — Call Owner Directly
               </h2>
-              <p className="mt-1 text-[13px] text-muted">
+              <p className="mt-1.5 text-sm text-muted">
                 No waiting for quotes or broker callbacks — find a tempo and call the owner in seconds.
               </p>
             </div>
@@ -821,33 +652,69 @@ export function Home() {
           <div className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
 
           <div className="relative mx-auto max-w-[var(--desktop-container-max-width)] px-6">
-            <div className="grid grid-cols-[0.82fr_1.18fr] items-start gap-12">
-              <div>
-                <h2 className="text-3xl font-bold leading-tight text-white xl:text-[36px]">
-                  Got Questions? <span className="text-primary">We&apos;ve Got Answers</span>
-                </h2>
-                <p className="mt-3 max-w-[440px] text-[14px] leading-relaxed text-gray-400">
-                  Everything you need to know about finding nearby tempos, calling owners directly, and listing your vehicle in Surat.
-                </p>
+            <div className="grid grid-cols-[0.82fr_1.18fr] items-stretch gap-12">
+              <div className="flex flex-col justify-between gap-6">
+                <div>
+                  <h2 className="text-[28px] font-bold leading-tight tracking-tight text-white xl:text-[32px]">
+                    Got Questions? <span className="text-primary">We&apos;ve Got Answers</span>
+                  </h2>
+                  <p className="mt-3 max-w-[440px] text-sm leading-relaxed text-gray-400">
+                    Everything you need to know about finding nearby tempos, calling owners directly, and listing your vehicle in {locationTitle}.
+                  </p>
 
-                <div className="mt-5 flex flex-wrap gap-2.5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-gray-200">
-                    <CheckCircle2 size={13} className="text-primary" /> 0% Brokerage
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-gray-200">
-                    <PhoneCall size={13} className="text-primary" /> Direct Owner Calls
-                  </span>
+                  <div className="mt-5 flex flex-wrap gap-2.5">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-gray-200">
+                      <CheckCircle2 size={13} className="text-primary" /> 0% Brokerage
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-gray-200">
+                      <PhoneCall size={13} className="text-primary" /> Direct Owner Calls
+                    </span>
+                  </div>
                 </div>
 
-                <div className="mt-7">
-                  <Link to={ROUTES.CONTACT}>
-                    <Button variant="primary" size="md">
-                      <span className="inline-flex items-center gap-2">
-                        <span>Still have questions? Contact Us</span>
-                        <ArrowRight size={15} />
-                      </span>
-                    </Button>
-                  </Link>
+                {/* Bottom Support Card (balances left column with FAQ list) */}
+                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm">
+                  <div className="flex items-start gap-3.5">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                      <PhoneCall size={18} />
+                    </span>
+                    <div>
+                      <h3 className="text-base font-bold text-white">
+                        Still have questions?
+                      </h3>
+                      <p className="mt-0.5 text-xs leading-relaxed text-gray-400">
+                        Not sure which tempo size fits your shifting or goods? Reach out to our {locationTitle} support team.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/10 pt-4">
+                    <div className="rounded-xl bg-white/[0.03] px-3 py-2">
+                      <div className="text-sm font-bold text-primary">
+                        {activeVehicles.length > 0 ? `${activeVehicles.length}+` : 'Verified'}
+                      </div>
+                      <div className="text-[11px] text-gray-400">
+                        Active tempos in {locationTitle}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-white/[0.03] px-3 py-2">
+                      <div className="text-sm font-bold text-primary">0% Fee</div>
+                      <div className="text-[11px] text-gray-400">
+                        Direct owner pricing
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4">
+                    <Link to={ROUTES.CONTACT} className="block">
+                      <Button variant="primary" size="md" fullWidth>
+                        <span className="inline-flex items-center gap-2">
+                          <span>Contact Support</span>
+                          <ArrowRight size={15} />
+                        </span>
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
               </div>
 
@@ -918,7 +785,7 @@ export function Home() {
             <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary-hover">
               Straight From Our Customers
             </span>
-            <h2 className="mt-2 text-3xl font-bold text-secondary xl:text-[36px]">
+            <h2 className="mt-2 text-[28px] font-bold leading-tight tracking-tight text-secondary xl:text-[32px]">
               Customer Reviews &amp; Ratings
             </h2>
             <p className="mt-1.5 text-sm text-muted">
@@ -1128,14 +995,14 @@ export function Home() {
           <div className="grid grid-cols-[1.15fr_0.85fr] items-stretch">
             {/* Left Copy & CTAs */}
             <div className="flex flex-col justify-center bg-gradient-to-br from-[#FFFDF5] via-white to-[#FFF7DA] p-9 xl:p-11">
-              <h2 className="text-3xl font-bold leading-tight text-secondary xl:text-[34px]">
+              <h2 className="text-[28px] font-bold leading-tight tracking-tight text-secondary xl:text-[32px]">
                 Own a Tempo or Traveller in{' '}
                 <span className="underline decoration-primary decoration-4 underline-offset-4">
                   Surat
                 </span>
                 ?
               </h2>
-              <p className="mt-3 max-w-[500px] text-[14px] leading-relaxed text-muted">
+              <p className="mt-3 max-w-[500px] text-sm leading-relaxed text-muted">
                 Become a part of our growing Tempo Rental Network and receive direct customer calls for shifting, commercial cargo, and group trips.
               </p>
 
