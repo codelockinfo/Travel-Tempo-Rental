@@ -86,11 +86,11 @@ async function searchDatabaseVehicles({
   }
 
   if (cleanQuery) {
-    const like = `%${cleanQuery}%`;
+    const like = `%${cleanQuery.toLowerCase()}%`;
     finalConditions.push(
-      '(v.vehicle_name LIKE ? OR v.area LIKE ? OR v.city LIKE ? OR v.address LIKE ? OR m.name LIKE ?)'
+      `(LOWER(v.vehicle_name) LIKE ? OR LOWER(v.vehicle_type) LIKE ? OR LOWER(v.area) LIKE ? OR LOWER(v.city) LIKE ? OR LOWER(v.address) LIKE ? OR LOWER(m.name) LIKE ? OR LOWER(COALESCE(m.email, '')) LIKE ?)`
     );
-    finalParams.push(like, like, like, like, like);
+    finalParams.push(like, like, like, like, like, like, like);
   }
 
   if (hasCoords) {
@@ -100,15 +100,17 @@ async function searchDatabaseVehicles({
     const fallbackParams = [];
 
     if (cleanCity) {
-      fallbackChecks.push('LOWER(v.city) LIKE ?');
-      fallbackParams.push(`%${cleanCity.toLowerCase()}%`);
+      const cityLike = `%${cleanCity.toLowerCase()}%`;
+      fallbackChecks.push('(LOWER(v.city) LIKE ? OR LOWER(v.area) LIKE ? OR LOWER(v.address) LIKE ?)');
+      fallbackParams.push(cityLike, cityLike, cityLike);
     }
     if (cleanArea) {
-      fallbackChecks.push('LOWER(v.area) LIKE ? OR LOWER(v.address) LIKE ?');
-      fallbackParams.push(`%${cleanArea.toLowerCase()}%`, `%${cleanArea.toLowerCase()}%`);
+      const areaLike = `%${cleanArea.toLowerCase()}%`;
+      fallbackChecks.push('(LOWER(v.area) LIKE ? OR LOWER(v.address) LIKE ?)');
+      fallbackParams.push(areaLike, areaLike);
     }
 
-    const fallbackSql = fallbackChecks.length ? fallbackChecks.join(' OR ') : '1=0';
+    const fallbackSql = fallbackChecks.length ? fallbackChecks.join(' OR ') : '1=1';
     finalConditions.push(`(
       (v.latitude IS NOT NULL AND v.longitude IS NOT NULL AND
         (6371 * ACOS(LEAST(1,
@@ -122,12 +124,14 @@ async function searchDatabaseVehicles({
   } else if (cleanCity || cleanArea) {
     const locParts = [];
     if (cleanCity) {
-      locParts.push('LOWER(v.city) LIKE ?');
-      finalParams.push(`%${cleanCity.toLowerCase()}%`);
+      const cityLike = `%${cleanCity.toLowerCase()}%`;
+      locParts.push('(LOWER(v.city) LIKE ? OR LOWER(v.area) LIKE ? OR LOWER(v.address) LIKE ?)');
+      finalParams.push(cityLike, cityLike, cityLike);
     }
     if (cleanArea) {
-      locParts.push('LOWER(v.area) LIKE ? OR LOWER(v.address) LIKE ?');
-      finalParams.push(`%${cleanArea.toLowerCase()}%`, `%${cleanArea.toLowerCase()}%`);
+      const areaLike = `%${cleanArea.toLowerCase()}%`;
+      locParts.push('(LOWER(v.area) LIKE ? OR LOWER(v.address) LIKE ?)');
+      finalParams.push(areaLike, areaLike);
     }
     finalConditions.push(`(${locParts.join(' OR ')})`);
   }
@@ -161,6 +165,7 @@ async function searchDatabaseVehicles({
        v.status,
        v.created_at,
        m.name AS owner_name,
+       m.email AS owner_email,
        m.mobile_number AS owner_mobile,
        COUNT(r.id) AS review_count,
        ROUND(AVG(r.rating), 1) AS avg_rating,
@@ -189,10 +194,11 @@ async function searchDatabaseVehicles({
       return effectiveRating >= minRatingNum;
     })
     .sort((a, b) => {
-      // 1. Exact selected area match first
-      if (cleanArea) {
-        const aExact = (a.area || '').toLowerCase() === cleanArea.toLowerCase() ? 0 : 1;
-        const bExact = (b.area || '').toLowerCase() === cleanArea.toLowerCase() ? 0 : 1;
+      // 1. Exact selected area (or single-term area/city) match first
+      const targetArea = (cleanArea || cleanCity).toLowerCase();
+      if (targetArea) {
+        const aExact = (a.area || '').toLowerCase() === targetArea ? 0 : 1;
+        const bExact = (b.area || '').toLowerCase() === targetArea ? 0 : 1;
         if (aExact !== bExact) return aExact - bExact;
       }
       // 2. Nearest distance

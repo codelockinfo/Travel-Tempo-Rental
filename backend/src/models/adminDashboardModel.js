@@ -42,41 +42,117 @@ async function getDashboardSummary(range = 'all') {
      WHERE ${vehicleDateWhere}`
   );
 
-  const trendWhere =
-    safeRange === 'today'
-      ? `created_at >= CURDATE()`
-      : safeRange === '7d'
-      ? `created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)`
-      : safeRange === '30d'
-      ? `created_at >= DATE_SUB(CURDATE(), INTERVAL 29 DAY)`
-      : '1=1';
-
-  const [merchantTrendRows] = await pool.query(
-    `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS date_key, COUNT(*) AS count
-     FROM merchants
-     WHERE ${trendWhere}
-     GROUP BY date_key
-     ORDER BY date_key ASC`
+  const [[vehicleTypeStats]] = await pool.query(
+    `SELECT
+       COUNT(*) AS total,
+       COALESCE(SUM(status = 'active'), 0) AS active,
+       COALESCE(SUM(status != 'active'), 0) AS inactive
+     FROM vehicle_types
+     WHERE ${buildDateFilter('created_at', safeRange)}`
   );
 
-  const [tempoTrendRows] = await pool.query(
-    `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS date_key, COUNT(*) AS count
-     FROM vehicles
-     WHERE ${trendWhere}
-     GROUP BY date_key
-     ORDER BY date_key ASC`
+  const [[reviewStats]] = await pool.query(
+    `SELECT
+       COUNT(*) AS total,
+       ROUND(AVG(rating), 1) AS avg_rating
+     FROM reviews
+     WHERE ${buildDateFilter('created_at', safeRange)}`
   );
 
-  const trendMap = new Map();
-  for (const row of merchantTrendRows) {
-    trendMap.set(row.date_key, { date: row.date_key, merchants: Number(row.count), tempos: 0 });
+  let activityTrend = [];
+
+  if (safeRange === 'today') {
+    const HOUR_BUCKETS = [
+      { bucket: 0, label: '12 AM', tooltipLabel: '12 AM - 4 AM' },
+      { bucket: 4, label: '4 AM', tooltipLabel: '4 AM - 8 AM' },
+      { bucket: 8, label: '8 AM', tooltipLabel: '8 AM - 12 PM' },
+      { bucket: 12, label: '12 PM', tooltipLabel: '12 PM - 4 PM' },
+      { bucket: 16, label: '4 PM', tooltipLabel: '4 PM - 8 PM' },
+      { bucket: 20, label: '8 PM', tooltipLabel: '8 PM - 12 AM' },
+    ];
+
+    const [merchantHourRows] = await pool.query(
+      `SELECT FLOOR(HOUR(created_at) / 4) * 4 AS bucket, COUNT(*) AS count
+       FROM merchants
+       WHERE created_at >= CURDATE()
+       GROUP BY bucket`
+    );
+
+    const [tempoHourRows] = await pool.query(
+      `SELECT FLOOR(HOUR(created_at) / 4) * 4 AS bucket, COUNT(*) AS count
+       FROM vehicles
+       WHERE created_at >= CURDATE()
+       GROUP BY bucket`
+    );
+
+    const hourMap = new Map(
+      HOUR_BUCKETS.map((b) => [
+        b.bucket,
+        { date: String(b.bucket), label: b.label, tooltipLabel: b.tooltipLabel, merchants: 0, tempos: 0 },
+      ])
+    );
+
+    for (const row of merchantHourRows) {
+      const entry = hourMap.get(Number(row.bucket));
+      if (entry) entry.merchants = Number(row.count);
+    }
+    for (const row of tempoHourRows) {
+      const entry = hourMap.get(Number(row.bucket));
+      if (entry) entry.tempos = Number(row.count);
+    }
+
+    activityTrend = Array.from(hourMap.values());
+  } else {
+    const trendWhere =
+      safeRange === '7d'
+        ? `created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)`
+        : safeRange === '30d'
+        ? `created_at >= DATE_SUB(CURDATE(), INTERVAL 29 DAY)`
+        : '1=1';
+
+    const [merchantTrendRows] = await pool.query(
+      `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS date_key, COUNT(*) AS count
+       FROM merchants
+       WHERE ${trendWhere}
+       GROUP BY date_key
+       ORDER BY date_key ASC`
+    );
+
+    const [tempoTrendRows] = await pool.query(
+      `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS date_key, COUNT(*) AS count
+       FROM vehicles
+       WHERE ${trendWhere}
+       GROUP BY date_key
+       ORDER BY date_key ASC`
+    );
+
+    const trendMap = new Map();
+    if (safeRange === '7d') {
+      const [dayRows] = await pool.query(
+        `SELECT DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL seq.n DAY), '%Y-%m-%d') AS date_key
+         FROM (
+           SELECT 6 AS n UNION ALL SELECT 5 UNION ALL SELECT 4 UNION ALL
+           SELECT 3 UNION ALL SELECT 2 UNION ALL SELECT 1 UNION ALL SELECT 0
+         ) seq
+         ORDER BY date_key ASC`
+      );
+      for (const d of dayRows) {
+        trendMap.set(d.date_key, { date: d.date_key, merchants: 0, tempos: 0 });
+      }
+    }
+
+    for (const row of merchantTrendRows) {
+      const existing = trendMap.get(row.date_key) || { date: row.date_key, merchants: 0, tempos: 0 };
+      existing.merchants = Number(row.count);
+      trendMap.set(row.date_key, existing);
+    }
+    for (const row of tempoTrendRows) {
+      const existing = trendMap.get(row.date_key) || { date: row.date_key, merchants: 0, tempos: 0 };
+      existing.tempos = Number(row.count);
+      trendMap.set(row.date_key, existing);
+    }
+    activityTrend = Array.from(trendMap.values()).sort((a, b) => a.date.localeCompare(b.date));
   }
-  for (const row of tempoTrendRows) {
-    const existing = trendMap.get(row.date_key) || { date: row.date_key, merchants: 0, tempos: 0 };
-    existing.tempos = Number(row.count);
-    trendMap.set(row.date_key, existing);
-  }
-  const activityTrend = Array.from(trendMap.values()).sort((a, b) => a.date.localeCompare(b.date));
 
   const [categoryBreakdown] = await pool.query(
     `SELECT
@@ -138,6 +214,17 @@ async function getDashboardSummary(range = 'all') {
       total: Number(tempoStats?.total || 0),
       active: Number(tempoStats?.active || 0),
       inactive: Number(tempoStats?.inactive || 0),
+    },
+    vehicleTypes: {
+      total: Number(vehicleTypeStats?.total || 0),
+      active: Number(vehicleTypeStats?.active || 0),
+      inactive: Number(vehicleTypeStats?.inactive || 0),
+    },
+    reviews: {
+      total: Number(reviewStats?.total || 0),
+      avgRating: reviewStats?.avg_rating !== null && reviewStats?.avg_rating !== undefined
+        ? Number(reviewStats.avg_rating)
+        : null,
     },
     charts: {
       activityTrend,

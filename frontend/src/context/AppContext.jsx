@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { APP_CONFIG } from '../constants/appConfig';
-import { VEHICLE_CATEGORIES } from '../constants/mockData';
 import { fetchMerchantProfile } from '../services/merchantAuthService';
 import { createReviewApi, fetchReviews, normalizeReview } from '../services/reviewService';
 import { fetchPublicVehicleTypes } from '../services/vehicleTypeService';
@@ -357,12 +356,10 @@ export function AppProvider({ children }) {
     });
   };
 
-  const vehicleTypes = useMemo(() => {
-    if (vehicleTypesLoaded) {
-      return dbVehicleTypes.map((t) => t.name);
-    }
-    return VEHICLE_CATEGORIES.filter((c) => c !== 'All');
-  }, [vehicleTypesLoaded, dbVehicleTypes]);
+  const vehicleTypes = useMemo(
+    () => dbVehicleTypes.map((t) => t.name),
+    [dbVehicleTypes]
+  );
 
   const myVehicles = useMemo(() => myVehiclesList, [myVehiclesList]);
 

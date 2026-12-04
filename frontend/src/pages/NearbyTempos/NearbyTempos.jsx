@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MapPin } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
@@ -33,6 +33,14 @@ export function NearbyTempos() {
   const [searchText, setSearchText] = useState(filters.query || '');
   const [selectedCategory, setSelectedCategory] = useState(filters.vehicleType || 'All');
 
+  useEffect(() => {
+    setSearchText(filters.query || '');
+  }, [filters.query]);
+
+  useEffect(() => {
+    setSelectedCategory(filters.vehicleType || 'All');
+  }, [filters.vehicleType]);
+
   const locationTitle = selectedLocation.city || selectedCity;
 
   const quickCategories = useMemo(
@@ -44,17 +52,31 @@ export function NearbyTempos() {
     return vehicles.filter((v) => {
       if (v.status !== 'Active') return false;
       if (selectedCategory !== 'All' && v.vehicleType !== selectedCategory) return false;
+      if (filters.area && filters.area.trim()) {
+        const areaQ = filters.area.trim().toLowerCase();
+        const areaMatch =
+          (v.area || '').toLowerCase().includes(areaQ) ||
+          (v.address || '').toLowerCase().includes(areaQ);
+        if (!areaMatch) return false;
+      }
+      if (Number(filters.minRating) > 0 && Number(v.rating || 0) < Number(filters.minRating)) {
+        return false;
+      }
       if (searchText.trim()) {
-        const q = searchText.toLowerCase();
+        const q = searchText.trim().toLowerCase();
         const match =
-          v.ownerName.toLowerCase().includes(q) ||
-          v.area.toLowerCase().includes(q) ||
-          v.vehicleName.toLowerCase().includes(q);
+          (v.ownerName || '').toLowerCase().includes(q) ||
+          (v.ownerEmail || '').toLowerCase().includes(q) ||
+          (v.vehicleName || '').toLowerCase().includes(q) ||
+          (v.vehicleType || '').toLowerCase().includes(q) ||
+          (v.area || '').toLowerCase().includes(q) ||
+          (v.city || '').toLowerCase().includes(q) ||
+          (v.address || '').toLowerCase().includes(q);
         if (!match) return false;
       }
       return true;
     });
-  }, [vehicles, selectedCategory, searchText]);
+  }, [vehicles, selectedCategory, searchText, filters.area, filters.minRating]);
 
   const filteredGoogleBusinesses = useMemo(() => {
     if (!searchText.trim()) return googleBusinesses;
@@ -79,11 +101,7 @@ export function NearbyTempos() {
         <SearchBar
           value={searchText}
           onChange={setSearchText}
-          placeholder="Search owner, area or tempo..."
-          onFilterClick={() => {
-            setFilters((prev) => ({ ...prev, query: searchText, vehicleType: selectedCategory }));
-            navigate(ROUTES.SEARCH_FILTER);
-          }}
+          placeholder="Search name, vehicle, email, or area..."
         />
       </div>
 
@@ -134,10 +152,6 @@ export function NearbyTempos() {
         <>
           {filteredVehicles.length > 0 && (
             <section className="mb-5">
-              <div className="mb-2.5 text-xs font-bold text-secondary">
-                Happy Traveller Vehicles ({filteredVehicles.length})
-              </div>
-
               <div className="lg:hidden">
                 <div className="flex flex-col gap-3">
                   {filteredVehicles.map((vehicle) => (
@@ -177,9 +191,9 @@ export function NearbyTempos() {
               size="md"
               fullWidth
               icon={<MapPin size={16} className="text-primary" />}
-              onClick={() => navigate(ROUTES.SEARCH_FILTER)}
+              onClick={() => setIsLocationPopupOpen(true)}
             >
-              Search in Map / Area Filter
+              Change Area / Location
             </Button>
           </div>
         </>

@@ -123,3 +123,47 @@
 .pb-safe-area {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+
+@keyframes tempo-bounce {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes tempo-road-move {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-28px);
+  }
+}
+
+@keyframes tempo-speed-line {
+  0% {
+    transform: translateX(6px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(-16px);
+    opacity: 0;
+  }
+}
+
+.animate-tempo-bounce {
+  animation: tempo-bounce 0.7s ease-in-out infinite;
+}
+
+.animate-tempo-road {
+  animation: tempo-road-move 0.55s linear infinite;
+}
+
+.animate-tempo-speed {
+  animation: tempo-speed-line 0.9s ease-out infinite;
+}

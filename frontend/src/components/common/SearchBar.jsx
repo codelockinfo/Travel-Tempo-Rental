@@ -5,9 +5,12 @@ export function SearchBar({
   onChange,
   onSubmit,
   onFilterClick,
+  submitLabel = '',
   placeholder = 'Search tempo near you...',
   readOnly = false,
   onClick,
+  borderClassName = 'border border-border-light',
+  className = '',
 }) {
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -16,7 +19,9 @@ export function SearchBar({
 
   return (
     <form
-      className="flex items-center gap-2.5 rounded-full border border-border-light bg-white px-3.5 py-2 shadow-sm"
+      className={`flex items-center gap-2.5 rounded-full bg-white ${
+        submitLabel ? 'py-2 pl-4 pr-2' : 'px-3.5 py-2.5'
+      } shadow-sm ${borderClassName} ${className}`}
       onSubmit={handleSubmit}
       onClick={onClick}
     >
@@ -29,6 +34,14 @@ export function SearchBar({
         placeholder={placeholder}
         readOnly={readOnly}
       />
+      {submitLabel && (
+        <button
+          type="submit"
+          className="inline-flex h-9 min-w-[92px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary px-6 text-xs font-semibold text-secondary shadow-sm transition hover:brightness-95"
+        >
+          {submitLabel}
+        </button>
+      )}
       {onFilterClick && (
         <button
           type="button"

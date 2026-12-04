@@ -11,3 +11,15 @@ export async function registerMerchant(payload) {
 export async function fetchMerchantProfile() {
   return apiClient.get('/merchants/me');
 }
+
+export async function sendMerchantForgotOtp({ identifier }) {
+  return apiClient.post('/merchants/forgot-password/send-otp', { identifier });
+}
+
+export async function resetMerchantPassword({ identifier, otp, new_password }) {
+  return apiClient.post('/merchants/forgot-password/reset', {
+    identifier,
+    otp,
+    new_password,
+  });
+}

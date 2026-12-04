@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Calendar,
-  ShieldAlert,
-  ShieldCheck,
+  Star,
+  Tags,
   Truck,
   Users,
 } from 'lucide-react';
@@ -14,13 +14,13 @@ import { ROUTES } from '../../constants/routes';
 import { fetchAdminDashboard } from '../../services/adminService';
 
 const DATE_RANGES = [
-  { value: 'all', label: 'All Time' },
-  { value: '30d', label: 'Last 30 Days' },
   { value: '7d', label: 'Last 7 Days' },
   { value: 'today', label: 'Today' },
+  { value: '30d', label: 'Last 30 Days' },
+  { value: 'all', label: 'All Time' },
 ];
 
-const CATEGORY_COLORS = ['#FFB900', '#111111', '#10B981', '#3B82F6', '#8B5CF6'];
+const CATEGORY_COLORS = ['#FFB900', '#111111', '#10B981', '#3B82F6', '#8B5CF6', '#9CA3AF'];
 
 function formatShortDate(dateStr) {
   if (!dateStr) return '';
@@ -45,6 +45,9 @@ function ActivityBarChart({ data = [] }) {
     1
   );
 
+  // Show at most ~7 evenly spaced X-axis labels so dates never crowd or cause horizontal scroll
+  const labelStep = data.length > 8 ? Math.ceil(data.length / 7) : 1;
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-end gap-4 text-xs text-gray-500">
@@ -58,45 +61,59 @@ function ActivityBarChart({ data = [] }) {
         </span>
       </div>
 
-      <div className="relative flex h-52 items-end gap-3 border-b border-l border-gray-200 px-3 pt-6 pb-2">
+      <div className="relative flex h-56 w-full items-end gap-1.5 border-b border-l border-gray-200 px-2 pt-9 pb-2 sm:gap-2 sm:px-3">
         {/* Horizontal guide lines */}
-        <div className="pointer-events-none absolute inset-x-0 top-6 bottom-2 flex flex-col justify-between">
+        <div className="pointer-events-none absolute inset-x-0 top-9 bottom-2 flex flex-col justify-between">
           {[1, 0.5, 0].map((tick, idx) => (
             <div key={idx} className="w-full border-t border-dashed border-gray-100" />
           ))}
         </div>
 
         {data.map((item, idx) => {
-          const mHeight = Math.max(((item.merchants || 0) / maxVal) * 140, item.merchants ? 10 : 3);
-          const tHeight = Math.max(((item.tempos || 0) / maxVal) * 140, item.tempos ? 10 : 3);
+          const mHeight = Math.max(((item.merchants || 0) / maxVal) * 136, item.merchants ? 10 : 3);
+          const tHeight = Math.max(((item.tempos || 0) / maxVal) * 136, item.tempos ? 10 : 3);
           const isHovered = hoveredIdx === idx;
+          const showLabel =
+            idx === 0 || idx === data.length - 1 || idx % labelStep === 0;
+          const xAxisLabel = item.label || formatShortDate(item.date);
+          const tooltipText = item.tooltipLabel || formatShortDate(item.date);
+          const tooltipPosition =
+            data.length <= 2
+              ? 'left-1/2 -translate-x-1/2'
+              : idx === 0
+              ? 'left-0'
+              : idx === data.length - 1
+              ? 'right-0'
+              : 'left-1/2 -translate-x-1/2';
 
           return (
             <div
               key={item.date}
               onMouseEnter={() => setHoveredIdx(idx)}
               onMouseLeave={() => setHoveredIdx(null)}
-              className="relative z-10 flex flex-1 flex-col items-center justify-end gap-2"
+              className="relative z-10 flex min-w-0 flex-1 flex-col items-center justify-end gap-2"
             >
               {isHovered && (
-                <div className="absolute -top-8 z-20 whitespace-nowrap rounded-lg bg-[#111111] px-2.5 py-1 text-[11px] font-normal text-white shadow-md">
-                  {formatShortDate(item.date)}: {item.merchants}M · {item.tempos}T
+                <div
+                  className={`absolute -top-8 z-20 whitespace-nowrap rounded-lg bg-[#111111] px-2.5 py-1 text-[11px] font-normal text-white shadow-md ${tooltipPosition}`}
+                >
+                  {tooltipText}: {item.merchants}M · {item.tempos}T
                 </div>
               )}
-              <div className="flex items-end gap-1.5">
+              <div className="flex w-full items-end justify-center gap-0.5 sm:gap-1">
                 <div
                   style={{ height: `${mHeight}px` }}
-                  className="w-3.5 rounded-t-md bg-[#111111] transition-all sm:w-5"
+                  className="max-w-3.5 flex-1 rounded-t-md bg-[#111111] transition-all sm:max-w-4"
                   title={`Merchants: ${item.merchants}`}
                 />
                 <div
                   style={{ height: `${tHeight}px` }}
-                  className="w-3.5 rounded-t-md bg-[#FFB900] transition-all sm:w-5"
+                  className="max-w-3.5 flex-1 rounded-t-md bg-[#FFB900] transition-all sm:max-w-4"
                   title={`Tempos: ${item.tempos}`}
                 />
               </div>
-              <span className="text-[11px] font-normal text-gray-500">
-                {formatShortDate(item.date)}
+              <span className="h-4 whitespace-nowrap text-[10px] font-normal text-gray-500">
+                {showLabel ? xAxisLabel : ''}
               </span>
             </div>
           );
@@ -115,6 +132,18 @@ function CategoryDonutChart({ categories = [], totalTempos = 0 }) {
     );
   }
 
+  // Group smaller tail categories into "Others" so the chart & legend stay clean without scrolling
+  const displayCategories =
+    categories.length > 6
+      ? [
+          ...categories.slice(0, 5),
+          {
+            category: `Others (${categories.length - 5})`,
+            total: categories.slice(5).reduce((sum, item) => sum + item.total, 0),
+          },
+        ]
+      : categories;
+
   const radius = 56;
   const circumference = 2 * Math.PI * radius;
   let cumulativePercent = 0;
@@ -131,7 +160,7 @@ function CategoryDonutChart({ categories = [], totalTempos = 0 }) {
             stroke="#F3F4F6"
             strokeWidth="16"
           />
-          {categories.map((item, idx) => {
+          {displayCategories.map((item, idx) => {
             const percent = item.total / totalTempos;
             const dashLength = percent * circumference;
             const dashOffset = -cumulativePercent * circumference;
@@ -158,18 +187,23 @@ function CategoryDonutChart({ categories = [], totalTempos = 0 }) {
         </div>
       </div>
 
-      <div className="w-full flex-1 space-y-3">
-        {categories.map((item, idx) => {
+      <div className="w-full flex-1 space-y-2.5">
+        {displayCategories.map((item, idx) => {
           const pct = Math.round((item.total / totalTempos) * 100);
           const color = CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
           return (
             <div key={item.category} className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="flex items-center gap-2 font-medium text-[#111111]">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} />
-                  {item.category}
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="flex min-w-0 items-center gap-2 font-medium text-[#111111]">
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: color }}
+                  />
+                  <span className="truncate" title={item.category}>
+                    {item.category}
+                  </span>
                 </span>
-                <span className="font-normal text-gray-500">
+                <span className="shrink-0 font-normal text-gray-500">
                   {item.total} ({pct}%)
                 </span>
               </div>
@@ -188,7 +222,7 @@ function CategoryDonutChart({ categories = [], totalTempos = 0 }) {
 }
 
 export function AdminDashboard() {
-  const [range, setRange] = useState('all');
+  const [range, setRange] = useState('7d');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -213,44 +247,45 @@ export function AdminDashboard() {
   const stats = data || {
     merchants: { total: 0, active: 0, blocked: 0 },
     tempos: { total: 0, active: 0, inactive: 0 },
+    vehicleTypes: { total: 0, active: 0, inactive: 0 },
+    reviews: { total: 0, avgRating: null },
     charts: { activityTrend: [], categoryBreakdown: [] },
     recentMerchants: [],
     recentTempos: [],
   };
 
-  const activeRangeLabel = DATE_RANGES.find((r) => r.value === range)?.label || 'All Time';
+  const activeRangeLabel = DATE_RANGES.find((r) => r.value === range)?.label || 'Last 7 Days';
+
+  const rangeSelect = (
+    <div className="relative inline-flex items-center">
+      <Calendar className="pointer-events-none absolute left-3 h-4 w-4 text-gray-500" />
+      <select
+        value={range}
+        onChange={(e) => setRange(e.target.value)}
+        aria-label="Filter dashboard by date range"
+        className="appearance-none rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-9 text-xs font-medium text-[#111111] shadow-xs focus:border-[#FFB900] focus:outline-none"
+      >
+        {DATE_RANGES.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+      <span className="pointer-events-none absolute right-3 text-[10px] text-gray-400">
+        ▼
+      </span>
+    </div>
+  );
 
   return (
     <AdminLayout
       title="Dashboard"
       subtitle="Welcome back, Admin"
+      actions={rangeSelect}
     >
       <div className="space-y-5">
-        {/* Filter Bar (Matches reference layout) */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="relative inline-flex items-center">
-            <Calendar className="pointer-events-none absolute left-3 h-4 w-4 text-gray-500" />
-            <select
-              value={range}
-              onChange={(e) => setRange(e.target.value)}
-              aria-label="Filter dashboard by date range"
-              className="appearance-none rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-9 text-xs font-medium text-[#111111] shadow-xs focus:border-[#FFB900] focus:outline-none"
-            >
-              {DATE_RANGES.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-            <span className="pointer-events-none absolute right-3 text-[10px] text-gray-400">
-              ▼
-            </span>
-          </div>
-
-          <span className="text-xs font-normal text-gray-500">
-            Showing metrics for: <span className="font-medium text-[#111111]">{activeRangeLabel}</span>
-          </span>
-        </div>
+        {/* Mobile Date Filter (shown only on < sm since header actions hide on xs) */}
+        <div className="flex justify-end sm:hidden">{rangeSelect}</div>
 
         {loading ? (
           <div className="rounded-2xl border border-gray-200 bg-white p-10">
@@ -288,27 +323,6 @@ export function AdminDashboard() {
               </div>
 
               <div className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-xs">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                  <ShieldCheck className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-normal text-gray-500">Active / Blocked Merchants</p>
-                  <div className="mt-0.5 flex items-baseline gap-2">
-                    <span className="text-2xl font-semibold text-emerald-700">
-                      {stats.merchants.active}
-                    </span>
-                    <span className="text-xs text-gray-400">/</span>
-                    <span className="text-2xl font-semibold text-red-600">
-                      {stats.merchants.blocked}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-[11px] font-normal text-gray-500">
-                    {activeRangeLabel}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-xs">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                   <Truck className="h-5 w-5" />
                 </div>
@@ -324,22 +338,33 @@ export function AdminDashboard() {
               </div>
 
               <div className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-xs">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
-                  <ShieldAlert className="h-5 w-5" />
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <Tags className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-normal text-gray-500">Active / Inactive Tempos</p>
-                  <div className="mt-0.5 flex items-baseline gap-2">
-                    <span className="text-2xl font-semibold text-emerald-700">
-                      {stats.tempos.active}
-                    </span>
-                    <span className="text-xs text-gray-400">/</span>
-                    <span className="text-2xl font-semibold text-gray-600">
-                      {stats.tempos.inactive}
-                    </span>
-                  </div>
+                  <p className="text-xs font-normal text-gray-500">Vehicle Types</p>
+                  <p className="mt-0.5 text-2xl font-semibold text-[#111111]">
+                    {stats.vehicleTypes?.total || 0}
+                  </p>
                   <p className="mt-0.5 text-[11px] font-normal text-gray-500">
-                    {activeRangeLabel}
+                    {stats.vehicleTypes?.active || 0} Active · {stats.vehicleTypes?.inactive || 0} Inactive
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-xs">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+                  <Star className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-normal text-gray-500">Customer Reviews</p>
+                  <p className="mt-0.5 text-2xl font-semibold text-[#111111]">
+                    {stats.reviews?.total || 0}
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-normal text-gray-500">
+                    {stats.reviews?.avgRating
+                      ? `${stats.reviews.avgRating} ★ Avg Rating`
+                      : 'No ratings yet'}
                   </p>
                 </div>
               </div>
@@ -347,7 +372,7 @@ export function AdminDashboard() {
 
             {/* Graphs Row */}
             <div className="grid gap-5 lg:grid-cols-2">
-              <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs">
+              <section className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-xs">
                 <div className="mb-3">
                   <h2 className="text-sm font-semibold text-[#111111]">
                     Merchants &amp; Tempos Activity
@@ -359,7 +384,7 @@ export function AdminDashboard() {
                 <ActivityBarChart data={stats.charts?.activityTrend || []} />
               </section>
 
-              <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs">
+              <section className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-xs">
                 <div className="mb-3">
                   <h2 className="text-sm font-semibold text-[#111111]">
                     Tempos by Category
@@ -377,7 +402,7 @@ export function AdminDashboard() {
 
             {/* Recent Lists */}
             <div className="grid gap-5 lg:grid-cols-2">
-              <section className="rounded-2xl border border-gray-200 bg-white shadow-xs">
+              <section className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs">
                 <div className="flex items-center justify-between border-b border-gray-100 px-5 py-3.5">
                   <div>
                     <h2 className="text-sm font-semibold text-[#111111]">Recent Merchants</h2>
@@ -424,7 +449,7 @@ export function AdminDashboard() {
                 )}
               </section>
 
-              <section className="rounded-2xl border border-gray-200 bg-white shadow-xs">
+              <section className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs">
                 <div className="flex items-center justify-between border-b border-gray-100 px-5 py-3.5">
                   <div>
                     <h2 className="text-sm font-semibold text-[#111111]">Recent Tempos</h2>
@@ -450,7 +475,13 @@ export function AdminDashboard() {
                             {tempo.vehicle_name}
                           </p>
                           <p className="truncate text-xs font-normal text-gray-500">
-                            {tempo.vehicle_type} · {tempo.vehicle_number} · Owner: {tempo.merchant_name}
+                            {[
+                              tempo.vehicle_capacity,
+                              [tempo.area, tempo.city].filter(Boolean).join(', '),
+                              `Owner: ${tempo.merchant_name}`,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
                           </p>
                         </div>
                         <div className="flex shrink-0 items-center gap-2">

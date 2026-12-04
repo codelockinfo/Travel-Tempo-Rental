@@ -35,7 +35,7 @@ export function Button({
       {...props}
     >
       {loading ? <Loader2 size={16} className="animate-spin" /> : icon}
-      <span>{children}</span>
+      <span className="inline-flex items-center justify-center gap-1.5">{children}</span>
     </button>
   );
 }

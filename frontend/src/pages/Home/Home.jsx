@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -36,33 +36,6 @@ import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
-
-const POPULAR_CATEGORIES = [
-  {
-    name: 'Mini Tempo',
-    capacity: '750–1000 Kg',
-    useCase: 'Ideal for 1BHK house shifting, furniture & quick city parcels.',
-    image: VEHICLE_IMAGES.mini,
-  },
-  {
-    name: 'Tata Ace',
-    capacity: '750 Kg',
-    useCase: 'Compact carrier built for narrow Surat lanes & daily shop loads.',
-    image: VEHICLE_IMAGES.mini,
-  },
-  {
-    name: 'Pickup',
-    capacity: '1250–1500 Kg',
-    useCase: 'Open-body utility pickup for textile bales, hardware & crates.',
-    image: VEHICLE_IMAGES.pickup,
-  },
-  {
-    name: 'Tempo Traveller',
-    capacity: '12–26 Seater',
-    useCase: 'Comfortable group travel for family tours, picnics & weddings.',
-    image: VEHICLE_IMAGES.traveller,
-  },
-];
 
 const SURAT_AREA_HUBS = [
   { area: 'Adajan', subtitle: 'Canal Road, Pal & LP Savani' },
@@ -102,7 +75,7 @@ const HOW_IT_WORKS_STEPS = [
     description:
       'Call the tempo owner straight on their phone, confirm pickup time & fare with 0% brokerage.',
     actionLabel: 'Find & Call Now',
-    route: ROUTES.SEARCH_FILTER,
+    route: ROUTES.NEARBY_TEMPOS,
   },
 ];
 
@@ -175,6 +148,7 @@ export function Home() {
     googleStatus,
     vehiclesLoading,
     reviews,
+    filters,
     setFilters,
     requireMerchantAuth,
   } = useAppContext();
@@ -194,13 +168,40 @@ export function Home() {
   const [featuredCategory, setFeaturedCategory] = useState('All');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
+  const searchQuery = (filters?.query || '').trim().toLowerCase();
+
+  useEffect(() => {
+    if (searchQuery && vehiclesSectionRef.current) {
+      vehiclesSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [searchQuery]);
+
   const activeVehicles = vehicles.filter((v) => v.status === 'Active');
-  const homeVehicles = activeVehicles.slice(0, 15);
+  const searchedVehicles = searchQuery
+    ? activeVehicles.filter(
+        (v) =>
+          (v.ownerName || '').toLowerCase().includes(searchQuery) ||
+          (v.ownerEmail || '').toLowerCase().includes(searchQuery) ||
+          (v.vehicleName || '').toLowerCase().includes(searchQuery) ||
+          (v.vehicleType || '').toLowerCase().includes(searchQuery) ||
+          (v.area || '').toLowerCase().includes(searchQuery) ||
+          (v.city || '').toLowerCase().includes(searchQuery) ||
+          (v.address || '').toLowerCase().includes(searchQuery)
+      )
+    : activeVehicles;
+  const homeVehicles = searchQuery ? searchedVehicles : searchedVehicles.slice(0, 15);
   const featuredFiltered =
     featuredCategory === 'All'
       ? homeVehicles
       : homeVehicles.filter((v) => v.vehicleType === featuredCategory);
-  const featuredTabs = ['All', ...new Set(homeVehicles.map((v) => v.vehicleType).filter(Boolean))];
+  const filteredGoogleBusinesses = searchQuery
+    ? googleBusinesses.filter(
+        (b) =>
+          (b.businessName || '').toLowerCase().includes(searchQuery) ||
+          (b.address || '').toLowerCase().includes(searchQuery)
+      )
+    : googleBusinesses;
+  const featuredTabs = ['All', ...dbVehicleTypes.map((vt) => vt.name).filter(Boolean)];
 
   const totalReviews = reviews.length;
   const avgReviewRating = totalReviews
@@ -233,7 +234,7 @@ export function Home() {
       vehicleType: heroSearch.vehicleType,
       minRating: Number(heroSearch.minRating),
     }));
-    navigate(ROUTES.SEARCH_FILTER);
+    navigate(ROUTES.NEARBY_TEMPOS);
   };
 
   const handleAreaSelect = (area) => {
@@ -243,7 +244,7 @@ export function Home() {
       vehicleType: 'All',
       area,
     }));
-    navigate(ROUTES.SEARCH_FILTER);
+    navigate(ROUTES.NEARBY_TEMPOS);
   };
 
   return (
@@ -256,8 +257,8 @@ export function Home() {
           <SearchBar
             readOnly
             placeholder="Search tempo near you..."
-            onClick={() => navigate(ROUTES.SEARCH_FILTER)}
-            onFilterClick={() => navigate(ROUTES.SEARCH_FILTER)}
+            onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
+            onFilterClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
           />
         </div>
 
@@ -273,16 +274,10 @@ export function Home() {
               <Loader label={`Searching tempos in ${locationTitle}...`} />
             ) : (
               <>
-                {homeVehicles.length > 0 && (
-                  <>
-                    <div className="text-xs font-bold text-secondary">
-                      Happy Traveller Vehicles ({activeVehicles.length})
-                    </div>
-                    {homeVehicles.map((vehicle) => (
-                      <VehicleCard key={vehicle.id} vehicle={vehicle} />
-                    ))}
-                  </>
-                )}
+                {homeVehicles.length > 0 &&
+                  homeVehicles.map((vehicle) => (
+                    <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                  ))}
 
                 {googleBusinesses.length > 0 && (
                   <div className="mt-2 flex flex-col gap-3">
@@ -471,7 +466,11 @@ export function Home() {
         </form>
 
         {/* Featured Nearby Tempos */}
-        <section className="pb-12 pt-2">
+        <section
+          id="home-vehicles-section"
+          ref={vehiclesSectionRef}
+          className="scroll-mt-[84px] pb-12 pt-2"
+        >
           <SectionHeading
             title={`Tempo Rentals in ${locationTitle}`}
             subtitle="Find trusted tempo rental services near your selected location."
@@ -507,23 +506,23 @@ export function Home() {
                 </HorizontalSlider>
               )}
 
-              {googleBusinesses.length > 0 && (
+              {filteredGoogleBusinesses.length > 0 && (
                 <div className="mt-8">
                   <div className="mb-3 flex items-center justify-between">
                     <span className="text-sm font-bold text-secondary">
-                      Other Nearby Rental Businesses ({googleBusinesses.length})
+                      Other Nearby Rental Businesses ({filteredGoogleBusinesses.length})
                     </span>
                     <span className="text-xs text-muted">Source: Google Places</span>
                   </div>
                   <div className="grid grid-cols-3 gap-5 xl:grid-cols-4">
-                    {googleBusinesses.slice(0, 6).map((biz) => (
+                    {filteredGoogleBusinesses.slice(0, 6).map((biz) => (
                       <GoogleBusinessCard key={biz.id} business={biz} />
                     ))}
                   </div>
                 </div>
               )}
 
-              {featuredFiltered.length === 0 && googleBusinesses.length === 0 && (
+              {featuredFiltered.length === 0 && filteredGoogleBusinesses.length === 0 && (
                 <EmptyState
                   title="No tempo rentals found in this area."
                   description={
@@ -625,15 +624,28 @@ export function Home() {
             </div>
           </div>
         </section>
+        {dbVehicleTypes.length > 0 && (
+          <section className="pb-12">
+            <SectionHeading
+              title="Popular Vehicle Categories"
+              subtitle="Choose the right tempo size for house shifting, commercial goods, or group travel"
+              actionLabel="Explore All"
+              actionTo={ROUTES.SEARCH_FILTER}
+            />
 
-        {/* Popular Vehicle Categories */}
-        <section className="pb-12">
-          <SectionHeading
-            title="Popular Vehicle Categories"
-            subtitle="Choose the right tempo size for house shifting, commercial goods, or group travel"
-            actionLabel="Explore All"
-            actionTo={ROUTES.SEARCH_FILTER}
-          />
+            <div className="grid grid-cols-4 gap-5">
+              {dbVehicleTypes.slice(0, 4).map((category, idx) => {
+                const count = activeVehicles.filter(
+                  (v) => v.vehicleType?.toLowerCase() === category.name?.toLowerCase()
+                ).length;
+                const cardImage = category.image
+                  ? category.image.startsWith('/uploads/')
+                    ? `${BACKEND_ORIGIN}${category.image}`
+                    : category.image
+                  : VEHICLE_IMAGES.mini;
+                const cardCapacity = category.default_capacity || 'Standard';
+                const cardDesc =
+                  category.description || 'Verified local tempo available for direct booking.';
 
           <div className="grid grid-cols-4 gap-5">
             {POPULAR_CATEGORIES.map((category, idx) => {

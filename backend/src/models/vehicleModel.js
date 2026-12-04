@@ -53,9 +53,11 @@ async function listPublicVehicles({ search = '', city = '', area = '', vehicleTy
   }
 
   if (search.trim()) {
-    const like = `%${search.trim()}%`;
-    conditions.push('(v.vehicle_name LIKE ? OR v.area LIKE ? OR v.city LIKE ? OR m.name LIKE ?)');
-    params.push(like, like, like, like);
+    const like = `%${search.trim().toLowerCase()}%`;
+    conditions.push(
+      `(LOWER(v.vehicle_name) LIKE ? OR LOWER(v.vehicle_type) LIKE ? OR LOWER(v.area) LIKE ? OR LOWER(v.city) LIKE ? OR LOWER(m.name) LIKE ? OR LOWER(COALESCE(m.email, '')) LIKE ?)`
+    );
+    params.push(like, like, like, like, like, like);
   }
 
   const whereClause = `WHERE ${conditions.join(' AND ')}`;
@@ -79,6 +81,7 @@ async function listPublicVehicles({ search = '', city = '', area = '', vehicleTy
        v.status,
        v.created_at,
        m.name AS owner_name,
+       m.email AS owner_email,
        m.mobile_number AS owner_mobile,
        COUNT(r.id) AS review_count,
        ROUND(AVG(r.rating), 1) AS avg_rating
@@ -108,6 +111,7 @@ async function getPublicVehicleById(id) {
     `SELECT
        v.*,
        m.name AS owner_name,
+       m.email AS owner_email,
        m.mobile_number AS owner_mobile,
        m.city AS owner_city,
        m.area AS owner_area,
@@ -139,6 +143,7 @@ async function listMerchantVehicles(merchantId) {
     `SELECT
        v.*,
        m.name AS owner_name,
+       m.email AS owner_email,
        m.mobile_number AS owner_mobile,
        COUNT(r.id) AS review_count,
        ROUND(AVG(r.rating), 1) AS avg_rating
@@ -160,36 +165,31 @@ async function listMerchantVehicles(merchantId) {
 
 async function createVehicle(merchantId, payload) {
   const storedPhotos = persistBase64Photos(payload.vehicle_photos);
-  const vehicleTypeName = payload.vehicle_type.trim();
+  const rawTypeOrName = (payload.vehicle_type || payload.vehicle_name || '').trim();
   const matchedType = await findOrCreateVehicleType(
-    vehicleTypeName,
+    rawTypeOrName,
     payload.vehicle_capacity
   );
-  const vehicleName = (payload.vehicle_name || '').trim() || vehicleTypeName;
-
-  const cleanNumber =
-    payload.vehicle_number && String(payload.vehicle_number).trim()
-      ? String(payload.vehicle_number).trim().toUpperCase()
-      : null;
+  const vehicleName =
+    (payload.vehicle_name || '').trim() || (matchedType ? matchedType.name : rawTypeOrName);
 
   const [result] = await pool.query(
     `INSERT INTO vehicles (
-       merchant_id, vehicle_type_id, vehicle_name, vehicle_type, vehicle_number, vehicle_capacity,
-       description, vehicle_photos, city, area, address, status
+       merchant_id, vehicle_type_id, vehicle_name, vehicle_capacity,
+       description, vehicle_photos, city, area, address, latitude, longitude, status
      )
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
     [
       merchantId,
-      matchedType ? matchedType.id : null,
       vehicleName,
-      matchedType ? matchedType.name : vehicleTypeName,
-      cleanNumber,
       payload.vehicle_capacity.trim(),
       payload.description ? payload.description.trim() : null,
       JSON.stringify(storedPhotos),
       (payload.city || 'Surat').trim(),
       payload.area ? payload.area.trim() : null,
       payload.address ? payload.address.trim() : null,
+      payload.latitude ?? null,
+      payload.longitude ?? null,
     ]
   );
 
@@ -206,15 +206,15 @@ async function updateMerchantVehicle(id, merchantId, payload) {
   const fields = [];
   const params = [];
 
-  if (payload.vehicle_type !== undefined) {
-    const vehicleTypeName = payload.vehicle_type.trim();
+  if (payload.vehicle_type !== undefined || payload.vehicle_name !== undefined) {
+    const rawName = (payload.vehicle_name || payload.vehicle_type || '').trim();
     const matchedType = await findOrCreateVehicleType(
-      vehicleTypeName,
+      rawName,
       payload.vehicle_capacity
     );
-    fields.push('vehicle_type = ?', 'vehicle_type_id = ?');
+    fields.push('vehicle_name = ?', 'vehicle_type_id = ?');
     params.push(
-      matchedType ? matchedType.name : vehicleTypeName,
+      matchedType ? matchedType.name : rawName,
       matchedType ? matchedType.id : null
     );
   }

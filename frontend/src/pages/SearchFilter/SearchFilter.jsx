@@ -230,9 +230,6 @@ export function SearchFilter() {
         <div className="space-y-5">
           {activeDbResults.length > 0 && (
             <section>
-              <div className="mb-2.5 text-[13px] font-bold text-secondary">
-                Happy Traveller Vehicles ({activeDbResults.length})
-              </div>
               <div className="flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
                 {activeDbResults.map((vehicle) => (
                   <VehicleCard key={vehicle.id} vehicle={vehicle} />

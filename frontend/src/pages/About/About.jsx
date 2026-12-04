@@ -204,9 +204,9 @@ export function About() {
               <Button
                 variant="outline"
                 size="md"
-                onClick={() => navigate(ROUTES.SEARCH_FILTER)}
+                onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
               >
-                Search &amp; Filter
+                Browse Tempos
               </Button>
             </div>
           </div>

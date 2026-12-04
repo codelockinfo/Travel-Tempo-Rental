@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Search, ShieldBan, ShieldCheck } from 'lucide-react';
+import { Edit3, Eye, Plus, Search, ShieldBan, ShieldCheck, Trash2 } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { AdminModal } from '../../components/admin/AdminModal';
+import { MerchantFormModal } from '../../components/admin/MerchantFormModal';
 import { StatusBadge } from '../../components/admin/StatusBadge';
 import { Button } from '../../components/common/Button';
 import { Loader } from '../../components/common/Loader';
 import {
+  createAdminMerchant,
+  deleteAdminMerchant,
   fetchAdminMerchants,
+  updateAdminMerchant,
   updateAdminMerchantStatus,
 } from '../../services/adminService';
 
@@ -24,8 +28,17 @@ export function AdminMerchants() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [feedback, setFeedback] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
   const [confirmTarget, setConfirmTarget] = useState(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingMerchant, setEditingMerchant] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+
+  const showToast = (msg) => {
+    setFeedback(msg);
+    setTimeout(() => setFeedback(''), 3500);
+  };
 
   const loadMerchants = useCallback(async (searchValue, statusValue, pageValue = 1) => {
     setLoading(true);
@@ -35,7 +48,7 @@ export function AdminMerchants() {
         search: searchValue,
         status: statusValue,
         page: pageValue,
-        limit: 20,
+        limit: 10,
       });
       setMerchants(res.data.items || []);
       setPagination(res.data.pagination || { page: 1, total: 0, totalPages: 1 });
@@ -53,6 +66,30 @@ export function AdminMerchants() {
     return () => clearTimeout(timer);
   }, [search, statusFilter, loadMerchants]);
 
+  const openAddModal = () => {
+    setEditingMerchant(null);
+    setError('');
+    setFormOpen(true);
+  };
+
+  const openEditModal = (merchant) => {
+    setEditingMerchant(merchant);
+    setError('');
+    setFormOpen(true);
+  };
+
+  const handleSaveMerchant = async (payload) => {
+    if (editingMerchant) {
+      await updateAdminMerchant(editingMerchant.id, payload);
+      showToast('Merchant updated successfully.');
+    } else {
+      await createAdminMerchant(payload);
+      showToast('Merchant added successfully.');
+    }
+    setFormOpen(false);
+    await loadMerchants(search, statusFilter, editingMerchant ? pagination.page : 1);
+  };
+
   const handleConfirmBlockToggle = async () => {
     if (!confirmTarget) return;
     const nextStatus = confirmTarget.status === 'active' ? 'blocked' : 'active';
@@ -61,6 +98,11 @@ export function AdminMerchants() {
       await updateAdminMerchantStatus(confirmTarget.id, nextStatus);
       setConfirmTarget(null);
       await loadMerchants(search, statusFilter, pagination.page);
+      showToast(
+        nextStatus === 'blocked'
+          ? 'Merchant blocked successfully.'
+          : 'Merchant unblocked successfully.'
+      );
     } catch (err) {
       setError(err.message);
       setConfirmTarget(null);
@@ -69,10 +111,39 @@ export function AdminMerchants() {
     }
   };
 
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setActionLoading(true);
+    setError('');
+    try {
+      await deleteAdminMerchant(deleteTarget.id);
+      const deletedName = deleteTarget.name;
+      setDeleteTarget(null);
+      await loadMerchants(search, statusFilter, pagination.page);
+      showToast(`Merchant "${deletedName}" deleted.`);
+    } catch (err) {
+      setError(err.message);
+      setDeleteTarget(null);
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   return (
     <AdminLayout
       title="Merchant"
-      subtitle="View merchants and manage account access"
+      subtitle="View, add, edit, delete merchants and manage account access"
+      actions={
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={openAddModal}
+          className="!rounded-xl !font-medium"
+          icon={<Plus className="h-4 w-4" />}
+        >
+          Add Merchant
+        </Button>
+      }
     >
       <div className="space-y-4">
         {/* Search & Filter Bar */}
@@ -88,27 +159,44 @@ export function AdminMerchants() {
             />
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-xl bg-[#F5F5F5] p-1">
-            {STATUS_FILTERS.map((item) => (
-              <button
-                key={item.value}
-                type="button"
-                onClick={() => setStatusFilter(item.value)}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                  statusFilter === item.value
-                    ? 'bg-[#111111] text-white'
-                    : 'text-gray-600 hover:text-[#111111]'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 rounded-xl bg-[#F5F5F5] p-1">
+              {STATUS_FILTERS.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => setStatusFilter(item.value)}
+                  className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    statusFilter === item.value
+                      ? 'bg-[#111111] text-white'
+                      : 'text-gray-600 hover:text-[#111111]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={openAddModal}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFB900] px-3 py-2 text-xs font-medium text-[#111111] sm:hidden"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add
+            </button>
           </div>
         </div>
 
         {error && (
           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
             {error}
+          </div>
+        )}
+
+        {feedback && (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
+            {feedback}
           </div>
         )}
 
@@ -166,34 +254,49 @@ export function AdminMerchants() {
                           <StatusBadge status={merchant.status} />
                         </td>
                         <td className="px-5 py-3.5">
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="flex items-center justify-end gap-1.5">
                             <Link
                               to={`/admin/merchants/${merchant.id}`}
-                              className="inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-[#111111] hover:bg-gray-50"
+                              title="View Merchant"
+                              aria-label={`View ${merchant.name}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-gray-200 bg-white text-[#111111] transition-colors hover:bg-gray-50"
                             >
                               <Eye className="h-3.5 w-3.5" />
-                              View
                             </Link>
                             <button
                               type="button"
+                              onClick={() => openEditModal(merchant)}
+                              title="Edit Merchant"
+                              aria-label={`Edit ${merchant.name}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-gray-200 bg-white text-[#111111] transition-colors hover:bg-gray-50"
+                            >
+                              <Edit3 className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => setConfirmTarget(merchant)}
-                              className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
+                              title={isBlocked ? 'Unblock Merchant' : 'Block Merchant'}
+                              aria-label={`${isBlocked ? 'Unblock' : 'Block'} ${merchant.name}`}
+                              className={`inline-flex h-8 w-8 items-center justify-center rounded-xl transition-colors ${
                                 isBlocked
                                   ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                                  : 'bg-red-50 text-red-700 hover:bg-red-100'
+                                  : 'bg-amber-50 text-amber-800 hover:bg-amber-100'
                               }`}
                             >
                               {isBlocked ? (
-                                <>
-                                  <ShieldCheck className="h-3.5 w-3.5" />
-                                  Unblock
-                                </>
+                                <ShieldCheck className="h-3.5 w-3.5" />
                               ) : (
-                                <>
-                                  <ShieldBan className="h-3.5 w-3.5" />
-                                  Block
-                                </>
+                                <ShieldBan className="h-3.5 w-3.5" />
                               )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(merchant)}
+                              title="Delete Merchant"
+                              aria-label={`Delete ${merchant.name}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-red-50 text-red-700 transition-colors hover:bg-red-100"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         </td>
@@ -232,6 +335,14 @@ export function AdminMerchants() {
           )}
         </div>
       </div>
+
+      {/* Add / Edit Merchant Modal */}
+      <MerchantFormModal
+        open={formOpen}
+        merchant={editingMerchant}
+        onClose={() => setFormOpen(false)}
+        onSubmit={handleSaveMerchant}
+      />
 
       {/* Block / Unblock Confirmation Modal */}
       <AdminModal
@@ -273,6 +384,38 @@ export function AdminMerchants() {
               : confirmTarget?.status === 'active'
               ? 'Yes, Block Merchant'
               : 'Yes, Unblock Merchant'}
+          </Button>
+        </div>
+      </AdminModal>
+
+      {/* Delete Merchant Confirmation Modal */}
+      <AdminModal
+        open={Boolean(deleteTarget)}
+        onClose={() => !actionLoading && setDeleteTarget(null)}
+        title={`Delete "${deleteTarget?.name}"?`}
+        subtitle={
+          deleteTarget?.tempo_count > 0
+            ? `This merchant has ${deleteTarget.tempo_count} listed tempo(s). Deleting this merchant will permanently remove the merchant and all their tempos and reviews.`
+            : 'Are you sure you want to delete this merchant permanently?'
+        }
+        maxWidth="max-w-md"
+      >
+        <div className="flex justify-end gap-2 pt-2">
+          <Button
+            variant="outline"
+            onClick={() => setDeleteTarget(null)}
+            disabled={actionLoading}
+            className="!rounded-xl !font-medium"
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="secondary"
+            className="!rounded-xl !bg-red-600 !font-medium !text-white hover:!bg-red-700"
+            onClick={handleConfirmDelete}
+            disabled={actionLoading}
+          >
+            {actionLoading ? 'Deleting...' : 'Yes, Delete'}
           </Button>
         </div>
       </AdminModal>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Edit3, ImagePlus, Plus, Power, Search, Tags, Trash2, X } from 'lucide-react';
+import { Edit3, Eye, ImagePlus, Plus, Power, Search, Tags, Trash2, X } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { AdminModal } from '../../components/admin/AdminModal';
 import { StatusBadge } from '../../components/admin/StatusBadge';
@@ -18,6 +18,8 @@ import {
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
 const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml'];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+const PAGE_SIZE = 10;
 
 const STATUS_FILTERS = [
   { value: 'all', label: 'All' },
@@ -45,6 +47,7 @@ export function AdminVehicleTypes() {
   const [items, setItems] = useState([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -52,6 +55,7 @@ export function AdminVehicleTypes() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [viewItem, setViewItem] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState({});
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -74,11 +78,16 @@ export function AdminVehicleTypes() {
   }, []);
 
   useEffect(() => {
+    setPage(1);
     const timer = setTimeout(() => {
       loadVehicleTypes(search, statusFilter);
     }, 200);
     return () => clearTimeout(timer);
   }, [search, statusFilter, loadVehicleTypes]);
+
+  const totalPages = Math.max(Math.ceil(items.length / PAGE_SIZE), 1);
+  const safePage = Math.min(page, totalPages);
+  const paginatedItems = items.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const showToast = (msg) => {
     setFeedback(msg);
@@ -346,7 +355,7 @@ export function AdminVehicleTypes() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {items.map((item) => {
+                  {paginatedItems.map((item) => {
                     const isActive = item.status === 'active';
                     const rowImage = resolveImageUrl(item.image);
                     return (
@@ -385,35 +394,47 @@ export function AdminVehicleTypes() {
                           <StatusBadge status={item.status} />
                         </td>
                         <td className="px-5 py-3.5">
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setViewItem(item)}
+                              title="View Vehicle Type"
+                              aria-label={`View ${item.name}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-gray-200 bg-white text-[#111111] transition-colors hover:bg-gray-50"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                            </button>
                             <button
                               type="button"
                               onClick={() => openEditModal(item)}
-                              className="inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-[#111111] hover:bg-gray-50"
+                              title="Edit Vehicle Type"
+                              aria-label={`Edit ${item.name}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-gray-200 bg-white text-[#111111] transition-colors hover:bg-gray-50"
                             >
                               <Edit3 className="h-3.5 w-3.5" />
-                              Edit
                             </button>
                             <button
                               type="button"
                               disabled={submitting}
                               onClick={() => handleToggleStatus(item)}
-                              className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                              title={isActive ? 'Deactivate Vehicle Type' : 'Activate Vehicle Type'}
+                              aria-label={`${isActive ? 'Deactivate' : 'Activate'} ${item.name}`}
+                              className={`inline-flex h-8 w-8 items-center justify-center rounded-xl transition-colors ${
                                 isActive
                                   ? 'bg-amber-50 text-amber-800 hover:bg-amber-100'
                                   : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                               }`}
                             >
                               <Power className="h-3.5 w-3.5" />
-                              {isActive ? 'Deactivate' : 'Activate'}
                             </button>
                             <button
                               type="button"
                               onClick={() => setDeleteTarget(item)}
-                              className="inline-flex items-center gap-1 rounded-xl bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100"
+                              title="Delete Vehicle Type"
+                              aria-label={`Delete ${item.name}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-red-50 text-red-700 transition-colors hover:bg-red-100"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
-                              Delete
                             </button>
                           </div>
                         </td>
@@ -422,6 +443,32 @@ export function AdminVehicleTypes() {
                   })}
                 </tbody>
               </table>
+            </div>
+          )}
+
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between border-t border-gray-100 px-5 py-3 text-xs text-gray-600">
+              <span>
+                Page {safePage} of {totalPages} ({items.length} vehicle types)
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage((p) => Math.max(p - 1, 1))}
+                  className="rounded-lg border border-gray-200 px-3 py-1 font-medium disabled:opacity-40"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+                  className="rounded-lg border border-gray-200 px-3 py-1 font-medium disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -590,6 +637,64 @@ export function AdminVehicleTypes() {
             </Button>
           </div>
         </form>
+      </AdminModal>
+
+      {/* View Vehicle Type Modal (Read-only) */}
+      <AdminModal
+        open={Boolean(viewItem)}
+        onClose={() => setViewItem(null)}
+        title={viewItem?.name || 'Vehicle Type Details'}
+        subtitle={viewItem?.default_capacity || 'Vehicle Type'}
+        maxWidth="max-w-md"
+      >
+        {viewItem && (
+          <div className="space-y-4 text-xs">
+            <div className="flex items-center justify-between rounded-xl bg-[#F5F5F5] px-4 py-3">
+              <span className="font-medium text-gray-600">Current Status</span>
+              <StatusBadge status={viewItem.status} />
+            </div>
+
+            {resolveImageUrl(viewItem.image) && (
+              <div className="flex justify-center rounded-xl border border-gray-100 bg-[#FAFAFA] p-3">
+                <img
+                  src={resolveImageUrl(viewItem.image)}
+                  alt={viewItem.name}
+                  className="max-h-36 rounded-lg object-contain"
+                />
+              </div>
+            )}
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-gray-100 p-3">
+                <p className="font-normal text-gray-500">Default Capacity</p>
+                <p className="mt-0.5 font-medium text-[#111111]">
+                  {viewItem.default_capacity || '—'}
+                </p>
+              </div>
+              <div className="rounded-xl border border-gray-100 p-3">
+                <p className="font-normal text-gray-500">Sort Order</p>
+                <p className="mt-0.5 font-medium text-[#111111]">{viewItem.sort_order}</p>
+              </div>
+              <div className="rounded-xl border border-gray-100 p-3 sm:col-span-2">
+                <p className="font-normal text-gray-500">Listed Tempos</p>
+                <p className="mt-0.5 font-medium text-[#111111]">{viewItem.vehicle_count}</p>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-gray-100 p-3">
+              <p className="font-normal text-gray-500">Description</p>
+              <p className="mt-0.5 font-normal leading-relaxed text-[#111111]">
+                {viewItem.description || 'No description provided.'}
+              </p>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <Button variant="outline" onClick={() => setViewItem(null)} className="!rounded-xl !font-medium">
+                Close
+              </Button>
+            </div>
+          </div>
+        )}
       </AdminModal>
 
       {/* Delete Confirmation Modal */}
