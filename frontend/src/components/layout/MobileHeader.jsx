@@ -62,7 +62,7 @@ export function MobileHeader() {
             <img
               src={logoUrl}
               alt={brandName}
-              className="h-8 max-w-[205px] rounded-md object-contain"
+              className=" max-w-[205px] rounded-md object-contain"
             />
           ) : !siteSettingsLoaded ? (
             <div className="h-8 w-28 animate-pulse rounded-md bg-gray-200" />
