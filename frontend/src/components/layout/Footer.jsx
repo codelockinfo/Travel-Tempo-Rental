@@ -80,7 +80,7 @@ export function Footer() {
       vehicleType: 'All',
       area,
     }));
-    navigate(ROUTES.SEARCH_FILTER);
+    navigate(ROUTES.NEARBY_TEMPOS);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -200,11 +200,6 @@ export function Footer() {
               <li>
                 <Link to={ROUTES.NEARBY_TEMPOS} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
                   Nearby Tempos
-                </Link>
-              </li>
-              <li>
-                <Link to={ROUTES.SEARCH_FILTER} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
-                  Search &amp; Filter
                 </Link>
               </li>
               <li>

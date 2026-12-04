@@ -86,11 +86,11 @@ async function searchDatabaseVehicles({
   }
 
   if (cleanQuery) {
-    const like = `%${cleanQuery}%`;
+    const like = `%${cleanQuery.toLowerCase()}%`;
     finalConditions.push(
-      '(v.vehicle_name LIKE ? OR v.area LIKE ? OR v.city LIKE ? OR v.address LIKE ? OR m.name LIKE ?)'
+      `(LOWER(v.vehicle_name) LIKE ? OR LOWER(v.vehicle_type) LIKE ? OR LOWER(v.area) LIKE ? OR LOWER(v.city) LIKE ? OR LOWER(v.address) LIKE ? OR LOWER(m.name) LIKE ? OR LOWER(COALESCE(m.email, '')) LIKE ?)`
     );
-    finalParams.push(like, like, like, like, like);
+    finalParams.push(like, like, like, like, like, like, like);
   }
 
   if (hasCoords) {
@@ -165,6 +165,7 @@ async function searchDatabaseVehicles({
        v.status,
        v.created_at,
        m.name AS owner_name,
+       m.email AS owner_email,
        m.mobile_number AS owner_mobile,
        COUNT(r.id) AS review_count,
        ROUND(AVG(r.rating), 1) AS avg_rating,

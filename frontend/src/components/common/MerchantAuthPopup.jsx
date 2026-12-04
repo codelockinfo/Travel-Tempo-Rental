@@ -1,8 +1,13 @@
 import { useState } from 'react';
-import { Lock, Mail, MapPin, Phone, User, X } from 'lucide-react';
+import { KeyRound, Lock, Mail, MapPin, Phone, ShieldCheck, User, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../../context/AppContext';
-import { loginMerchant, registerMerchant } from '../../services/merchantAuthService';
+import {
+  loginMerchant,
+  registerMerchant,
+  resetMerchantPassword,
+  sendMerchantForgotOtp,
+} from '../../services/merchantAuthService';
 import { Button } from './Button';
 import { Input } from './Input';
 
@@ -14,6 +19,7 @@ export function MerchantAuthPopup() {
   const [mode, setMode] = useState('login');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
   const [loginForm, setLoginForm] = useState({ identifier: '', password: '' });
   const [registerForm, setRegisterForm] = useState({
@@ -23,6 +29,14 @@ export function MerchantAuthPopup() {
     address: '',
     password: '',
   });
+  const [forgotStep, setForgotStep] = useState('request'); // 'request' | 'reset'
+  const [forgotForm, setForgotForm] = useState({
+    identifier: '',
+    otp: '',
+    new_password: '',
+    confirm_password: '',
+  });
+  const [forgotMeta, setForgotMeta] = useState({ email: '', testOtp: '' });
 
   if (!isAuthPopupOpen) return null;
 
@@ -30,6 +44,21 @@ export function MerchantAuthPopup() {
     setIsAuthPopupOpen(false);
     setPendingAuthRoute(null);
     setError('');
+    setSuccessMsg('');
+  };
+
+  const openForgotMode = () => {
+    setMode('forgot');
+    setForgotStep('request');
+    setError('');
+    setSuccessMsg('');
+    setForgotMeta({ email: '', testOtp: '' });
+    setForgotForm({
+      identifier: loginForm.identifier || '',
+      otp: '',
+      new_password: '',
+      confirm_password: '',
+    });
   };
 
   const handleLoginSubmit = async (e) => {
@@ -80,6 +109,74 @@ export function MerchantAuthPopup() {
     }
   };
 
+  const handleForgotSendOtp = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccessMsg('');
+    if (!forgotForm.identifier.trim()) {
+      setError('Please enter your registered email or mobile number.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await sendMerchantForgotOtp({ identifier: forgotForm.identifier.trim() });
+      const data = res?.data || {};
+      setForgotMeta({
+        email: data.email || forgotForm.identifier.trim(),
+        testOtp: data.testOtp || '',
+      });
+      setForgotStep('reset');
+      setSuccessMsg(
+        data.testOtp
+          ? `OTP generated for ${data.email} (Test OTP: ${data.testOtp})`
+          : `OTP sent to ${data.email}. Please check your inbox.`
+      );
+    } catch (err) {
+      setError(err.message || 'Failed to send OTP');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgotResetPassword = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccessMsg('');
+
+    if (!forgotForm.otp.trim()) {
+      setError('Please enter the 6-digit OTP.');
+      return;
+    }
+    if (!forgotForm.new_password || forgotForm.new_password.length < 6) {
+      setError('New password must be at least 6 characters.');
+      return;
+    }
+    if (forgotForm.new_password !== forgotForm.confirm_password) {
+      setError('Passwords do not match.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await resetMerchantPassword({
+        identifier: forgotForm.identifier.trim(),
+        otp: forgotForm.otp.trim(),
+        new_password: forgotForm.new_password,
+      });
+      setMode('login');
+      setForgotStep('request');
+      setLoginForm({ identifier: forgotForm.identifier.trim(), password: '' });
+      setForgotForm({ identifier: '', otp: '', new_password: '', confirm_password: '' });
+      setForgotMeta({ email: '', testOtp: '' });
+      setSuccessMsg('Password reset successful! Please login with your new password.');
+    } catch (err) {
+      setError(err.message || 'Failed to reset password');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-[var(--mobile-container-padding)]"
@@ -95,12 +192,20 @@ export function MerchantAuthPopup() {
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 id="merchant-auth-title" className="text-lg font-bold text-secondary">
-              {mode === 'login' ? 'Login' : 'Merchant Register'}
+              {mode === 'login'
+                ? 'Login'
+                : mode === 'register'
+                ? 'Merchant Register'
+                : 'Forgot Password'}
             </h2>
             <p className="text-xs text-muted">
               {mode === 'login'
                 ? 'Login to add & manage your tempo'
-                : 'Create a merchant account to list your tempo'}
+                : mode === 'register'
+                ? 'Create a merchant account to list your tempo'
+                : forgotStep === 'request'
+                ? 'Enter your registered email or mobile to receive an OTP'
+                : `Enter the OTP sent to ${forgotMeta.email || 'your email'}`}
             </p>
           </div>
           <button
@@ -116,6 +221,12 @@ export function MerchantAuthPopup() {
         {error && (
           <div className="mb-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
             {error}
+          </div>
+        )}
+
+        {successMsg && (
+          <div className="mb-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">
+            {successMsg}
           </div>
         )}
 
@@ -136,10 +247,75 @@ export function MerchantAuthPopup() {
               value={loginForm.password}
               onChange={(e) => setLoginForm((p) => ({ ...p, password: e.target.value }))}
             />
+            <div className="-mt-1 mb-3 flex justify-end">
+              <button
+                type="button"
+                onClick={openForgotMode}
+                className="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-secondary underline decoration-primary hover:text-primary"
+              >
+                Forgot Password?
+              </button>
+            </div>
             <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
               Login &amp; Continue
             </Button>
           </form>
+        ) : mode === 'forgot' ? (
+          forgotStep === 'request' ? (
+            <form onSubmit={handleForgotSendOtp}>
+              <Input
+                id="merchantForgotIdentifier"
+                placeholder="Registered Email or Mobile Number"
+                icon={<Mail size={16} />}
+                value={forgotForm.identifier}
+                onChange={(e) => setForgotForm((p) => ({ ...p, identifier: e.target.value }))}
+              />
+              <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
+                Send OTP
+              </Button>
+            </form>
+          ) : (
+            <form onSubmit={handleForgotResetPassword}>
+              <Input
+                id="merchantForgotOtp"
+                placeholder="Enter 6-digit OTP"
+                icon={<ShieldCheck size={16} />}
+                value={forgotForm.otp}
+                onChange={(e) => setForgotForm((p) => ({ ...p, otp: e.target.value }))}
+              />
+              <Input
+                id="merchantForgotNewPassword"
+                type="password"
+                placeholder="New Password (min 6 chars)"
+                icon={<KeyRound size={16} />}
+                value={forgotForm.new_password}
+                onChange={(e) => setForgotForm((p) => ({ ...p, new_password: e.target.value }))}
+              />
+              <Input
+                id="merchantForgotConfirmPassword"
+                type="password"
+                placeholder="Confirm New Password"
+                icon={<Lock size={16} />}
+                value={forgotForm.confirm_password}
+                onChange={(e) =>
+                  setForgotForm((p) => ({ ...p, confirm_password: e.target.value }))
+                }
+              />
+              <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
+                Reset Password
+              </Button>
+              <div className="mt-2.5 flex justify-center">
+                <button
+                  type="button"
+                  onClick={handleForgotSendOtp}
+                  disabled={loading}
+                  className="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-muted underline hover:text-secondary"
+                >
+                  Resend OTP
+                </button>
+              </div>
+            </form>
+          )
         ) : (
           <form onSubmit={handleRegisterSubmit}>
             <Input
@@ -204,15 +380,17 @@ export function MerchantAuthPopup() {
             </span>
           ) : (
             <span>
-              Already have a merchant account?{' '}
+              {mode === 'forgot' ? 'Remembered your password? ' : 'Already have a merchant account? '}
               <button
                 type="button"
                 onClick={() => {
                   setMode('login');
                   setError('');
+                  setSuccessMsg('');
                 }}
                 className="cursor-pointer border-0 bg-transparent p-0 font-bold text-secondary underline hover:text-primary"
-              > Login
+              >
+                Back to Login
               </button>
             </span>
           )}

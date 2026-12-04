@@ -3,7 +3,6 @@ import { ROUTES } from '../constants/routes';
 import { Home } from '../pages/Home/Home';
 import { NearbyTempos } from '../pages/NearbyTempos/NearbyTempos';
 import { TempoDetails } from '../pages/TempoDetails/TempoDetails';
-import { SearchFilter } from '../pages/SearchFilter/SearchFilter';
 import { AddTempo } from '../pages/AddTempo/AddTempo';
 import { MyVehicles } from '../pages/MyVehicles/MyVehicles';
 import { Reviews } from '../pages/Reviews/Reviews';
@@ -26,7 +25,6 @@ export function AppRoutes() {
       <Route path={ROUTES.HOME} element={<Home />} />
       <Route path={ROUTES.NEARBY_TEMPOS} element={<NearbyTempos />} />
       <Route path={ROUTES.TEMPO_DETAILS} element={<TempoDetails />} />
-      <Route path={ROUTES.SEARCH_FILTER} element={<SearchFilter />} />
       <Route path={ROUTES.ADD_TEMPO} element={<AddTempo />} />
       <Route path={ROUTES.MY_VEHICLES} element={<MyVehicles />} />
       <Route path={ROUTES.REVIEWS} element={<Reviews />} />
