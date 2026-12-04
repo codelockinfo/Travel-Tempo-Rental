@@ -35,6 +35,9 @@ CREATE TABLE IF NOT EXISTS merchants (
 CREATE TABLE IF NOT EXISTS vehicle_types (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(80) NOT NULL,
+  slug VARCHAR(120) DEFAULT NULL,
+  is_indexable TINYINT(1) NOT NULL DEFAULT 1,
+  min_listings_for_index INT NOT NULL DEFAULT 1,
   default_capacity VARCHAR(50) DEFAULT NULL,
   description VARCHAR(500) DEFAULT NULL,
   image VARCHAR(255) DEFAULT NULL,
@@ -44,6 +47,7 @@ CREATE TABLE IF NOT EXISTS vehicle_types (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_vehicle_types_name (name),
+  UNIQUE KEY uq_vehicle_types_slug (slug),
   INDEX idx_vehicle_types_status (status),
   INDEX idx_vehicle_types_sort (sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -52,8 +56,12 @@ CREATE TABLE IF NOT EXISTS vehicle_types (
 CREATE TABLE IF NOT EXISTS vehicles (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   merchant_id INT UNSIGNED NOT NULL,
+  state_id INT UNSIGNED DEFAULT NULL,
+  city_id INT UNSIGNED DEFAULT NULL,
+  area_id INT UNSIGNED DEFAULT NULL,
   vehicle_type_id INT UNSIGNED DEFAULT NULL,
   vehicle_name VARCHAR(150) NOT NULL,
+  slug VARCHAR(220) DEFAULT NULL,
   vehicle_capacity VARCHAR(50) NOT NULL,
   description TEXT DEFAULT NULL,
   vehicle_photos JSON DEFAULT NULL,
@@ -66,6 +74,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
+  UNIQUE KEY uq_vehicles_slug (slug),
   INDEX idx_vehicles_merchant (merchant_id),
   INDEX idx_vehicles_type_id (vehicle_type_id),
   INDEX idx_vehicles_city_area (city, area),
@@ -145,6 +154,7 @@ CREATE TABLE IF NOT EXISTS site_settings (
   developed_by_link VARCHAR(255) DEFAULT NULL,
   header_scripts MEDIUMTEXT DEFAULT NULL,
   footer_scripts MEDIUMTEXT DEFAULT NULL,
+  seo_programmatic_config JSON DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id)
@@ -231,4 +241,109 @@ CREATE TABLE IF NOT EXISTS blogs (
     FOREIGN KEY (category_id) REFERENCES blog_categories(id)
     ON DELETE SET NULL
     ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 11. States Table (Top-level SEO Location)
+CREATE TABLE IF NOT EXISTS states (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(120) NOT NULL,
+  slug VARCHAR(140) NOT NULL,
+  status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+  is_indexable TINYINT(1) NOT NULL DEFAULT 1,
+  seo_title VARCHAR(255) DEFAULT NULL,
+  meta_description TEXT DEFAULT NULL,
+  h1_title VARCHAR(255) DEFAULT NULL,
+  intro_copy TEXT DEFAULT NULL,
+  display_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_states_name (name),
+  UNIQUE KEY uq_states_slug (slug),
+  INDEX idx_states_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 12. Cities Table
+CREATE TABLE IF NOT EXISTS cities (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  state_id INT UNSIGNED NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  slug VARCHAR(140) NOT NULL,
+  status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+  is_popular TINYINT(1) NOT NULL DEFAULT 0,
+  is_indexable TINYINT(1) NOT NULL DEFAULT 1,
+  seo_title VARCHAR(255) DEFAULT NULL,
+  meta_description TEXT DEFAULT NULL,
+  h1_title VARCHAR(255) DEFAULT NULL,
+  intro_copy TEXT DEFAULT NULL,
+  display_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_cities_state_name (state_id, name),
+  UNIQUE KEY uq_cities_state_slug (state_id, slug),
+  INDEX idx_cities_state (state_id),
+  INDEX idx_cities_status (status),
+  INDEX idx_cities_popular (is_popular),
+  CONSTRAINT fk_cities_state
+    FOREIGN KEY (state_id) REFERENCES states(id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 13. Areas Table
+CREATE TABLE IF NOT EXISTS areas (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  state_id INT UNSIGNED DEFAULT NULL,
+  city_id INT UNSIGNED NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  slug VARCHAR(140) NOT NULL,
+  status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+  is_indexable TINYINT(1) NOT NULL DEFAULT 1,
+  seo_title VARCHAR(255) DEFAULT NULL,
+  meta_description TEXT DEFAULT NULL,
+  h1_title VARCHAR(255) DEFAULT NULL,
+  intro_copy TEXT DEFAULT NULL,
+  display_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_areas_city_name (city_id, name),
+  UNIQUE KEY uq_areas_city_slug (city_id, slug),
+  INDEX idx_areas_state (state_id),
+  INDEX idx_areas_city (city_id),
+  INDEX idx_areas_status (status),
+  CONSTRAINT fk_areas_state
+    FOREIGN KEY (state_id) REFERENCES states(id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT fk_areas_city
+    FOREIGN KEY (city_id) REFERENCES cities(id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 14. Programmatic SEO Landing Rules & Cached Listing Counts
+CREATE TABLE IF NOT EXISTS seo_landing_rules (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  state_id INT UNSIGNED DEFAULT NULL,
+  city_id INT UNSIGNED DEFAULT NULL,
+  area_id INT UNSIGNED DEFAULT NULL,
+  vehicle_type_id INT UNSIGNED DEFAULT NULL,
+  canonical_path VARCHAR(255) NOT NULL,
+  page_type VARCHAR(40) NOT NULL,
+  seo_title VARCHAR(255) DEFAULT NULL,
+  meta_description TEXT DEFAULT NULL,
+  h1_title VARCHAR(255) DEFAULT NULL,
+  intro_copy TEXT DEFAULT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  is_indexable TINYINT(1) NOT NULL DEFAULT 1,
+  listing_count_cache INT NOT NULL DEFAULT 0,
+  last_counted_at DATETIME DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_seo_landing_rules_path (canonical_path),
+  INDEX idx_seo_rules_lookup (page_type, is_active, is_indexable, listing_count_cache),
+  INDEX idx_seo_rules_ids (state_id, city_id, area_id, vehicle_type_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -17,3 +17,6 @@ backend/uploads/*
 *.log
 .DS_Store
 Thumbs.db
+
+# Local deployment scripts with server credentials
+deploy_*.ps1

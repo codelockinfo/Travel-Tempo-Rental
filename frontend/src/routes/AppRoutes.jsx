@@ -16,11 +16,13 @@ import { AdminDashboard } from '../pages/Admin/AdminDashboard';
 import { AdminMerchants } from '../pages/Admin/AdminMerchants';
 import { AdminMerchantView } from '../pages/Admin/AdminMerchantView';
 import { AdminVehicleTypes } from '../pages/Admin/AdminVehicleTypes';
+import { AdminLocations } from '../pages/Admin/AdminLocations';
 import { AdminInquiries } from '../pages/Admin/AdminInquiries';
 import { AdminReviews } from '../pages/Admin/AdminReviews';
 import { AdminBlogs } from '../pages/Admin/AdminBlogs';
 import { AdminBlogEditor } from '../pages/Admin/AdminBlogEditor';
 import { AdminSettings } from '../pages/Admin/AdminSettings';
+import { DynamicSeoDispatcher } from '../components/seo/DynamicSeoDispatcher';
 
 export function AppRoutes() {
   return (
@@ -46,6 +48,7 @@ export function AppRoutes() {
       <Route path={ROUTES.ADMIN_MERCHANTS} element={<AdminMerchants />} />
       <Route path={ROUTES.ADMIN_MERCHANT_DETAIL} element={<AdminMerchantView />} />
       <Route path={ROUTES.ADMIN_VEHICLE_TYPES} element={<AdminVehicleTypes />} />
+      <Route path={ROUTES.ADMIN_LOCATIONS} element={<AdminLocations />} />
       <Route path={ROUTES.ADMIN_INQUIRIES} element={<AdminInquiries />} />
       <Route path={ROUTES.ADMIN_REVIEWS} element={<AdminReviews />} />
       <Route path={ROUTES.ADMIN_BLOGS} element={<AdminBlogs />} />
@@ -53,7 +56,8 @@ export function AppRoutes() {
       <Route path={ROUTES.ADMIN_BLOG_EDIT} element={<AdminBlogEditor />} />
       <Route path={ROUTES.ADMIN_SETTINGS} element={<AdminSettings />} />
 
-      <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
+      {/* Dynamic Location & Vehicle SEO Dispatcher */}
+      <Route path="*" element={<DynamicSeoDispatcher />} />
     </Routes>
   );
 }

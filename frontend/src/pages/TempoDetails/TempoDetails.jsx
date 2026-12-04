@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Navigate, useParams, useNavigate } from 'react-router-dom';
 import { BadgeCheck, Star } from 'lucide-react';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Button } from '../../components/common/Button';
@@ -14,6 +14,7 @@ import { VehicleOwnerInfo } from '../../components/vehicle/VehicleOwnerInfo';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 import { localizeDynamicText, translateReviewComment } from '../../i18n/i18n';
+import { normalizeVehicle } from '../../services/vehicleService';
 
 function getReviewerInitials(name = '') {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
@@ -22,19 +23,34 @@ function getReviewerInitials(name = '') {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-export function TempoDetails() {
+export function TempoDetails({ vehicleOverride = null }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { id } = useParams();
   const navigate = useNavigate();
   const { vehicles, vehiclesLoading, reviews, openReviewPopup, refreshReviews } = useAppContext();
 
+  const normalizedOverride = useMemo(
+    () => (vehicleOverride ? normalizeVehicle(vehicleOverride) : null),
+    [vehicleOverride]
+  );
+
+  const vehicle =
+    normalizedOverride || vehicles.find((v) => String(v.id) === String(id));
+  const activeVehicleId = vehicle?.id || id;
+
   useEffect(() => {
     refreshReviews();
-  }, [id, refreshReviews]);
+  }, [activeVehicleId, refreshReviews]);
 
-  const vehicle = vehicles.find((v) => String(v.id) === String(id));
-  const vehicleReviews = reviews.filter((r) => String(r.vehicleId) === String(id));
+  // Redirect legacy /tempo/:id URL to canonical /<vehicle-slug>
+  if (!normalizedOverride && id && vehicle?.slug) {
+    return <Navigate replace to={`/${vehicle.slug}`} />;
+  }
+
+  const vehicleReviews = reviews.filter(
+    (r) => String(r.vehicleId) === String(activeVehicleId)
+  );
 
   const handleShare = async () => {
     const shareText = `${vehicle?.ownerName} - ${vehicle?.vehicleName} (${vehicle?.mobileNumber})`;
@@ -96,26 +112,6 @@ export function TempoDetails() {
         aria-hidden="true"
         className="pointer-events-none absolute right-16 -top-24 h-[320px] w-[320px] rounded-full bg-[#111111] sm:right-24 sm:h-[390px] sm:w-[390px]"
       />
-
-      <div className="relative mx-auto max-w-[var(--desktop-container-max-width)] px-4 py-6 sm:px-6 lg:py-8">
-        <div className="mb-2 [&_a]:text-gray-300 [&_a:hover]:text-primary [&_span]:text-white [&_svg]:text-gray-400">
-          <Breadcrumb
-            items={[
-              { label: t('navigation.nearbyTempos'), to: ROUTES.NEARBY_TEMPOS },
-              { label: localizedOwnerName },
-            ]}
-          />
-        </div>
-
-        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          {localizedOwnerName}
-        </h1>
-        {locationSubtitle && (
-          <p className="mt-1 text-xs font-medium text-gray-300 sm:text-sm">
-            {locationSubtitle}
-          </p>
-        )}
-      </div>
     </section>
   );
 
@@ -139,8 +135,10 @@ export function TempoDetails() {
             </div>
           </div>
 
-          {/* Vehicle Details Section */}
-          <VehicleDetails vehicle={vehicle} />
+          {/* Vehicle Details Section (Mobile/Tablet only; moves into sticky right card on Desktop) */}
+          <div className="lg:hidden">
+            <VehicleDetails vehicle={vehicle} />
+          </div>
 
           {/* Customer Reviews Grid */}
           <section className="mt-8 px-[var(--mobile-container-padding)] lg:px-0">
@@ -228,6 +226,7 @@ export function TempoDetails() {
           <div className="rounded-2xl border border-border-light bg-white p-5 shadow-sm">
             <VehicleOwnerInfo vehicle={vehicle} />
             <VehicleActionButtons vehicle={vehicle} />
+            <VehicleDetails vehicle={vehicle} compact />
           </div>
         </aside>
       </div>

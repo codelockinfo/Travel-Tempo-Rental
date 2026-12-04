@@ -48,6 +48,17 @@ const {
   uploadBlogEditorImage,
 } = require('../controllers/blogController');
 const {
+  getLocationDashboard,
+  saveAdminStateHandler,
+  deleteAdminStateHandler,
+  saveAdminCityHandler,
+  deleteAdminCityHandler,
+  saveAdminAreaHandler,
+  deleteAdminAreaHandler,
+  saveAdminFooterAndTemplates,
+  syncAdminSeoLinks,
+} = require('../controllers/seoLocationController');
+const {
   getAdminNotifications,
   readAdminNotification,
   readAllAdminNotifications,
@@ -111,6 +122,24 @@ router.get('/blogs/:id', getAdminBlogById);
 router.post('/blogs', addAdminBlog);
 router.put('/blogs/:id', editAdminBlog);
 router.delete('/blogs/:id', removeAdminBlog);
+
+// Programmatic Location SEO (State -> City -> Area) & Dynamic Footer
+router.get('/seo-location/dashboard', getLocationDashboard);
+
+router.post('/seo-location/states', saveAdminStateHandler);
+router.put('/seo-location/states/:id', saveAdminStateHandler);
+router.delete('/seo-location/states/:id', deleteAdminStateHandler);
+
+router.post('/seo-location/cities', saveAdminCityHandler);
+router.put('/seo-location/cities/:id', saveAdminCityHandler);
+router.delete('/seo-location/cities/:id', deleteAdminCityHandler);
+
+router.post('/seo-location/areas', saveAdminAreaHandler);
+router.put('/seo-location/areas/:id', saveAdminAreaHandler);
+router.delete('/seo-location/areas/:id', deleteAdminAreaHandler);
+
+router.put('/seo-location/footer-config', saveAdminFooterAndTemplates);
+router.post('/seo-location/sync', syncAdminSeoLinks);
 
 // Admin Notifications
 router.get('/notifications', getAdminNotifications);

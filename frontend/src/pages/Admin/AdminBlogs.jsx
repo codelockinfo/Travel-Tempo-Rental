@@ -6,7 +6,9 @@ import { AdminModal } from '../../components/admin/AdminModal';
 import { StatusBadge } from '../../components/admin/StatusBadge';
 import { Button } from '../../components/common/Button';
 import { Loader } from '../../components/common/Loader';
+import { APP_CONFIG } from '../../constants/appConfig';
 import { ROUTES } from '../../constants/routes';
+import { useAppContext } from '../../context/AppContext';
 import {
   deleteAdminBlog,
   fetchAdminBlogCategories,
@@ -18,6 +20,8 @@ const STATUS_OPTIONS = ['All Statuses', 'Published', 'Draft', 'Scheduled'];
 
 export function AdminBlogs() {
   const navigate = useNavigate();
+  const { siteSettings } = useAppContext();
+  const brandName = siteSettings?.site_name || APP_CONFIG.appName;
   const [blogs, setBlogs] = useState([]);
   const [categories, setCategories] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, total: 0, totalPages: 1 });
@@ -96,7 +100,7 @@ export function AdminBlogs() {
   return (
     <AdminLayout
       title="Blogs"
-      subtitle="Create, publish, and manage SEO blog articles for TempoWala"
+      subtitle={`Create, publish, and manage SEO blog articles for ${brandName}`}
       actions={
         <Button
           variant="primary"

@@ -4,6 +4,15 @@ const { pool } = require('../config/db');
 
 const UPLOADS_VEHICLE_TYPES_DIR = path.resolve(__dirname, '../../uploads/vehicle-types');
 
+function slugifyVehicleType(value = '') {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 function persistVehicleTypeImage(value) {
   if (value === null || value === undefined || value === '') {
     return null;
@@ -35,7 +44,7 @@ function persistVehicleTypeImage(value) {
 
 async function listPublicVehicleTypes() {
   const [rows] = await pool.query(
-    `SELECT id, name, default_capacity, description, image, sort_order
+    `SELECT id, name, slug, default_capacity, description, image, sort_order
      FROM vehicle_types
      WHERE status = 'active'
      ORDER BY sort_order ASC, name ASC`
@@ -55,8 +64,8 @@ async function listAdminVehicleTypes({ search = '', status = 'all' } = {}) {
   const trimmed = String(search || '').trim();
   if (trimmed) {
     const like = `%${trimmed}%`;
-    conditions.push('(vt.name LIKE ? OR vt.default_capacity LIKE ? OR vt.description LIKE ?)');
-    params.push(like, like, like);
+    conditions.push('(vt.name LIKE ? OR vt.slug LIKE ? OR vt.default_capacity LIKE ? OR vt.description LIKE ?)');
+    params.push(like, like, like, like);
   }
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -65,6 +74,7 @@ async function listAdminVehicleTypes({ search = '', status = 'all' } = {}) {
     `SELECT
        vt.id,
        vt.name,
+       vt.slug,
        vt.default_capacity,
        vt.description,
        vt.image,
@@ -152,6 +162,7 @@ async function findOrCreateVehicleType(name, defaultCapacity = null) {
 
 async function createVehicleType({
   name,
+  slug = null,
   default_capacity = null,
   description = null,
   image = null,
@@ -159,11 +170,13 @@ async function createVehicleType({
   sort_order = 0,
 }) {
   const storedImage = persistVehicleTypeImage(image);
+  const resolvedSlug = slugifyVehicleType(slug || name);
   const [result] = await pool.query(
-    `INSERT INTO vehicle_types (name, default_capacity, description, image, status, sort_order)
-     VALUES (?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO vehicle_types (name, slug, default_capacity, description, image, status, sort_order)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
     [
       name.trim(),
+      resolvedSlug || null,
       default_capacity ? String(default_capacity).trim() : null,
       description ? String(description).trim() : null,
       storedImage,
@@ -174,7 +187,7 @@ async function createVehicleType({
   return getVehicleTypeById(result.insertId);
 }
 
-async function updateVehicleType(id, { name, default_capacity, description, image, status, sort_order }) {
+async function updateVehicleType(id, { name, slug, default_capacity, description, image, status, sort_order }) {
   const existing = await getVehicleTypeById(id);
   if (!existing) return null;
 
@@ -184,6 +197,14 @@ async function updateVehicleType(id, { name, default_capacity, description, imag
   if (name !== undefined) {
     updates.push('name = ?');
     params.push(String(name).trim());
+  }
+  if (slug !== undefined) {
+    const cleanSlug = slugifyVehicleType(slug || name || existing.name);
+    updates.push('slug = ?');
+    params.push(cleanSlug || null);
+  } else if (name !== undefined && !existing.slug) {
+    updates.push('slug = ?');
+    params.push(slugifyVehicleType(name) || null);
   }
   if (default_capacity !== undefined) {
     updates.push('default_capacity = ?');

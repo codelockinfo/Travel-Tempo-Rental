@@ -29,12 +29,22 @@ const STATUS_FILTERS = [
 
 const EMPTY_FORM = {
   name: '',
+  slug: '',
   default_capacity: '',
   description: '',
   image: null,
   sort_order: '0',
   status: 'active',
 };
+
+function makeVehicleSlug(value = '') {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 function resolveImageUrl(val) {
   if (!val) return null;
@@ -95,7 +105,13 @@ export function AdminVehicleTypes() {
   };
 
   const updateFormField = (key, value) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
+    setForm((prev) => {
+      const next = { ...prev, [key]: value };
+      if (key === 'name' && !editingItem) {
+        next.slug = makeVehicleSlug(value);
+      }
+      return next;
+    });
     if (formErrors[key]) {
       setFormErrors((prev) => ({ ...prev, [key]: '' }));
     }
@@ -116,6 +132,7 @@ export function AdminVehicleTypes() {
     setEditingItem(item);
     setForm({
       name: item.name || '',
+      slug: item.slug || makeVehicleSlug(item.name || ''),
       default_capacity: item.default_capacity || '',
       description: item.description || '',
       image: item.image || null,
@@ -176,6 +193,22 @@ export function AdminVehicleTypes() {
       }
     }
 
+    const cleanSlug = makeVehicleSlug(form.slug || cleanName);
+    if (!cleanSlug) {
+      nextErrors.slug = 'SEO slug is required.';
+    } else if (!/^[a-z0-9-]+$/.test(cleanSlug)) {
+      nextErrors.slug = 'Slug may only contain lowercase letters, numbers, and hyphens.';
+    } else {
+      const dupSlug = items.some(
+        (it) =>
+          (it.slug || '').toLowerCase() === cleanSlug &&
+          (!editingItem || it.id !== editingItem.id)
+      );
+      if (dupSlug) {
+        nextErrors.slug = 'A vehicle type with this SEO slug already exists.';
+      }
+    }
+
     if (form.default_capacity.trim().length > 50) {
       nextErrors.default_capacity = 'Default capacity must not exceed 50 characters.';
     }
@@ -202,6 +235,7 @@ export function AdminVehicleTypes() {
     try {
       const payload = {
         name: form.name.trim(),
+        slug: makeVehicleSlug(form.slug || form.name),
         default_capacity: form.default_capacity.trim() || null,
         description: form.description.trim() || null,
         image: form.image || null,
@@ -373,7 +407,12 @@ export function AdminVehicleTypes() {
                                 <Tags className="h-4 w-4" />
                               </div>
                             )}
-                            <span className="font-medium text-[#111111]">{item.name}</span>
+                            <div>
+                              <span className="block font-medium text-[#111111]">{item.name}</span>
+                              {item.slug && (
+                                <span className="font-mono text-[11px] text-gray-400">/{item.slug}</span>
+                              )}
+                            </div>
                           </div>
                         </td>
                         <td className="px-4 py-3.5 text-xs font-normal text-gray-600">
@@ -553,6 +592,16 @@ export function AdminVehicleTypes() {
             onChange={(e) => updateFormField('name', e.target.value)}
             error={formErrors.name}
             maxLength={80}
+          />
+
+          <InputField
+            id="vt-slug"
+            label="SEO Slug *"
+            placeholder="e.g. tempo-traveller"
+            value={form.slug}
+            onChange={(e) => updateFormField('slug', makeVehicleSlug(e.target.value))}
+            error={formErrors.slug}
+            maxLength={120}
           />
 
           <InputField

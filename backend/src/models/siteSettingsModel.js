@@ -13,7 +13,6 @@ const TEXT_FIELDS = [
   'facebook_url',
   'twitter_url',
   'instagram_url',
-  'linkedin_url',
   'youtube_url',
   'contact_email',
   'contact_phone',

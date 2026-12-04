@@ -7,7 +7,7 @@ import { ReviewPopup } from '../common/ReviewPopup';
 
 export function PageContainer({
   children,
-  mobileMode = 'title',
+  mobileMode = 'home',
   title = '',
   darkHeader = false,
   showBack = true,

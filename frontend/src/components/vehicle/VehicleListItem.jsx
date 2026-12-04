@@ -2,7 +2,7 @@ import { MapPin, Phone, Truck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { localizeDynamicText, translateVehicleType } from '../../i18n/i18n';
-import { resolveCallSourceLabel, trackCallNowClick } from '../../services/vehicleService';
+import { getVehicleDetailPath, resolveCallSourceLabel, trackCallNowClick } from '../../services/vehicleService';
 import { formatPhoneLink, getFallbackVehicleImage } from '../../utils/formatters';
 import { RatingStars } from '../common/RatingStars';
 
@@ -11,7 +11,7 @@ export function VehicleListItem({ vehicle }) {
   const lang = i18n.language;
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const goToDetails = () => navigate(`/tempo/${vehicle.id}`);
+  const goToDetails = () => navigate(getVehicleDetailPath(vehicle));
   const fallbackSrc = getFallbackVehicleImage(vehicle.vehicleType || vehicle.vehicleName);
 
   return (

@@ -28,7 +28,6 @@ const DEFAULT_FORM = {
   facebook_url: '',
   twitter_url: '',
   instagram_url: '',
-  linkedin_url: '',
   youtube_url: '',
   contact_email: '',
   contact_phone: '',
@@ -141,7 +140,6 @@ export function AdminSettings() {
           facebook_url: s.facebook_url || '',
           twitter_url: s.twitter_url || '',
           instagram_url: s.instagram_url || '',
-          linkedin_url: s.linkedin_url || '',
           youtube_url: s.youtube_url || '',
           contact_email: s.contact_email || '',
           contact_phone: s.contact_phone || '',
@@ -380,7 +378,6 @@ export function AdminSettings() {
                   { key: 'facebook_url', label: 'Facebook URL', placeholder: 'https://www.facebook.com/happytraveller' },
                   { key: 'twitter_url', label: 'Twitter (X) URL', placeholder: 'https://x.com/happytraveller' },
                   { key: 'instagram_url', label: 'Instagram URL', placeholder: 'https://www.instagram.com/happytraveller' },
-                  { key: 'linkedin_url', label: 'LinkedIn URL', placeholder: 'https://www.linkedin.com/company/happytraveller' },
                   { key: 'youtube_url', label: 'YouTube URL', placeholder: 'https://www.youtube.com/@happytraveller' },
                 ].map((item) => (
                   <div key={item.key} className="space-y-1.5">

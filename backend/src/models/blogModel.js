@@ -236,6 +236,7 @@ async function fetchRelatedTempos(limit = 3) {
        v.id,
        v.merchant_id,
        v.vehicle_name,
+       v.slug,
        v.vehicle_capacity,
        v.description,
        v.vehicle_photos,

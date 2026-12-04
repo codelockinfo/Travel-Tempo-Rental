@@ -5,6 +5,36 @@ const { findOrCreateVehicleType } = require('./vehicleTypeModel');
 
 const UPLOADS_VEHICLES_DIR = path.resolve(__dirname, '../../uploads/vehicles');
 
+function slugifyText(value = '') {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 180);
+}
+
+async function generateUniqueVehicleSlug(vehicleName, city, excludeId = null) {
+  const baseParts = [slugifyText(vehicleName || 'tempo'), slugifyText(city || 'surat')].filter(Boolean);
+  const baseSlug = baseParts.join('-').slice(0, 200) || 'tempo';
+
+  let candidate = baseSlug;
+  let counter = 2;
+  // eslint-disable-next-line no-constant-condition
+  while (true) {
+    const [rows] = await pool.query(
+      excludeId
+        ? 'SELECT id FROM vehicles WHERE slug = ? AND id <> ? LIMIT 1'
+        : 'SELECT id FROM vehicles WHERE slug = ? LIMIT 1',
+      excludeId ? [candidate, Number(excludeId)] : [candidate]
+    );
+    if (!rows[0]) return candidate;
+    candidate = `${baseSlug}-${counter}`;
+    counter += 1;
+  }
+}
+
 function normalizeAvailableFor(input) {
   let list = [];
   if (Array.isArray(input)) {
@@ -96,6 +126,7 @@ async function listPublicVehicles({ search = '', city = '', area = '', vehicleTy
        v.id,
        v.merchant_id,
        v.vehicle_name,
+       v.slug,
        v.vehicle_capacity,
        v.description,
        v.available_for,
@@ -200,22 +231,25 @@ async function createVehicle(merchantId, payload) {
   );
   const vehicleName =
     (payload.vehicle_name || '').trim() || (matchedType ? matchedType.name : rawTypeOrName);
+  const cityName = (payload.city || 'Surat').trim();
+  const vehicleSlug = await generateUniqueVehicleSlug(vehicleName, cityName);
 
   const [result] = await pool.query(
     `INSERT INTO vehicles (
-       merchant_id, vehicle_type_id, vehicle_name, vehicle_capacity,
+       merchant_id, vehicle_type_id, vehicle_name, slug, vehicle_capacity,
        description, available_for, vehicle_photos, city, area, address, latitude, longitude, status
      )
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
     [
       merchantId,
       matchedType ? matchedType.id : null,
       vehicleName,
+      vehicleSlug,
       payload.vehicle_capacity.trim(),
       payload.description ? payload.description.trim() : null,
       availableForList.length ? JSON.stringify(availableForList) : null,
       JSON.stringify(storedPhotos),
-      (payload.city || 'Surat').trim(),
+      cityName,
       payload.area ? payload.area.trim() : null,
       payload.address ? payload.address.trim() : null,
       payload.latitude ?? null,
@@ -228,13 +262,16 @@ async function createVehicle(merchantId, payload) {
 
 async function updateMerchantVehicle(id, merchantId, payload) {
   const [existingRows] = await pool.query(
-    'SELECT id FROM vehicles WHERE id = ? AND merchant_id = ? LIMIT 1',
+    'SELECT id, vehicle_name, city, slug FROM vehicles WHERE id = ? AND merchant_id = ? LIMIT 1',
     [id, merchantId]
   );
   if (!existingRows[0]) return null;
+  const existing = existingRows[0];
 
   const fields = [];
   const params = [];
+  let nextVehicleName = existing.vehicle_name;
+  let nextCity = existing.city;
 
   if (payload.vehicle_type !== undefined || payload.vehicle_name !== undefined) {
     const rawName = (payload.vehicle_name || payload.vehicle_type || '').trim();
@@ -242,9 +279,10 @@ async function updateMerchantVehicle(id, merchantId, payload) {
       rawName,
       payload.vehicle_capacity
     );
+    nextVehicleName = matchedType ? matchedType.name : rawName;
     fields.push('vehicle_name = ?', 'vehicle_type_id = ?');
     params.push(
-      matchedType ? matchedType.name : rawName,
+      nextVehicleName,
       matchedType ? matchedType.id : null
     );
   }
@@ -261,8 +299,19 @@ async function updateMerchantVehicle(id, merchantId, payload) {
     params.push(payload.area.trim());
   }
   if (payload.city !== undefined) {
+    nextCity = payload.city.trim();
     fields.push('city = ?');
-    params.push(payload.city.trim());
+    params.push(nextCity);
+  }
+  if (
+    !existing.slug ||
+    payload.vehicle_type !== undefined ||
+    payload.vehicle_name !== undefined ||
+    payload.city !== undefined
+  ) {
+    const updatedSlug = await generateUniqueVehicleSlug(nextVehicleName, nextCity, id);
+    fields.push('slug = ?');
+    params.push(updatedSlug);
   }
   if (payload.description !== undefined) {
     fields.push('description = ?');
@@ -310,6 +359,8 @@ async function deleteMerchantVehicle(id, merchantId) {
 }
 
 module.exports = {
+  slugifyText,
+  generateUniqueVehicleSlug,
   listPublicVehicles,
   getPublicVehicleById,
   listMerchantVehicles,

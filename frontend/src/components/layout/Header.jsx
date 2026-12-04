@@ -1,7 +1,7 @@
 import { DesktopNavigation } from './DesktopNavigation';
 import { MobileHeader } from './MobileHeader';
 
-export function Header({ mobileMode = 'title', title = '', dark = false, showBack = true, rightAction = null }) {
+export function Header({ mobileMode = 'home', title = '', dark = false, showBack = true, rightAction = null }) {
   return (
     <>
       <DesktopNavigation />

@@ -2,10 +2,12 @@ import { useState } from 'react';
 import {
   Bell,
   BookOpen,
+  Car,
   ChevronRight,
   FileText,
   Globe,
   Info,
+  KeyRound,
   LogOut,
   Phone,
   Shield,
@@ -14,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Button } from '../../components/common/Button';
+import { ChangePasswordModal } from '../../components/common/ChangePasswordModal';
 import { Modal } from '../../components/common/Modal';
 import { ProfileForm } from '../../components/forms/ProfileForm';
 import { PageContainer } from '../../components/layout/PageContainer';
@@ -41,6 +44,7 @@ export function Settings() {
   } = useAppContext();
 
   const [activeModal, setActiveModal] = useState(null);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
 
   const initials = userProfile.name
     .split(' ')
@@ -76,6 +80,34 @@ export function Settings() {
       )}
 
       <div className="overflow-hidden rounded-2xl border border-border-light bg-white">
+        {merchant && (
+          <>
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center justify-between border-0 border-b border-border-light bg-white px-4 py-3.5 text-left text-[13px] font-medium text-secondary"
+              onClick={() => navigate(ROUTES.MY_VEHICLES)}
+            >
+              <span className="flex items-center gap-3">
+                <Car size={18} />
+                <span>{t('navigation.myVehicles')}</span>
+              </span>
+              <ChevronRight size={16} className="text-muted" />
+            </button>
+
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center justify-between border-0 border-b border-border-light bg-white px-4 py-3.5 text-left text-[13px] font-medium text-secondary"
+              onClick={() => setChangePasswordOpen(true)}
+            >
+              <span className="flex items-center gap-3">
+                <KeyRound size={18} />
+                <span>{t('navigation.changePassword')}</span>
+              </span>
+              <ChevronRight size={16} className="text-muted" />
+            </button>
+          </>
+        )}
+
         <button
           type="button"
           className="flex w-full cursor-pointer items-center justify-between border-0 border-b border-border-light bg-white px-4 py-3.5 text-left text-[13px] font-medium text-secondary"
@@ -248,7 +280,7 @@ export function Settings() {
       >
         <p className="mb-4 text-sm text-gray-700">
           {t('settings.logoutConfirm', {
-            defaultValue: 'Are you sure you want to logout from TempoWala?',
+            defaultValue: 'Are you sure you want to logout from {{siteName}}?',
           })}
         </p>
         <div className="flex gap-2.5">
@@ -267,6 +299,11 @@ export function Settings() {
           </Button>
         </div>
       </Modal>
+
+      <ChangePasswordModal
+        isOpen={changePasswordOpen}
+        onClose={() => setChangePasswordOpen(false)}
+      />
     </PageContainer>
   );
 }

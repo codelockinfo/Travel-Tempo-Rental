@@ -1030,11 +1030,20 @@ export function Home() {
                         return (
                           <article
                             key={`${row.keyPrefix}-${review.id}-${idx}`}
-                            onClick={() =>
-                              review.vehicleId
-                                ? navigate(`/tempo/${review.vehicleId}`)
-                                : openReviewPopup()
-                            }
+                            onClick={() => {
+                              if (!review.vehicleId) {
+                                openReviewPopup();
+                                return;
+                              }
+                              const matched = vehicles.find(
+                                (item) => String(item.id) === String(review.vehicleId)
+                              );
+                              navigate(
+                                matched?.slug
+                                  ? `/${matched.slug}`
+                                  : `/tempo/${review.vehicleId}`
+                              );
+                            }}
                             className="flex w-[330px] shrink-0 cursor-pointer flex-col justify-between rounded-2xl border border-border-light bg-white p-5 shadow-sm transition-all duration-300 hover:border-primary hover:shadow-md xl:w-[360px]"
                           >
                             <div>

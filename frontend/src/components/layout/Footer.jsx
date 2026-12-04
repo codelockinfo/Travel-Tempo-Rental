@@ -4,7 +4,6 @@ import {
   ArrowUp,
   Facebook,
   Instagram,
-  Linkedin,
   Mail,
   MapPin,
   Phone,
@@ -18,6 +17,7 @@ import { APP_CONFIG } from '../../constants/appConfig';
 import { SURAT_AREAS } from '../../constants/mockData';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
+import { ExploreOptionsFooter } from './ExploreOptionsFooter';
 import { localizeDynamicText, translateVehicleType } from '../../i18n/i18n';
 import { formatPhoneLink } from '../../utils/formatters';
 
@@ -45,7 +45,6 @@ export function Footer() {
     { key: 'facebook_url', label: 'Facebook', url: siteSettings?.facebook_url, icon: Facebook },
     { key: 'twitter_url', label: 'Twitter (X)', url: siteSettings?.twitter_url, icon: Twitter },
     { key: 'instagram_url', label: 'Instagram', url: siteSettings?.instagram_url, icon: Instagram },
-    { key: 'linkedin_url', label: 'LinkedIn', url: siteSettings?.linkedin_url, icon: Linkedin },
     { key: 'youtube_url', label: 'YouTube', url: siteSettings?.youtube_url, icon: Youtube },
   ].filter((item) => Boolean(item.url && item.url.trim()));
 
@@ -133,7 +132,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     aria-label={label}
                     title={label}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-300 transition hover:border-primary hover:bg-primary hover:text-secondary"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-primary bg-primary text-secondary transition hover:border-primary hover:bg-transparent hover:text-primary"
                   >
                     <SocialIcon size={15} />
                   </a>
@@ -285,6 +284,9 @@ export function Footer() {
             </div>
           </div>
         </div>
+
+        <ExploreOptionsFooter onNavigate={scrollToTop} />
+
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs text-gray-400">
           <div className="flex flex-wrap items-center gap-3">
             <span>
