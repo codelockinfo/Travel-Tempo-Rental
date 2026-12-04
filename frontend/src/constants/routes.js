@@ -4,8 +4,6 @@ export const ROUTES = {
   TEMPO_DETAILS: '/tempo/:id',
   ADD_TEMPO: '/add-tempo',
   MY_VEHICLES: '/my-vehicles',
-  REVIEWS: '/reviews',
-  ADD_REVIEW: '/tempo/:id/review',
   SETTINGS: '/settings',
   PRIVACY_POLICY: '/privacy-policy',
   TERMS_CONDITIONS: '/terms-and-conditions',
@@ -18,5 +16,6 @@ export const ROUTES = {
   ADMIN_MERCHANT_DETAIL: '/admin/merchants/:id',
   ADMIN_VEHICLE_TYPES: '/admin/vehicle-types',
   ADMIN_INQUIRIES: '/admin/inquiries',
+  ADMIN_REVIEWS: '/admin/reviews',
   ADMIN_SETTINGS: '/admin/settings',
 };

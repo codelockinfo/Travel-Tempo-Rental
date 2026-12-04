@@ -87,13 +87,18 @@ CREATE TABLE IF NOT EXISTS reviews (
   vehicle_id INT UNSIGNED NOT NULL,
   reviewer_name VARCHAR(120) NOT NULL DEFAULT 'Guest',
   reviewer_mobile VARCHAR(20) DEFAULT NULL,
+  reviewer_email VARCHAR(150) DEFAULT NULL,
+  reviewer_city VARCHAR(100) DEFAULT NULL,
   rating TINYINT UNSIGNED NOT NULL,
   review_text TEXT DEFAULT NULL,
   review_image VARCHAR(255) DEFAULT NULL,
+  review_images JSON DEFAULT NULL,
+  status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   INDEX idx_reviews_vehicle (vehicle_id),
   INDEX idx_reviews_rating (rating),
+  INDEX idx_reviews_status (status),
   CONSTRAINT fk_reviews_vehicle
     FOREIGN KEY (vehicle_id) REFERENCES vehicles(id)
     ON DELETE CASCADE

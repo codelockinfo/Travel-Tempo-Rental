@@ -87,7 +87,7 @@ async function listPublicVehicles({ search = '', city = '', area = '', vehicleTy
        ROUND(AVG(r.rating), 1) AS avg_rating
      FROM vehicles v
      INNER JOIN merchants m ON m.id = v.merchant_id
-     LEFT JOIN reviews r ON r.vehicle_id = v.id
+     LEFT JOIN reviews r ON r.vehicle_id = v.id AND r.status = 'approved'
      ${whereClause}
      GROUP BY v.id
      ORDER BY v.created_at DESC, v.id DESC
@@ -119,7 +119,7 @@ async function getPublicVehicleById(id) {
        ROUND(AVG(r.rating), 1) AS avg_rating
      FROM vehicles v
      INNER JOIN merchants m ON m.id = v.merchant_id
-     LEFT JOIN reviews r ON r.vehicle_id = v.id
+     LEFT JOIN reviews r ON r.vehicle_id = v.id AND r.status = 'approved'
      WHERE v.id = ?
        AND m.status = 'active'
        AND v.status = 'active'
@@ -149,7 +149,7 @@ async function listMerchantVehicles(merchantId) {
        ROUND(AVG(r.rating), 1) AS avg_rating
      FROM vehicles v
      INNER JOIN merchants m ON m.id = v.merchant_id
-     LEFT JOIN reviews r ON r.vehicle_id = v.id
+     LEFT JOIN reviews r ON r.vehicle_id = v.id AND r.status = 'approved'
      WHERE v.merchant_id = ?
      GROUP BY v.id
      ORDER BY v.created_at DESC, v.id DESC`,
@@ -178,9 +178,10 @@ async function createVehicle(merchantId, payload) {
        merchant_id, vehicle_type_id, vehicle_name, vehicle_capacity,
        description, vehicle_photos, city, area, address, latitude, longitude, status
      )
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
     [
       merchantId,
+      matchedType ? matchedType.id : null,
       vehicleName,
       payload.vehicle_capacity.trim(),
       payload.description ? payload.description.trim() : null,

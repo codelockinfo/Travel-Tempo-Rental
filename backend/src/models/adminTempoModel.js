@@ -17,7 +17,7 @@ async function getTempoById(id) {
        ROUND(AVG(r.rating), 1) AS avg_rating
      FROM vehicles v
      INNER JOIN merchants m ON m.id = v.merchant_id
-     LEFT JOIN reviews r ON r.vehicle_id = v.id
+     LEFT JOIN reviews r ON r.vehicle_id = v.id AND r.status = 'approved'
      WHERE v.id = ?
      GROUP BY v.id
      LIMIT 1`,

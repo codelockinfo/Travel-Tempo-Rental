@@ -110,7 +110,7 @@ async function getMerchantById(id) {
        COUNT(r.id) AS review_count,
        ROUND(AVG(r.rating), 1) AS avg_rating
      FROM vehicles v
-     LEFT JOIN reviews r ON r.vehicle_id = v.id
+     LEFT JOIN reviews r ON r.vehicle_id = v.id AND r.status = 'approved'
      WHERE v.merchant_id = ?
      GROUP BY v.id
      ORDER BY v.created_at DESC, v.id DESC`,

@@ -9,6 +9,7 @@ import {
   MessageSquare,
   Settings,
   Shield,
+  Star,
   Tags,
   Truck,
   Users,
@@ -33,6 +34,7 @@ const ADMIN_NAV_ITEMS = [
   { to: ROUTES.ADMIN_MERCHANTS, label: 'Merchant', icon: Users },
   { to: ROUTES.ADMIN_VEHICLE_TYPES, label: 'Vehicle Types', icon: Tags },
   { to: ROUTES.ADMIN_INQUIRIES, label: 'Inquiries', icon: MessageSquare },
+  { to: ROUTES.ADMIN_REVIEWS, label: 'Reviews', icon: Star },
   { to: ROUTES.ADMIN_SETTINGS, label: 'Settings', icon: Settings },
 ];
 
@@ -288,6 +290,7 @@ export function AdminLayout({ title, subtitle, actions, children }) {
                       ) : (
                         notifications.map((item) => {
                           const isMerchant = item.type === 'merchant_joined';
+                          const isReview = item.type === 'new_review';
                           return (
                             <button
                               key={item.id}
@@ -301,11 +304,15 @@ export function AdminLayout({ title, subtitle, actions, children }) {
                                 className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
                                   isMerchant
                                     ? 'bg-emerald-50 text-emerald-600'
+                                    : isReview
+                                    ? 'bg-amber-50 text-amber-600'
                                     : 'bg-blue-50 text-blue-600'
                                 }`}
                               >
                                 {isMerchant ? (
                                   <Users className="h-4 w-4" />
+                                ) : isReview ? (
+                                  <Star className="h-4 w-4" />
                                 ) : (
                                   <MessageSquare className="h-4 w-4" />
                                 )}

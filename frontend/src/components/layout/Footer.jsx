@@ -162,11 +162,6 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to={ROUTES.REVIEWS} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
-                  Customer Reviews
-                </Link>
-              </li>
-              <li>
                 <Link to={ROUTES.MY_VEHICLES} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
                   My Vehicles
                 </Link>

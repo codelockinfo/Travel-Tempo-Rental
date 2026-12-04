@@ -64,7 +64,7 @@ const HOW_IT_WORKS_STEPS = [
     description:
       'Review real vehicle photos, load or seating capacity, distance, and local customer reviews.',
     actionLabel: 'Read Customer Reviews',
-    route: ROUTES.REVIEWS,
+    scrollTo: 'home-reviews-section',
   },
   {
     step: '03',
@@ -90,9 +90,11 @@ export function Home() {
     googleStatus,
     vehiclesLoading,
     reviews,
+    refreshReviews,
     filters,
     setFilters,
     requireMerchantAuth,
+    openReviewPopup,
   } = useAppContext();
 
   const locationTitle = selectedLocation.city || selectedCity;
@@ -101,6 +103,10 @@ export function Home() {
   const vehiclesSectionRef = useRef(null);
 
   const searchQuery = (filters?.query || '').trim().toLowerCase();
+
+  useEffect(() => {
+    refreshReviews();
+  }, [refreshReviews]);
 
   useEffect(() => {
     if (searchQuery && vehiclesSectionRef.current) {
@@ -616,7 +622,15 @@ export function Home() {
 
                   <button
                     type="button"
-                    onClick={() => navigate(item.route)}
+                    onClick={() => {
+                      if (item.scrollTo) {
+                        document
+                          .getElementById(item.scrollTo)
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      } else if (item.route) {
+                        navigate(item.route);
+                      }
+                    }}
                     className={`mt-5 inline-flex w-fit cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-xs font-bold transition ${
                       isHighlight
                         ? 'text-primary hover:underline'
@@ -780,7 +794,7 @@ export function Home() {
         </section>
 
         {/* Customer Reviews & Ratings Showcase */}
-        <section className="py-14">
+        <section id="home-reviews-section" className="py-14">
           <div className="mb-9 text-center">
             <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary-hover">
               Straight From Our Customers
@@ -877,7 +891,7 @@ export function Home() {
                   size="lg"
                   fullWidth
                   icon={<Pencil size={15} />}
-                  onClick={() => navigate(ROUTES.REVIEWS)}
+                  onClick={() => openReviewPopup()}
                 >
                   Write a Review →
                 </Button>
@@ -895,7 +909,7 @@ export function Home() {
                   Completed a tempo trip in Surat? Be the first to share your experience.
                 </p>
                 <div className="mt-4">
-                  <Button variant="primary" size="md" onClick={() => navigate(ROUTES.REVIEWS)}>
+                  <Button variant="primary" size="md" onClick={() => openReviewPopup()}>
                     Write a Review
                   </Button>
                 </div>
@@ -929,7 +943,7 @@ export function Home() {
                             onClick={() =>
                               review.vehicleId
                                 ? navigate(`/tempo/${review.vehicleId}`)
-                                : navigate(ROUTES.REVIEWS)
+                                : openReviewPopup()
                             }
                             className="flex w-[330px] shrink-0 cursor-pointer flex-col justify-between rounded-2xl border border-border-light bg-white p-5 shadow-sm transition-all duration-300 hover:border-primary hover:shadow-md xl:w-[360px]"
                           >
@@ -944,7 +958,7 @@ export function Home() {
                                       {review.reviewerName}
                                     </div>
                                     <div className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
-                                      {APP_CONFIG.defaultCity}
+                                      {review.city || APP_CONFIG.defaultCity}
                                     </div>
                                   </div>
                                 </div>
