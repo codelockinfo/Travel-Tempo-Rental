@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { Star } from 'lucide-react';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
@@ -10,6 +11,7 @@ import { PageContainer } from '../../components/layout/PageContainer';
 import { useAppContext } from '../../context/AppContext';
 
 export function Reviews() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const { vehicles, reviews, addReview } = useAppContext();
   const [selectedVehicleId, setSelectedVehicleId] = useState(
@@ -31,8 +33,8 @@ export function Reviews() {
   };
 
   return (
-    <PageContainer title="Add Review">
-      <Breadcrumb items={[{ label: 'Reviews' }]} />
+    <PageContainer title={t('reviews.addReview')}>
+      <Breadcrumb items={[{ label: t('navigation.reviews') }]} />
 
       {selectedVehicle && (
         <div className="mb-3.5 flex items-center gap-3 rounded-2xl border border-border-light bg-white px-3 py-2.5 shadow-sm">
@@ -61,7 +63,7 @@ export function Reviews() {
         {!id && (
           <Select
             id="reviewVehicle"
-            label="Select Tempo"
+            label={t('reviews.selectTempo')}
             value={selectedVehicleId}
             options={vehicles.map((v) => ({
               value: v.id,
@@ -73,14 +75,14 @@ export function Reviews() {
 
         {submittedNotice && (
           <div className="mb-3 rounded-xl bg-green-100 px-3.5 py-2.5 text-[13px] font-semibold text-green-800">
-            Thank you! Your review has been added.
+            {t('reviews.thankYou')}
           </div>
         )}
 
         <ReviewForm onSubmit={handleReviewSubmit} />
       </div>
 
-      <SectionHeading title={`Customer Reviews (${reviews.length})`} />
+      <SectionHeading title={t('reviews.allReviews', { count: reviews.length })} />
       <div className="flex flex-col gap-3">
         {reviews.map((review) => {
           const vehicle = vehicles.find((v) => v.id === review.vehicleId);

@@ -1,27 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { Phone } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { VEHICLE_IMAGES } from '../../constants/images';
 import { formatPhoneLink } from '../../utils/formatters';
 import { Button } from '../common/Button';
-
 const HERO_SLIDES = [
   {
     id: 1,
-    title: 'Need a Tempo? Find Nearby!',
+    titleKey: 'home.heroSlides.s1Title',
     phone: '+91 98765 43210',
     image: VEHICLE_IMAGES.mini,
     alt: 'Mini Tempo Rental in Surat',
   },
   {
     id: 2,
-    title: 'Group Trip? Book a Traveller!',
+    titleKey: 'home.heroSlides.s2Title',
     phone: '+91 98245 77661',
     image: VEHICLE_IMAGES.traveller,
     alt: 'Force Tempo Traveller in Surat',
   },
   {
     id: 3,
-    title: 'Shifting Goods? Fast & Safe!',
+    titleKey: 'home.heroSlides.s3Title',
     phone: '+91 98791 44556',
     image: VEHICLE_IMAGES.pickup,
     alt: 'Commercial Pickup Tempo in Surat',
@@ -29,6 +29,7 @@ const HERO_SLIDES = [
 ];
 
 export function HeroSlider() {
+  const { t } = useTranslation();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef(0);
@@ -80,11 +81,11 @@ export function HeroSlider() {
           <div key={slide.id} className="flex min-w-full items-center justify-between gap-2.5 px-3.5">
             <div className="min-w-0 flex-1">
               <h1 className="mb-3 text-[16px] min-[360px]:text-[19px] font-bold leading-snug text-white">
-                {slide.title}
+                {t(slide.titleKey)}
               </h1>
               <a href={formatPhoneLink(slide.phone)} className="inline-block">
                 <Button variant="primary" size="sm" icon={<Phone size={14} />}>
-                  Call Now
+                  {t('common.callNow')}
                 </Button>
               </a>
             </div>

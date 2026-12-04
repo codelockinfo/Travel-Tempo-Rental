@@ -1,7 +1,9 @@
 import { ChevronDown, MapPin } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAppContext } from '../../context/AppContext';
 
 export function LocationSelector({ lightText = true, bordered = false }) {
+  const { t } = useTranslation();
   const { selectedCity, setIsLocationPopupOpen } = useAppContext();
 
   return (
@@ -13,7 +15,7 @@ export function LocationSelector({ lightText = true, bordered = false }) {
           : 'border-0 bg-transparent py-1'
       } ${lightText ? 'text-white' : 'text-secondary'}`}
       onClick={() => setIsLocationPopupOpen(true)}
-      aria-label="Select Location"
+      aria-label={t('navigation.selectLocation')}
     >
       <MapPin size={16} className="shrink-0 text-primary" />
       <span className="truncate">{selectedCity}</span>

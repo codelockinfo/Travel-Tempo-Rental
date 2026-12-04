@@ -1,13 +1,16 @@
 import { useRef } from 'react';
 import { Camera, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export function ImageUploader({
   images = [],
   onChange,
   maxFiles = 5,
-  label = 'Upload Tempo Photo (JPG, PNG)',
+  label,
 }) {
+  const { t } = useTranslation();
   const inputRef = useRef(null);
+  const resolvedLabel = label || t('addTempo.uploadPhotoLabel');
 
   const handleFiles = (e) => {
     const files = Array.from(e.target.files || []);
@@ -50,9 +53,9 @@ export function ImageUploader({
           onChange={handleFiles}
         />
         <Camera size={22} className="mx-auto mb-1.5 text-secondary" />
-        <div className="text-[13px] font-semibold text-secondary">{label}</div>
+        <div className="text-[13px] font-semibold text-secondary">{resolvedLabel}</div>
         <div className="mt-0.5 text-[11px] text-muted">
-          {images.length}/{maxFiles} photos selected
+          {t('addTempo.photosSelected', { count: images.length, max: maxFiles })}
         </div>
       </div>
 

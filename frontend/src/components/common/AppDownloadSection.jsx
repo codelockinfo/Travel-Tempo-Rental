@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   CheckCircle2,
   MapPin,
@@ -109,6 +110,7 @@ function PhoneStatusBar({ dark = false }) {
  * two clean flat crossed tall slim smartphones (Light + Dark screens).
  */
 export function AppDownloadSection({ city = APP_CONFIG.defaultCity }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [storeNotice, setStoreNotice] = useState('');
 
@@ -127,11 +129,11 @@ export function AppDownloadSection({ city = APP_CONFIG.defaultCity }) {
         {/* Left: Copy + Highlighted Store Buttons */}
         <div>
           <h2 className="text-[28px] font-bold leading-tight tracking-tight text-secondary xl:text-[32px]">
-            Get the <span className="text-primary-hover">{APP_CONFIG.appName}</span> App
+            {t('home.appSectionTitle')}
           </h2>
 
           <p className="mt-3 max-w-[475px] text-sm leading-relaxed text-muted">
-            Find nearby Mini Tempos, Tata Ace, pickup trucks, and Tempo Travellers across {city} in seconds — with direct owner calling and 0% brokerage.
+            {t('home.appSectionDesc', { city })}
           </p>
 
           {/* Highlighted App Store & Play Store Buttons */}
@@ -148,20 +150,20 @@ export function AppDownloadSection({ city = APP_CONFIG.defaultCity }) {
                 onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
                 className="shrink-0 cursor-pointer rounded-full bg-secondary px-3.5 py-1 text-[11px] font-bold text-white transition hover:bg-primary hover:text-secondary"
               >
-                Browse Now
+                {t('home.step1Action')}
               </button>
             </div>
           )}
 
           <div className="mt-6 flex flex-wrap items-center gap-6 border-t border-border-light/80 pt-4 text-xs font-semibold text-secondary">
             <span className="inline-flex items-center gap-1.5">
-              <Star size={14} fill="#FFB900" color="#FFB900" /> 4.9 Rated Experience
+              <Star size={14} fill="#FFB900" color="#FFB900" /> 4.9★
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 size={14} className="text-primary-hover" /> 0% Brokerage
+              <CheckCircle2 size={14} className="text-primary-hover" /> {t('common.zeroBrokerage')}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 size={14} className="text-primary-hover" /> Direct Owner Calls
+              <CheckCircle2 size={14} className="text-primary-hover" /> {t('common.directCall')}
             </span>
           </div>
         </div>

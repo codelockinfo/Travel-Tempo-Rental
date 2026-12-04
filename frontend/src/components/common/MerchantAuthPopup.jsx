@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { KeyRound, Lock, Mail, MapPin, Phone, ShieldCheck, User, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../../context/AppContext';
 import {
@@ -13,6 +14,7 @@ import { Button } from './Button';
 import { Input } from './Input';
 
 export function MerchantAuthPopup() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { isAuthPopupOpen, setIsAuthPopupOpen, setPendingAuthRoute, completeMerchantAuth } =
     useAppContext();
@@ -66,7 +68,7 @@ export function MerchantAuthPopup() {
     e.preventDefault();
     setError('');
     if (!loginForm.identifier.trim() || !loginForm.password) {
-      setError('Please enter your mobile number/email and password.');
+      setError(t('validation.loginRequiredFields'));
       return;
     }
 
@@ -76,7 +78,7 @@ export function MerchantAuthPopup() {
       await completeMerchantAuth(res.data, navigate);
       setLoginForm({ identifier: '', password: '' });
     } catch (err) {
-      setError(err.message || 'Login failed');
+      setError(err.message || t('messages.loginFailed'));
     } finally {
       setLoading(false);
     }
@@ -86,15 +88,15 @@ export function MerchantAuthPopup() {
     e.preventDefault();
     setError('');
     if (!registerForm.name.trim()) {
-      setError('Owner / Merchant name is required.');
+      setError(t('validation.merchantNameRequired'));
       return;
     }
     if (!registerForm.mobile_number.trim() || registerForm.mobile_number.replace(/\D/g, '').length < 10) {
-      setError('Valid 10-digit mobile number is required.');
+      setError(t('validation.mobileRequired'));
       return;
     }
     if (!registerForm.password || registerForm.password.length < 6) {
-      setError('Password must be at least 6 characters.');
+      setError(t('validation.passwordMinLength'));
       return;
     }
 
@@ -104,7 +106,7 @@ export function MerchantAuthPopup() {
       await completeMerchantAuth(res.data, navigate);
       setRegisterForm({ name: '', mobile_number: '', email: '', address: '', password: '' });
     } catch (err) {
-      setError(err.message || 'Registration failed');
+      setError(err.message || t('messages.registerFailed'));
     } finally {
       setLoading(false);
     }
@@ -115,7 +117,7 @@ export function MerchantAuthPopup() {
     setError('');
     setSuccessMsg('');
     if (!forgotForm.identifier.trim()) {
-      setError('Please enter your registered email or mobile number.');
+      setError(t('validation.identifierRequired'));
       return;
     }
 
@@ -130,11 +132,11 @@ export function MerchantAuthPopup() {
       setForgotStep('otp');
       setSuccessMsg(
         data.testOtp
-          ? `OTP generated for ${data.email} (Test OTP: ${data.testOtp})`
-          : `OTP sent to ${data.email}. Please check your inbox.`
+          ? t('messages.otpGeneratedTest', { email: data.email, otp: data.testOtp })
+          : t('messages.otpSentInbox', { email: data.email })
       );
     } catch (err) {
-      setError(err.message || 'Failed to send OTP');
+      setError(err.message || t('messages.sendOtpFailed'));
     } finally {
       setLoading(false);
     }
@@ -146,7 +148,7 @@ export function MerchantAuthPopup() {
     setSuccessMsg('');
 
     if (!forgotForm.otp.trim()) {
-      setError('Please enter the 6-digit OTP.');
+      setError(t('validation.otpRequired'));
       return;
     }
 
@@ -157,9 +159,9 @@ export function MerchantAuthPopup() {
         otp: forgotForm.otp.trim(),
       });
       setForgotStep('reset');
-      setSuccessMsg('OTP verified! Now enter your new password.');
+      setSuccessMsg(t('messages.otpVerified'));
     } catch (err) {
-      setError(err.message || 'Invalid OTP');
+      setError(err.message || t('messages.invalidOtp'));
     } finally {
       setLoading(false);
     }
@@ -171,11 +173,11 @@ export function MerchantAuthPopup() {
     setSuccessMsg('');
 
     if (!forgotForm.new_password || forgotForm.new_password.length < 6) {
-      setError('New password must be at least 6 characters.');
+      setError(t('validation.newPasswordMinLength'));
       return;
     }
     if (forgotForm.new_password !== forgotForm.confirm_password) {
-      setError('Passwords do not match.');
+      setError(t('validation.passwordsMismatch'));
       return;
     }
 
@@ -193,7 +195,7 @@ export function MerchantAuthPopup() {
       setForgotForm({ identifier: '', otp: '', new_password: '', confirm_password: '' });
       setForgotMeta({ email: '', testOtp: '' });
     } catch (err) {
-      setError(err.message || 'Failed to reset password');
+      setError(err.message || t('messages.resetPasswordFailed'));
     } finally {
       setLoading(false);
     }
@@ -215,27 +217,27 @@ export function MerchantAuthPopup() {
           <div>
             <h2 id="merchant-auth-title" className="text-lg font-bold text-secondary">
               {mode === 'login'
-                ? 'Login'
+                ? t('auth.loginTitle')
                 : mode === 'register'
-                ? 'Merchant Register'
-                : 'Forgot Password'}
+                ? t('auth.registerTitle')
+                : t('auth.forgotTitle')}
             </h2>
             <p className="text-xs text-muted">
               {mode === 'login'
-                ? 'Login to add & manage your tempo'
+                ? t('auth.loginSubtitle')
                 : mode === 'register'
-                ? 'Create a merchant account to list your tempo'
+                ? t('auth.registerSubtitle')
                 : forgotStep === 'request'
-                ? 'Enter your registered email or mobile to receive an OTP'
+                ? t('auth.forgotStep1Subtitle')
                 : forgotStep === 'otp'
-                ? `Enter the OTP sent to ${forgotMeta.email || 'your email'}`
-                : 'Create a new password for your account'}
+                ? t('auth.forgotStep2Subtitle', { email: forgotMeta.email || '' })
+                : t('auth.forgotStep3Subtitle')}
             </p>
           </div>
           <button
             type="button"
             onClick={closePopup}
-            aria-label="Close popup"
+            aria-label={t('common.close')}
             className="inline-flex cursor-pointer items-center justify-center rounded-full border-0 bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200"
           >
             <X size={18} />
@@ -258,7 +260,7 @@ export function MerchantAuthPopup() {
           <form key="login-form" onSubmit={handleLoginSubmit}>
             <Input
               id="merchantLoginIdentifier"
-              placeholder="Mobile Number or Email"
+              placeholder={t('auth.identifierPlaceholder')}
               icon={<Phone size={16} />}
               value={loginForm.identifier}
               onChange={(e) => setLoginForm((p) => ({ ...p, identifier: e.target.value }))}
@@ -266,7 +268,7 @@ export function MerchantAuthPopup() {
             <Input
               id="merchantLoginPassword"
               type="password"
-              placeholder="Password"
+              placeholder={t('auth.passwordPlaceholder')}
               icon={<Lock size={16} />}
               value={loginForm.password}
               onChange={(e) => setLoginForm((p) => ({ ...p, password: e.target.value }))}
@@ -277,11 +279,11 @@ export function MerchantAuthPopup() {
                 onClick={openForgotMode}
                 className="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-secondary underline decoration-primary hover:text-primary"
               >
-                Forgot Password?
+                {t('auth.forgotPasswordLink')}
               </button>
             </div>
             <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
-              Login &amp; Continue
+              {t('auth.loginContinue')}
             </Button>
           </form>
         ) : mode === 'forgot' ? (
@@ -290,13 +292,13 @@ export function MerchantAuthPopup() {
               <Input
                 id="merchantForgotIdentifier"
                 name="forgot_identifier"
-                placeholder="Registered Email or Mobile Number"
+                placeholder={t('auth.forgotIdentifierPlaceholder')}
                 icon={<Mail size={16} />}
                 value={forgotForm.identifier}
                 onChange={(e) => setForgotForm((p) => ({ ...p, identifier: e.target.value }))}
               />
               <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
-                Send OTP
+                {t('auth.sendOtp')}
               </Button>
             </form>
           ) : forgotStep === 'otp' ? (
@@ -304,18 +306,18 @@ export function MerchantAuthPopup() {
               <Input
                 id="merchantForgotOtp"
                 name="otp"
-                label="Enter 6-Digit OTP"
+                label={t('auth.otpLabel')}
                 type="text"
                 inputMode="numeric"
                 maxLength={6}
                 autoComplete="one-time-code"
-                placeholder="Enter 6-digit OTP"
+                placeholder={t('auth.otpPlaceholder')}
                 icon={<ShieldCheck size={16} />}
                 value={forgotForm.otp}
                 onChange={(e) => setForgotForm((p) => ({ ...p, otp: e.target.value }))}
               />
               <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
-                Verify OTP
+                {t('auth.verifyOtp')}
               </Button>
               <div className="mt-2.5 flex justify-center">
                 <button
@@ -324,7 +326,7 @@ export function MerchantAuthPopup() {
                   disabled={loading}
                   className="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-muted underline hover:text-secondary"
                 >
-                  Resend OTP
+                  {t('auth.resendOtp')}
                 </button>
               </div>
             </form>
@@ -333,10 +335,10 @@ export function MerchantAuthPopup() {
               <Input
                 id="merchantForgotNewPassword"
                 name="new_password"
-                label="New Password"
+                label={t('auth.newPasswordLabel')}
                 type="password"
                 autoComplete="new-password"
-                placeholder="New Password (min 6 chars)"
+                placeholder={t('auth.newPasswordPlaceholder')}
                 icon={<KeyRound size={16} />}
                 value={forgotForm.new_password}
                 onChange={(e) => setForgotForm((p) => ({ ...p, new_password: e.target.value }))}
@@ -344,10 +346,10 @@ export function MerchantAuthPopup() {
               <Input
                 id="merchantForgotConfirmPassword"
                 name="confirm_password"
-                label="Confirm New Password"
+                label={t('auth.confirmPasswordLabel')}
                 type="password"
                 autoComplete="new-password"
-                placeholder="Confirm New Password"
+                placeholder={t('auth.confirmPasswordPlaceholder')}
                 icon={<Lock size={16} />}
                 value={forgotForm.confirm_password}
                 onChange={(e) =>
@@ -355,7 +357,7 @@ export function MerchantAuthPopup() {
                 }
               />
               <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
-                Reset Password
+                {t('auth.resetPassword')}
               </Button>
             </form>
           )
@@ -363,7 +365,7 @@ export function MerchantAuthPopup() {
           <form onSubmit={handleRegisterSubmit}>
             <Input
               id="merchantRegName"
-              placeholder="Owner / Merchant Name"
+              placeholder={t('auth.ownerNamePlaceholder')}
               icon={<User size={16} />}
               value={registerForm.name}
               onChange={(e) => setRegisterForm((p) => ({ ...p, name: e.target.value }))}
@@ -371,7 +373,7 @@ export function MerchantAuthPopup() {
             <Input
               id="merchantRegMobile"
               type="tel"
-              placeholder="Mobile Number (e.g. +91 98765 43210)"
+              placeholder={t('auth.mobilePlaceholder')}
               icon={<Phone size={16} />}
               value={registerForm.mobile_number}
               onChange={(e) => setRegisterForm((p) => ({ ...p, mobile_number: e.target.value }))}
@@ -379,14 +381,14 @@ export function MerchantAuthPopup() {
             <Input
               id="merchantRegEmail"
               type="email"
-              placeholder="Email (Optional)"
+              placeholder={t('auth.emailPlaceholder')}
               icon={<Mail size={16} />}
               value={registerForm.email}
               onChange={(e) => setRegisterForm((p) => ({ ...p, email: e.target.value }))}
             />
             <Input
               id="merchantRegAddress"
-              placeholder="Address (Area, Surat)"
+              placeholder={t('auth.addressPlaceholder')}
               icon={<MapPin size={16} />}
               value={registerForm.address}
               onChange={(e) => setRegisterForm((p) => ({ ...p, address: e.target.value }))}
@@ -394,22 +396,20 @@ export function MerchantAuthPopup() {
             <Input
               id="merchantRegPassword"
               type="password"
-              placeholder="Create Password (min 6 chars)"
+              placeholder={t('auth.createPasswordPlaceholder')}
               icon={<Lock size={16} />}
               value={registerForm.password}
               onChange={(e) => setRegisterForm((p) => ({ ...p, password: e.target.value }))}
             />
             <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
-              Register &amp; Continue
+              {t('auth.registerContinue')}
             </Button>
           </form>
         )}
-
-        {/* Bottom Login / Register Toggle */}
         <div className="mt-4 border-t border-border-light pt-3.5 text-center text-xs text-muted">
           {mode === 'login' ? (
             <span>
-              Don&apos;t have a merchant account?{' '}
+              {t('auth.noAccount')}{' '}
               <button
                 type="button"
                 onClick={() => {
@@ -418,12 +418,12 @@ export function MerchantAuthPopup() {
                 }}
                 className="cursor-pointer border-0 bg-transparent p-0 font-bold text-secondary underline hover:text-primary"
               >
-                Register New
+                {t('auth.registerNew')}
               </button>
             </span>
           ) : (
             <span>
-              {mode === 'forgot' ? 'Remembered your password? ' : 'Already have a merchant account? '}
+              {mode === 'forgot' ? `${t('auth.rememberedPassword')} ` : `${t('auth.haveAccount')} `}
               <button
                 type="button"
                 onClick={() => {
@@ -433,7 +433,7 @@ export function MerchantAuthPopup() {
                 }}
                 className="cursor-pointer border-0 bg-transparent p-0 font-bold text-secondary underline hover:text-primary"
               >
-                Back to Login
+                {t('auth.backToLogin')}
               </button>
             </span>
           )}

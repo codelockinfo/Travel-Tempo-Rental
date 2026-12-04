@@ -1,9 +1,10 @@
 import { ExternalLink, MapPin, Phone, Star, Store } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { getGooglePlacePhotoUrl } from '../../services/tempoSearchService';
 import { formatPhoneLink } from '../../utils/formatters';
 import { Button } from '../common/Button';
-
 export function GoogleBusinessCard({ business }) {
+  const { t } = useTranslation();
   const photoUrl = getGooglePlacePhotoUrl(business.photoName);
 
   return (
@@ -54,7 +55,7 @@ export function GoogleBusinessCard({ business }) {
           {business.phoneNumber && (
             <a href={formatPhoneLink(business.phoneNumber)} className="flex-1">
               <Button variant="primary" size="sm" fullWidth icon={<Phone size={13} />}>
-                Call
+                {t('common.call')}
               </Button>
             </a>
           )}
@@ -71,7 +72,7 @@ export function GoogleBusinessCard({ business }) {
                 fullWidth={!business.phoneNumber}
                 icon={<ExternalLink size={13} />}
               >
-                Maps
+                {t('common.maps')}
               </Button>
             </a>
           )}

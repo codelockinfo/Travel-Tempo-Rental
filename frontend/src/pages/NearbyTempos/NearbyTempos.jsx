@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { MapPin } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Button } from '../../components/common/Button';
@@ -16,6 +17,7 @@ import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 
 export function NearbyTempos() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const {
     selectedLocation,
@@ -89,19 +91,19 @@ export function NearbyTempos() {
   }, [googleBusinesses, searchText]);
 
   return (
-    <PageContainer title="Nearby Tempos">
-      <Breadcrumb items={[{ label: 'Nearby Tempos' }]} />
+    <PageContainer title={t('nearby.title')}>
+      <Breadcrumb items={[{ label: t('nearby.title') }]} />
 
       <SectionHeading
-        title={`Tempo Rentals in ${locationTitle}`}
-        subtitle="Find trusted tempo rental services near your selected location."
+        title={t('home.tempoRentalsIn', { city: locationTitle })}
+        subtitle={t('home.tempoRentalsSubtitle')}
       />
 
       <div className="mb-3">
         <SearchBar
           value={searchText}
           onChange={setSearchText}
-          placeholder="Search name, vehicle, email, or area..."
+          placeholder={t('nearby.searchPlaceholder')}
         />
       </div>
 
@@ -109,7 +111,7 @@ export function NearbyTempos() {
         {quickCategories.map((cat) => (
           <VehicleCategoryCard
             key={cat}
-            label={cat}
+            label={cat === 'All' ? t('nearby.allCategories') : cat}
             active={selectedCategory === cat}
             onClick={() => setSelectedCategory(cat)}
           />
@@ -117,14 +119,14 @@ export function NearbyTempos() {
       </div>
 
       {vehiclesLoading ? (
-        <Loader label={`Searching tempos in ${locationTitle}...`} />
+        <Loader label={t('home.searchingTemposIn', { city: locationTitle })} />
       ) : filteredVehicles.length === 0 && filteredGoogleBusinesses.length === 0 ? (
         <EmptyState
-          title="No tempo rentals found in this area."
+          title={t('nearby.noVehiclesTitle')}
           description={
             googleStatus?.error
               ? googleStatus.error
-              : 'Try searching nearby areas or selecting another location.'
+              : t('nearby.noVehiclesDesc')
           }
           action={
             <div className="flex flex-wrap justify-center gap-2">
@@ -133,7 +135,7 @@ export function NearbyTempos() {
                 size="sm"
                 onClick={() => setIsLocationPopupOpen(true)}
               >
-                Change Location
+                {t('home.changeLocation')}
               </Button>
               <Button
                 variant="outline"
@@ -143,7 +145,7 @@ export function NearbyTempos() {
                   setSearchText('');
                 }}
               >
-                Reset Search
+                {t('nearby.clearFilters')}
               </Button>
             </div>
           }
@@ -172,9 +174,9 @@ export function NearbyTempos() {
             <section className="mb-5">
               <div className="mb-2.5 flex items-center justify-between">
                 <span className="text-xs font-bold text-secondary">
-                  Other Nearby Rental Businesses ({filteredGoogleBusinesses.length})
+                  {t('home.otherNearbyBusinesses', { count: filteredGoogleBusinesses.length })}
                 </span>
-                <span className="text-[11px] text-muted">Source: Google Places</span>
+                <span className="text-[11px] text-muted">{t('home.sourceGooglePlaces')}</span>
               </div>
 
               <div className="flex flex-col gap-3 lg:grid lg:grid-cols-3 lg:gap-5">
@@ -193,7 +195,7 @@ export function NearbyTempos() {
               icon={<MapPin size={16} className="text-primary" />}
               onClick={() => setIsLocationPopupOpen(true)}
             >
-              Change Area / Location
+              {t('nearby.changeLocationBtn')}
             </Button>
           </div>
         </>

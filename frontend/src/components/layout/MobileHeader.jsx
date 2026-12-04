@@ -1,9 +1,12 @@
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
+import { LanguageSelector } from '../common/LanguageSelector';
 import { LocationSelector } from '../common/LocationSelector';
 
 export function MobileHeader() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { merchant } = useAppContext();
 
@@ -11,13 +14,14 @@ export function MobileHeader() {
     <header className="sticky top-0 z-40 flex h-[58px] items-center justify-between bg-dark-surface px-[var(--mobile-container-padding)] text-white lg:hidden">
       <LocationSelector lightText />
 
-      {merchant && (
-        <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2">
+        <LanguageSelector compact />
+        {merchant && (
           <button
             type="button"
             className="inline-flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full border-0 bg-primary text-xs font-bold text-secondary"
             onClick={() => navigate(ROUTES.MY_VEHICLES)}
-            aria-label="My Vehicles"
+            aria-label={t('navigation.myVehicles')}
           >
             {merchant.name
               .split(' ')
@@ -26,8 +30,8 @@ export function MobileHeader() {
               .slice(0, 2)
               .toUpperCase()}
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </header>
   );
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Star } from 'lucide-react';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
@@ -12,6 +13,7 @@ import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 
 export function TempoDetails() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const { vehicles, reviews } = useAppContext();
@@ -34,13 +36,13 @@ export function TempoDetails() {
 
   if (!vehicle) {
     return (
-      <PageContainer title="Tempo Details">
+      <PageContainer title={t('vehicle.tempoDetails')}>
         <EmptyState
-          title="Vehicle Not Found"
-          description="This tempo listing may have been removed."
+          title={t('vehicle.notFoundTitle')}
+          description={t('vehicle.notFoundDesc')}
           action={
             <Button variant="primary" onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}>
-              Browse Nearby Tempos
+              {t('vehicle.backToTempos')}
             </Button>
           }
         />
@@ -52,7 +54,7 @@ export function TempoDetails() {
     <PageContainer title={vehicle.ownerName} flushTop>
       <Breadcrumb
         items={[
-          { label: 'Nearby Tempos', to: ROUTES.NEARBY_TEMPOS },
+          { label: t('navigation.nearbyTempos'), to: ROUTES.NEARBY_TEMPOS },
           { label: vehicle.ownerName },
         ]}
       />
@@ -74,15 +76,15 @@ export function TempoDetails() {
 
       <section className="mt-5 px-[var(--mobile-container-padding)] lg:px-0">
         <SectionHeading
-          title={`Reviews (${vehicle.reviewCount})`}
-          actionLabel="Add Review"
+          title={`${t('vehicle.reviews')} (${vehicle.reviewCount})`}
+          actionLabel={t('reviews.addReview')}
           actionTo={`/tempo/${vehicle.id}/review`}
         />
 
         {vehicleReviews.length === 0 ? (
           <EmptyState
-            title="No Reviews Yet"
-            description="Be the first customer to share your experience."
+            title={t('reviews.noReviewsTitle')}
+            description={t('reviews.noReviewsDesc')}
             action={
               <Button
                 variant="primary"

@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { LANGUAGE_STORAGE_KEY } from '../i18n/i18n';
 import { APP_CONFIG } from '../constants/appConfig';
 import { fetchMerchantProfile } from '../services/merchantAuthService';
 import { createReviewApi, fetchReviews, normalizeReview } from '../services/reviewService';
@@ -65,8 +67,6 @@ export function AppProvider({ children }) {
     }
     return selectedLocation.name || selectedLocation.city || 'Select Location';
   }, [selectedLocation]);
-
-  // Merchant Auth State
   const [merchant, setMerchant] = useState(() => {
     try {
       const saved = localStorage.getItem('merchant_data');
@@ -91,7 +91,16 @@ export function AppProvider({ children }) {
   const [vehicleTypesLoaded, setVehicleTypesLoaded] = useState(false);
   const [siteSettings, setSiteSettings] = useState(null);
   const [reviews, setReviews] = useState([]);
-  const [language, setLanguage] = useState('English');
+  const { i18n } = useTranslation();
+  const language = ['en', 'gu', 'hi'].includes(i18n.language) ? i18n.language : 'en';
+  const setLanguage = useCallback(
+    (lng) => {
+      const nextLng = ['en', 'gu', 'hi'].includes(lng) ? lng : 'en';
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLng);
+      i18n.changeLanguage(nextLng);
+    },
+    [i18n]
+  );
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [userProfile, setUserProfile] = useState(() =>
     merchant

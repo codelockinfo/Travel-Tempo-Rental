@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowUp,
   Facebook,
@@ -29,6 +30,7 @@ function resolveAssetUrl(val) {
 }
 
 export function Footer() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { merchant, vehicleTypes, siteSettings, setFilters, requireMerchantAuth } = useAppContext();
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -87,9 +89,9 @@ export function Footer() {
   return (
     <footer className="hidden border-t border-neutral-800 bg-dark-surface text-gray-300 lg:block">
       <div className="mx-auto max-w-[var(--desktop-container-max-width)] px-6 pb-7 pt-12">
-        {/* Main Footer Columns */}
+        
         <div className="mb-10 grid grid-cols-[1.55fr_0.9fr_0.95fr_0.9fr_1.2fr] gap-8">
-          {/* Brand & Trust */}
+         
           <div>
             <Link to={ROUTES.HOME} onClick={scrollToTop} className="mb-3.5 inline-flex items-center gap-2.5">
               {logoUrl ? (
@@ -107,22 +109,22 @@ export function Footer() {
                     <div className="text-base font-bold leading-tight text-white">
                       {brandName}
                     </div>
-                    <div className="text-[11px] text-gray-400">{APP_CONFIG.tagline}</div>
+                    <div className="text-[11px] text-gray-400">{t('common.tagline')}</div>
                   </div>
                 </>
               )}
             </Link>
 
             <p className="mb-4 max-w-[300px] text-[13px] leading-relaxed text-gray-400">
-              Book verified local Mini Tempos, Tata Ace, 12–17 Ft carriers, and luxury Tempo Travellers across Surat, Gujarat with direct owner calling.
+              {t('footer.description', { city: 'Surat, Gujarat' })}
             </p>
 
             <div className="flex flex-wrap gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-gray-200">
-                <ShieldCheck size={13} className="text-primary" /> Verified Owners
+                <ShieldCheck size={13} className="text-primary" /> {t('footer.verifiedOwners')}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-gray-200">
-                <Phone size={13} className="text-primary" /> Direct Calling
+                <Phone size={13} className="text-primary" /> {t('footer.directCalling')}
               </span>
             </div>
 
@@ -144,46 +146,44 @@ export function Footer() {
               </div>
             )}
           </div>
-
-          {/* Explore */}
           <div>
             <h4 className="mb-3.5 text-[13px] font-bold uppercase tracking-wider text-white">
-              Explore
+              {t('navigation.explore')}
             </h4>
             <ul className="flex flex-col gap-2.5 text-[13px]">
               <li>
                 <Link to={ROUTES.HOME} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
-                  Home
+                  {t('navigation.home')}
                 </Link>
               </li>
               <li>
                 <Link to={ROUTES.NEARBY_TEMPOS} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
-                  Nearby Tempos
+                  {t('navigation.nearbyTempos')}
                 </Link>
               </li>
               <li>
                 <Link to={ROUTES.REVIEWS} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
-                  Customer Reviews
+                  {t('navigation.customerReviews')}
                 </Link>
               </li>
               <li>
                 <Link to={ROUTES.MY_VEHICLES} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
-                  My Vehicles
+                  {t('navigation.myVehicles')}
                 </Link>
               </li>
               <li>
                 <Link to={ROUTES.ABOUT} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
-                  About Us
+                  {t('navigation.aboutUs')}
                 </Link>
               </li>
               <li>
                 <Link to={ROUTES.CONTACT} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
-                  Contact Us
+                  {t('navigation.contactUs')}
                 </Link>
               </li>
               <li>
                 <Link to={ROUTES.SETTINGS} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
-                  Settings &amp; Info
+                  {t('navigation.settings')}
                 </Link>
               </li>
             </ul>
@@ -192,7 +192,7 @@ export function Footer() {
           {/* Fleet Categories */}
           <div>
             <h4 className="mb-3.5 text-[13px] font-bold uppercase tracking-wider text-white">
-              Fleet Types
+              {t('navigation.fleetTypes')}
             </h4>
             <ul className="flex flex-col gap-2.5 text-[13px]">
               {fleetTypes.length > 0 ? (
@@ -220,11 +220,9 @@ export function Footer() {
               )}
             </ul>
           </div>
-
-          {/* Service Areas */}
           <div>
             <h4 className="mb-3.5 text-[13px] font-bold uppercase tracking-wider text-white">
-              Surat Areas
+              {t('navigation.suratAreas')}
             </h4>
             <ul className="flex flex-col gap-2.5 text-[13px]">
               {serviceAreas.map((area) => (
@@ -240,11 +238,9 @@ export function Footer() {
               ))}
             </ul>
           </div>
-
-          {/* Contact & Merchant Partner */}
           <div>
             <h4 className="mb-3.5 text-[13px] font-bold uppercase tracking-wider text-white">
-              Support &amp; Office
+              {t('navigation.supportOffice')}
             </h4>
             <ul className="flex flex-col gap-3 text-[13px]">
               {officeAddress && (
@@ -284,8 +280,8 @@ export function Footer() {
                   onClick={scrollToTop}
                   className="flex items-center justify-between text-xs font-medium text-gray-200 hover:text-primary"
                 >
-                  <span className="truncate">Partner: {merchant.name}</span>
-                  <span className="ml-2 shrink-0 text-primary">Manage →</span>
+                  <span className="truncate">{t('footer.partnerPrefix')} {merchant.name}</span>
+                  <span className="ml-2 shrink-0 text-primary">{t('footer.manage')}</span>
                 </Link>
               ) : (
                 <button
@@ -300,12 +296,10 @@ export function Footer() {
             </div>
           </div>
         </div>
-
-        {/* Bottom Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs text-gray-400">
           <div className="flex flex-wrap items-center gap-3">
             <span>
-              © {new Date().getFullYear()} {brandName}. All rights reserved.
+              {t('footer.copyright', { year: new Date().getFullYear(), brand: brandName })}
             </span>
             {siteSettings?.show_developed_by && siteSettings?.developed_by_text && (
               <>
@@ -333,16 +327,14 @@ export function Footer() {
 
           <div className="flex items-center gap-5">
             <Link to={ROUTES.PRIVACY_POLICY} onClick={scrollToTop} className="transition hover:text-white">
-              Privacy Policy
+              {t('navigation.privacyPolicy')}
             </Link>
             <Link to={ROUTES.TERMS_CONDITIONS} onClick={scrollToTop} className="transition hover:text-white">
-              Terms &amp; Conditions
+              {t('navigation.termsConditions')}
             </Link>
           </div>
         </div>
       </div>
-
-      {/* Floating Round Back-to-Top Button */}
       <button
         type="button"
         onClick={scrollToTop}

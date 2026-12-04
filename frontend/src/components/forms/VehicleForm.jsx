@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Package, Plus, Truck, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAppContext } from '../../context/AppContext';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
@@ -20,9 +21,11 @@ const PRESET_AVAILABLE_FOR = [
 export function VehicleForm({
   initialValues = null,
   onSubmit,
-  submitLabel = 'Submit Details',
+  submitLabel,
   layout = 'stack',
 }) {
+  const { t } = useTranslation();
+  const resolvedSubmitLabel = submitLabel || t('addTempo.submitDetails');
   const { vehicleTypes, dbVehicleTypes } = useAppContext();
   const typeOptions = [...vehicleTypes, OTHER_OPTION];
 
@@ -96,15 +99,15 @@ export function VehicleForm({
 
   const validate = () => {
     const next = {};
-    if (!values.ownerName.trim()) next.ownerName = 'Owner name is required';
+    if (!values.ownerName.trim()) next.ownerName = t('validation.ownerNameRequired');
     if (!values.mobileNumber.trim() || values.mobileNumber.replace(/\D/g, '').length < 10) {
-      next.mobileNumber = 'Valid 10-digit mobile number is required';
+      next.mobileNumber = t('validation.mobileRequired');
     }
-    if (!values.address.trim()) next.address = 'Address is required';
+    if (!values.address.trim()) next.address = t('validation.addressRequired');
     if (values.vehicleType === OTHER_OPTION && !values.customVehicleType.trim()) {
-      next.customVehicleType = 'Please enter your vehicle type';
+      next.customVehicleType = t('validation.customVehicleRequired');
     }
-    if (!values.vehicleCapacity.trim()) next.vehicleCapacity = 'Vehicle capacity is required';
+    if (!values.vehicleCapacity.trim()) next.vehicleCapacity = t('validation.capacityRequired');
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -133,10 +136,10 @@ export function VehicleForm({
   const renderAvailableForField = () => (
     <div className="mb-3.5 flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-secondary">Available For</span>
+        <span className="text-xs font-semibold text-secondary">{t('addTempo.availableForLabel')}</span>
         {availableFor.length > 0 && (
           <span className="text-[11px] font-medium text-muted">
-            {availableFor.length} selected
+            {t('addTempo.selectedCount', { count: availableFor.length })}
           </span>
         )}
       </div>
@@ -156,7 +159,7 @@ export function VehicleForm({
               }`}
             >
               {active ? '✓ ' : '+ '}
-              {option}
+              {t(`addTempo.presets.${option}`, { defaultValue: option })}
             </button>
           );
         })}
@@ -190,7 +193,7 @@ export function VehicleForm({
               handleAddCustomAvailableFor();
             }
           }}
-          placeholder="Add other type (e.g. Parcel, Furniture)..."
+          placeholder={t('addTempo.addCustomTypePlaceholder')}
           className="w-full flex-1 rounded-xl border-[1.5px] border-border-light bg-white px-3.5 py-2 text-xs text-secondary transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
         <button
@@ -199,7 +202,7 @@ export function VehicleForm({
           className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-border-light bg-gray-50 px-3 py-2 text-xs font-semibold text-secondary transition hover:border-primary hover:bg-amber-50"
         >
           <Plus size={14} />
-          Add
+          {t('common.add')}
         </button>
       </div>
     </div>
@@ -211,17 +214,17 @@ export function VehicleForm({
         <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
           <Input
             id="ownerName"
-            label="Owner Name"
-            placeholder="Your full name"
+            label={t('addTempo.ownerName')}
+            placeholder={t('addTempo.ownerNamePlaceholder')}
             value={values.ownerName}
             onChange={(e) => handleChange('ownerName', e.target.value)}
             error={errors.ownerName}
           />
           <Input
             id="mobileNumber"
-            label="Mobile Number"
+            label={t('addTempo.mobileNumber')}
             type="tel"
-            placeholder="10-digit mobile number"
+            placeholder={t('addTempo.mobileNumberPlaceholder')}
             value={values.mobileNumber}
             onChange={(e) => handleChange('mobileNumber', e.target.value)}
             error={errors.mobileNumber}
@@ -230,12 +233,12 @@ export function VehicleForm({
 
         <div className="mb-3.5 flex flex-col gap-1.5">
           <label htmlFor="address" className="text-xs font-semibold text-secondary">
-            Address
+            {t('addTempo.address')}
           </label>
           <textarea
             id="address"
             rows={3}
-            placeholder="Street, area, city and PIN code"
+            placeholder={t('addTempo.addressPlaceholder')}
             value={values.address}
             onChange={(e) => handleChange('address', e.target.value)}
             className="w-full rounded-xl border-[1.5px] border-border-light bg-white px-3.5 py-2.5 text-[13px] text-secondary transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -248,15 +251,15 @@ export function VehicleForm({
         <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
           <Select
             id="vehicleType"
-            label="Vehicle Type"
+            label={t('addTempo.vehicleType')}
             value={values.vehicleType}
             options={typeOptions}
             onChange={(e) => handleChange('vehicleType', e.target.value)}
           />
           <Input
             id="vehicleCapacity"
-            label="Vehicle Capacity"
-            placeholder="e.g. 750 Kg"
+            label={t('addTempo.vehicleCapacity')}
+            placeholder={t('addTempo.vehicleCapacityPlaceholder')}
             value={values.vehicleCapacity}
             onChange={(e) => handleChange('vehicleCapacity', e.target.value)}
             error={errors.vehicleCapacity}
@@ -266,8 +269,8 @@ export function VehicleForm({
         {values.vehicleType === OTHER_OPTION && (
           <Input
             id="customVehicleType"
-            label="Custom Vehicle Type"
-            placeholder="Enter your vehicle (e.g. Bolero Pickup, Traveller)"
+            label={t('addTempo.customVehicleType')}
+            placeholder={t('addTempo.customVehicleTypePlaceholder')}
             icon={<Truck size={16} />}
             value={values.customVehicleType}
             onChange={(e) => handleChange('customVehicleType', e.target.value)}
@@ -279,13 +282,13 @@ export function VehicleForm({
           images={photos}
           onChange={setPhotos}
           maxFiles={5}
-          label="Tempo Photos (maximum 5)"
+          label={t('addTempo.tempoPhotosLabel')}
         />
 
         {renderAvailableForField()}
 
         <Button type="submit" variant="primary" size="lg" fullWidth>
-          {submitLabel}
+          {resolvedSubmitLabel}
         </Button>
       </form>
     );
@@ -306,7 +309,7 @@ export function VehicleForm({
       {values.vehicleType === OTHER_OPTION && (
         <Input
           id="customVehicleType"
-          placeholder="Enter your vehicle (e.g. Bolero Pickup, Traveller)"
+          placeholder={t('addTempo.customVehicleTypePlaceholder')}
           icon={<Truck size={16} />}
           value={values.customVehicleType}
           onChange={(e) => handleChange('customVehicleType', e.target.value)}
@@ -316,7 +319,7 @@ export function VehicleForm({
 
       <Input
         id="vehicleCapacity"
-        placeholder="Vehicle Capacity (e.g. 1000 Kg or 17 Seater)"
+        placeholder={t('addTempo.vehicleCapacityStackPlaceholder')}
         icon={<Package size={16} />}
         value={values.vehicleCapacity}
         onChange={(e) => handleChange('vehicleCapacity', e.target.value)}
@@ -327,13 +330,13 @@ export function VehicleForm({
         images={photos}
         onChange={setPhotos}
         maxFiles={5}
-        label="Upload Tempo Photo (JPG, PNG)"
+        label={t('addTempo.uploadPhotoLabel')}
       />
 
       {renderAvailableForField()}
 
       <Button type="submit" variant="primary" size="lg" fullWidth>
-        {submitLabel}
+        {resolvedSubmitLabel}
       </Button>
     </form>
   );
