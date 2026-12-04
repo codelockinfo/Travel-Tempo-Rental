@@ -101,7 +101,21 @@ export function AppProvider({ children }) {
   const [myVehiclesList, setMyVehiclesList] = useState([]);
   const [dbVehicleTypes, setDbVehicleTypes] = useState([]);
   const [vehicleTypesLoaded, setVehicleTypesLoaded] = useState(false);
-  const [siteSettings, setSiteSettings] = useState(null);
+  const [siteSettings, setSiteSettings] = useState(() => {
+    try {
+      const raw = localStorage.getItem('tw_site_settings');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [siteSettingsLoaded, setSiteSettingsLoaded] = useState(() => {
+    try {
+      return Boolean(localStorage.getItem('tw_site_settings'));
+    } catch {
+      return false;
+    }
+  });
   const [reviews, setReviews] = useState([]);
   const { i18n } = useTranslation();
   const language = ['en', 'gu', 'hi'].includes(i18n.language) ? i18n.language : 'en';
@@ -222,9 +236,17 @@ export function AppProvider({ children }) {
   const refreshSiteSettings = useCallback(async () => {
     try {
       const res = await fetchPublicSiteSettings();
-      setSiteSettings(res?.data?.settings || null);
+      const next = res?.data?.settings || null;
+      setSiteSettings(next);
+      try {
+        if (next) localStorage.setItem('tw_site_settings', JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
     } catch {
-      setSiteSettings(null);
+      // Keep cached settings if fetch fails
+    } finally {
+      setSiteSettingsLoaded(true);
     }
   }, []);
 
@@ -462,6 +484,7 @@ export function AppProvider({ children }) {
         vehicleTypes,
         refreshVehicleTypes,
         siteSettings,
+        siteSettingsLoaded,
         siteName,
         refreshSiteSettings,
         myVehicles,

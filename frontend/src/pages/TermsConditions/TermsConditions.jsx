@@ -98,7 +98,6 @@ export function TermsConditions() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { siteSettings } = useAppContext();
-  const officeAddress = siteSettings?.office_address?.trim() || '';
   const supportPhone = siteSettings?.contact_phone?.trim() || '';
   const supportEmail = siteSettings?.contact_email?.trim() || '';
 
@@ -201,14 +200,8 @@ export function TermsConditions() {
           <p className="mt-1 text-xs text-muted lg:text-[13px]">
             {t('terms.ctaDesc', { city: APP_CONFIG.defaultCity })}
           </p>
-          {(officeAddress || supportPhone || supportEmail) && (
+          {(supportPhone || supportEmail) && (
             <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-secondary">
-              {officeAddress && (
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin size={14} className="text-primary" />
-                  {officeAddress}
-                </span>
-              )}
               {supportPhone && (
                 <a
                   href={formatPhoneLink(supportPhone)}

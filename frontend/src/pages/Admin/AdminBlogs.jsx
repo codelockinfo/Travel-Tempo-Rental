@@ -96,7 +96,7 @@ export function AdminBlogs() {
   return (
     <AdminLayout
       title="Blogs"
-      subtitle="Create, publish, and manage SEO blog articles for Happy Traveller"
+      subtitle="Create, publish, and manage SEO blog articles for TempoWala"
       actions={
         <Button
           variant="primary"

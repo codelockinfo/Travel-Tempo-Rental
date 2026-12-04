@@ -43,7 +43,6 @@ export function Contact() {
 
   const supportPhone = siteSettings?.contact_phone?.trim() || '';
   const supportEmail = siteSettings?.contact_email?.trim() || '';
-  const officeAddress = siteSettings?.office_address?.trim() || '';
   const brandName = siteSettings?.site_name || APP_CONFIG.appName;
 
   const contactCards = [
@@ -63,15 +62,6 @@ export function Contact() {
           value: supportEmail,
           href: `mailto:${supportEmail}`,
           delayClass: '[animation-delay:110ms]',
-        }
-      : null,
-    officeAddress
-      ? {
-          icon: MapPin,
-          title: t('contact.officeAddress'),
-          value: officeAddress,
-          href: null,
-          delayClass: '[animation-delay:220ms]',
         }
       : null,
   ].filter(Boolean);

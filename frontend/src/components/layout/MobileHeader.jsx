@@ -21,7 +21,7 @@ export function MobileHeader({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const { siteSettings, filters, setFilters } = useAppContext();
+  const { siteSettings, siteSettingsLoaded, filters, setFilters } = useAppContext();
   const [headerQuery, setHeaderQuery] = useState(filters?.query || '');
 
   useEffect(() => {
@@ -77,22 +77,14 @@ export function MobileHeader({
               <img
                 src={logoUrl}
                 alt={brandName}
-                className="h-8 max-w-[135px] rounded-md object-contain"
+                className="h-8 max-w-[205px] rounded-md object-contain"
               />
+            ) : !siteSettingsLoaded ? (
+              <div className="h-8 w-28 animate-pulse rounded-md bg-gray-200" />
             ) : (
-              <>
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-secondary shadow-xs">
-                  <Truck size={18} />
-                </span>
-                <div className="min-w-0">
-                  <div className="truncate text-[14px] font-bold leading-tight text-secondary">
-                    {brandName}
-                  </div>
-                  <div className="truncate text-[10px] leading-tight text-gray-500">
-                    {t('common.tagline')}
-                  </div>
-                </div>
-              </>
+              <div className="truncate text-[14px] font-bold leading-tight text-secondary">
+                {brandName}
+              </div>
             )}
           </Link>
 

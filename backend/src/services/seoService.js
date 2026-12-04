@@ -109,14 +109,6 @@ function buildBusinessSchemas(settings, origin) {
     ...(logoUrl ? { image: logoUrl } : {}),
     ...(settings?.contact_phone ? { telephone: settings.contact_phone } : {}),
     ...(settings?.contact_email ? { email: settings.contact_email } : {}),
-    ...(settings?.office_address
-      ? {
-          address: {
-            '@type': 'PostalAddress',
-            streetAddress: settings.office_address,
-          },
-        }
-      : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 
@@ -280,7 +272,6 @@ async function buildSeoMetadata({ pathname = '/', origin = env.clientUrl } = {})
       description: [
         defaultDescription,
         settings?.contact_phone ? `Call: ${settings.contact_phone}` : '',
-        settings?.office_address ? `Office: ${settings.office_address}` : '',
       ]
         .filter(Boolean)
         .join(' '),

@@ -117,14 +117,6 @@ function buildHomeSchemas(siteSettings, origin) {
       ...(logoUrl ? { image: logoUrl } : {}),
       ...(siteSettings?.contact_phone ? { telephone: siteSettings.contact_phone } : {}),
       ...(siteSettings?.contact_email ? { email: siteSettings.contact_email } : {}),
-      ...(siteSettings?.office_address
-        ? {
-            address: {
-              '@type': 'PostalAddress',
-              streetAddress: siteSettings.office_address,
-            },
-          }
-        : {}),
       ...(sameAs.length > 0 ? { sameAs } : {}),
     },
     {
@@ -307,7 +299,6 @@ export function SiteRuntimeInjector() {
       description = [
         defaultDescription,
         siteSettings.contact_phone ? `Call: ${siteSettings.contact_phone}` : '',
-        siteSettings.office_address ? `Office: ${siteSettings.office_address}` : '',
       ]
         .filter(Boolean)
         .join(' ');

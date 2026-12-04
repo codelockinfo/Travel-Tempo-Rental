@@ -17,7 +17,7 @@ export function DesktopNavigation() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const { siteSettings, merchant, logoutMerchant, requireMerchantAuth, filters, setFilters } =
+  const { siteSettings, siteSettingsLoaded, merchant, logoutMerchant, requireMerchantAuth, filters, setFilters } =
     useAppContext();
   const [headerQuery, setHeaderQuery] = useState(filters.query || '');
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -86,25 +86,19 @@ export function DesktopNavigation() {
             <img
               src={logoUrl}
               alt={brandName}
-              className="h-10 max-w-[160px] rounded-lg object-contain"
+              className=" max-w-[260px] rounded-lg object-contain"
             />
+          ) : !siteSettingsLoaded ? (
+            <div className="h-10 w-36 animate-pulse rounded-lg bg-gray-200" />
           ) : (
-            <>
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-secondary">
-                <Truck size={20} />
-              </div>
-              <div>
-                <div className="text-base font-bold leading-tight text-secondary">
-                  {siteSettings?.site_name ? brandName : t('common.appName')}
-                </div>
-                <div className="text-[11px] text-muted">{t('common.tagline')}</div>
-              </div>
-            </>
+            <div className="text-base font-bold leading-tight text-secondary">
+              {siteSettings?.site_name ? brandName : t('common.appName')}
+            </div>
           )}
         </NavLink>
 
         <div className="flex min-w-0 flex-1 justify-center">
-          <div className="w-full max-w-[560px]">
+          <div className="w-full max-w-[440px]">
             <SearchBar
               value={headerQuery}
               onChange={handleHeaderSearchChange}
@@ -118,6 +112,7 @@ export function DesktopNavigation() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2.5">
+          <LocationSelector lightText={false} bordered />
           <Button
             variant="primary"
             size="md"
@@ -125,7 +120,6 @@ export function DesktopNavigation() {
           >
             {t('navigation.addYourTempo')}
           </Button>
-          <LocationSelector iconOnly lightText={false} />
           <LanguageSelector compact />
           {merchant && (
             <div className="relative" ref={profileMenuRef}>

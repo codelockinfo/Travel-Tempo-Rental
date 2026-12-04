@@ -4,7 +4,7 @@ const { pool } = require('../config/db');
 
 const UPLOADS_SETTINGS_DIR = path.resolve(__dirname, '../../uploads/settings');
 
-const IMAGE_FIELDS = ['site_logo', 'share_banner', 'site_favicon'];
+const IMAGE_FIELDS = ['site_logo', 'footer_logo', 'share_banner', 'site_favicon'];
 const TEXT_FIELDS = [
   'seo_title',
   'seo_description',
@@ -17,7 +17,6 @@ const TEXT_FIELDS = [
   'youtube_url',
   'contact_email',
   'contact_phone',
-  'office_address',
   'developed_by_text',
   'developed_by_link',
   'header_scripts',
@@ -58,17 +57,16 @@ async function ensureSettingsRow() {
   await pool.query(
     `INSERT IGNORE INTO site_settings (
        id, seo_title, seo_description, seo_keywords, site_name,
-       contact_email, contact_phone, office_address,
+       contact_email, contact_phone,
        show_developed_by, developed_by_text, developed_by_link
      ) VALUES (
        1,
-       'Happy Traveller | Tempo Rental Near You in Surat',
+       'TempoWala | Tempo Rental Near You in Surat',
        'Book verified local Mini Tempos, Tata Ace, 12-17 Ft carriers, and luxury Tempo Travellers across Surat with direct owner calling and zero brokerage.',
-       'Happy Traveller, tempo rental Surat, mini tempo, Tata Ace, Tempo Traveller, goods carrier',
-       'Happy Traveller',
+       'TempoWala, tempo rental Surat, mini tempo, Tata Ace, Tempo Traveller, goods carrier',
+       'TempoWala',
        'support@happytraveller.in',
        '+91 98765 43210',
-       'Adajan, Surat, Gujarat 395009',
        1,
        'Codelock Solutions',
        'https://codelocksolutions.com/'

@@ -37,11 +37,11 @@ async function sendAdminOtpEmail({ to, otp, expiryMinutes }) {
   await mailTransporter.sendMail({
     from: env.smtp.from,
     to,
-    subject: 'Happy Traveller Admin Login OTP',
-    text: `Your Happy Traveller Admin login OTP is ${otp}. It is valid for ${expiryMinutes} minutes.`,
+    subject: 'TempoWala Admin Login OTP',
+    text: `Your TempoWala Admin login OTP is ${otp}. It is valid for ${expiryMinutes} minutes.`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
-        <h2 style="margin: 0 0 12px; color: #111111;">Happy Traveller Admin</h2>
+        <h2 style="margin: 0 0 12px; color: #111111;">TempoWala Admin</h2>
         <p style="margin: 0 0 16px; color: #4b5563; font-size: 14px;">
           Use the following one-time password (OTP) to sign in to your Admin Panel:
         </p>
@@ -74,13 +74,13 @@ async function sendMerchantResetOtpEmail({ to, name, otp, expiryMinutes }) {
   await mailTransporter.sendMail({
     from: env.smtp.from,
     to,
-    subject: 'Happy Traveller — Password Reset OTP',
-    text: `Hi ${name || 'Merchant'}, your Happy Traveller password reset OTP is ${otp}. It is valid for ${expiryMinutes} minutes.`,
+    subject: 'TempoWala — Password Reset OTP',
+    text: `Hi ${name || 'Merchant'}, your TempoWala password reset OTP is ${otp}. It is valid for ${expiryMinutes} minutes.`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
         <h2 style="margin: 0 0 12px; color: #111111;">Reset Your Password</h2>
         <p style="margin: 0 0 16px; color: #4b5563; font-size: 14px;">
-          Hi ${name || 'Merchant'}, use the following OTP to reset your Happy Traveller merchant password:
+          Hi ${name || 'Merchant'}, use the following OTP to reset your TempoWala merchant password:
         </p>
         <div style="background: #FFB900; color: #111111; font-size: 28px; font-weight: 700; letter-spacing: 6px; text-align: center; padding: 14px; border-radius: 10px;">
           ${otp}

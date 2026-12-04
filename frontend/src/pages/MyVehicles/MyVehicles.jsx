@@ -7,6 +7,7 @@ import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
 import { Modal } from '../../components/common/Modal';
+import { MyVehiclesSkeleton } from '../../components/common/Skeletons';
 import { VehicleForm } from '../../components/forms/VehicleForm';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { useAppContext } from '../../context/AppContext';
@@ -18,6 +19,7 @@ export function MyVehicles() {
   const {
     merchant,
     myVehicles,
+    vehiclesLoading,
     addVehicle,
     updateVehicle,
     deleteVehicle,
@@ -83,6 +85,8 @@ export function MyVehicles() {
             </Button>
           }
         />
+      ) : vehiclesLoading && myVehicles.length === 0 ? (
+        <MyVehiclesSkeleton />
       ) : myVehicles.length === 0 ? (
         <EmptyState
           title={t('myVehicles.emptyTitle')}

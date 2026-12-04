@@ -34,7 +34,7 @@ async function ensureDefaultAdmin(email) {
 
   await pool.query(
     `INSERT INTO admins (name, email, status)
-     VALUES ('Happy Traveller Admin', ?, 'active')
+     VALUES ('TempoWala Admin', ?, 'active')
      ON DUPLICATE KEY UPDATE status = 'active'`,
     [normalized]
   );

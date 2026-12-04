@@ -266,7 +266,7 @@ async function notifyAdminOtpSent({ admin, email }) {
   const text = [
     '🔐 *ADMIN LOGIN OTP SENT*',
     '',
-    `*Admin:* ${admin?.name || 'Happy Traveller Admin'}`,
+    `*Admin:* ${admin?.name || 'TempoWala Admin'}`,
     `*Login ID:* ${email}`,
     '*OTP Delivery:* Successfully Sent',
     `*Date:* ${formatDateTime(new Date())}`,

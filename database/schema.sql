@@ -1,4 +1,4 @@
--- Travel Tempo Rental (Happy Traveller) Database Schema
+-- Travel Tempo Rental (TempoWala) Database Schema
 -- MySQL 8.0+
 
 CREATE DATABASE IF NOT EXISTS travel_tempo_rental
@@ -125,11 +125,12 @@ CREATE TABLE IF NOT EXISTS admins (
 -- 6. Site Settings Table (Global SEO, Social, Contact & Scripts Configuration)
 CREATE TABLE IF NOT EXISTS site_settings (
   id TINYINT UNSIGNED NOT NULL DEFAULT 1,
-  seo_title VARCHAR(200) NOT NULL DEFAULT 'Happy Traveller | Tempo Rental Near You',
+  seo_title VARCHAR(200) NOT NULL DEFAULT 'TempoWala | Tempo Rental Near You',
   seo_description TEXT DEFAULT NULL,
   seo_keywords TEXT DEFAULT NULL,
-  site_name VARCHAR(120) NOT NULL DEFAULT 'Happy Traveller',
+  site_name VARCHAR(120) NOT NULL DEFAULT 'TempoWala',
   site_logo VARCHAR(255) DEFAULT NULL,
+  footer_logo VARCHAR(255) DEFAULT NULL,
   share_banner VARCHAR(255) DEFAULT NULL,
   site_favicon VARCHAR(255) DEFAULT NULL,
   facebook_url VARCHAR(255) DEFAULT NULL,
@@ -139,7 +140,6 @@ CREATE TABLE IF NOT EXISTS site_settings (
   youtube_url VARCHAR(255) DEFAULT NULL,
   contact_email VARCHAR(150) DEFAULT NULL,
   contact_phone VARCHAR(30) DEFAULT NULL,
-  office_address VARCHAR(255) DEFAULT NULL,
   show_developed_by TINYINT(1) NOT NULL DEFAULT 1,
   developed_by_text VARCHAR(150) DEFAULT NULL,
   developed_by_link VARCHAR(255) DEFAULT NULL,
@@ -205,7 +205,7 @@ CREATE TABLE IF NOT EXISTS blogs (
   banner_image VARCHAR(255) DEFAULT NULL,
   featured_image VARCHAR(255) DEFAULT NULL,
   featured_image_alt VARCHAR(255) DEFAULT NULL,
-  author_name VARCHAR(120) NOT NULL DEFAULT 'Happy Traveller Team',
+  author_name VARCHAR(120) NOT NULL DEFAULT 'TempoWala Team',
   tags JSON DEFAULT NULL,
   is_featured TINYINT(1) NOT NULL DEFAULT 0,
   seo_title VARCHAR(255) DEFAULT NULL,

@@ -31,7 +31,7 @@ const DEFAULT_FORM = {
   slug: '',
   shortDescription: '',
   categoryId: '',
-  authorName: 'Happy Traveller Team',
+  authorName: 'TempoWala Team',
   tags: [],
   isFeatured: false,
   status: 'Draft',
@@ -48,7 +48,7 @@ const DEFAULT_FORM = {
 };
 
 const AUTHOR_OPTIONS = [
-  'Happy Traveller Team',
+  'TempoWala Team',
   'Logistics Editorial Desk',
   'Alpesh Panchal',
   'Rohan Mehta',

@@ -33,7 +33,7 @@ const env = {
     secure: process.env.SMTP_SECURE === 'true',
     user: process.env.SMTP_USER || '',
     pass: process.env.SMTP_PASS || '',
-    from: process.env.SMTP_FROM || process.env.SMTP_USER || 'Happy Traveller Admin <codelock2021@gmail.com>',
+    from: process.env.SMTP_FROM || process.env.SMTP_USER || 'TempoWala Admin <codelock2021@gmail.com>',
   },
   google: {
     mapsApiKey: (process.env.GOOGLE_MAPS_API_KEY || '').trim(),

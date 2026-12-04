@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
-import { Loader } from '../../components/common/Loader';
+import { NearbyTemposSkeleton } from '../../components/common/Skeletons';
 import { SearchBar } from '../../components/common/SearchBar';
 import { SectionHeading } from '../../components/common/SectionHeading';
 import { PageContainer } from '../../components/layout/PageContainer';
@@ -120,7 +120,7 @@ export function NearbyTempos() {
       </div>
 
       {vehiclesLoading ? (
-        <Loader label={t('home.searchingTemposIn', { city: locationTitle })} />
+        <NearbyTemposSkeleton />
       ) : filteredVehicles.length === 0 && filteredGoogleBusinesses.length === 0 ? (
         <EmptyState
           title={t('nearby.noVehiclesTitle')}
