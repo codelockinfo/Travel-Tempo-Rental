@@ -31,7 +31,7 @@ import { VehicleCard } from '../../components/vehicle/VehicleCard';
 import { GoogleBusinessCard } from '../../components/vehicle/GoogleBusinessCard';
 import { APP_CONFIG } from '../../constants/appConfig';
 import { VEHICLE_IMAGES } from '../../constants/images';
-import { FAQ_ITEMS } from '../../constants/mockData';
+import { getFaqItems } from '../../constants/mockData';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 import { formatPhoneLink } from '../../utils/formatters';
@@ -82,6 +82,7 @@ const HOW_IT_WORKS_STEPS = [
 
 export function Home() {
   const navigate = useNavigate();
+  const faqItems = getFaqItems();
   const {
     selectedLocation,
     selectedCity,
@@ -93,6 +94,7 @@ export function Home() {
     vehiclesLoading,
     reviews,
     refreshReviews,
+    siteName,
     filters,
     setFilters,
     siteSettings,
@@ -272,7 +274,7 @@ export function Home() {
           <div className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[70%] xl:w-[64%]">
             <img
               src={VEHICLE_IMAGES.pickup}
-              alt="Happy Traveller Tempo Rental Fleet"
+              alt={`${siteName} Tempo Rental Fleet`}
               className="h-full w-full -scale-x-100 object-cover object-[50%_58%]"
             />
             {/* Smooth left-edge dark fade into text area */}
@@ -779,7 +781,7 @@ export function Home() {
               </div>
 
               <div className="flex flex-col gap-3">
-                {FAQ_ITEMS.map((item, idx) => {
+                {faqItems.map((item, idx) => {
                   const isOpen = openFaqIndex === idx;
                   const stepNum = String(idx + 1).padStart(2, '0');
                   return (
@@ -849,7 +851,7 @@ export function Home() {
               Customer Reviews &amp; Ratings
             </h2>
             <p className="mt-1.5 text-sm text-muted">
-              Real experiences from customers who rented tempos on Happy Traveller
+              Real experiences from customers who rented tempos on {siteName}
             </p>
           </div>
 

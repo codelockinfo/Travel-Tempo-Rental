@@ -10,6 +10,7 @@ import { PrivacyPolicy } from '../pages/PrivacyPolicy/PrivacyPolicy';
 import { TermsConditions } from '../pages/TermsConditions/TermsConditions';
 import { About } from '../pages/About/About';
 import { Contact } from '../pages/Contact/Contact';
+import { Blogs } from '../pages/Blogs/Blogs';
 import { AdminLogin } from '../pages/Admin/AdminLogin';
 import { AdminDashboard } from '../pages/Admin/AdminDashboard';
 import { AdminMerchants } from '../pages/Admin/AdminMerchants';
@@ -17,6 +18,8 @@ import { AdminMerchantView } from '../pages/Admin/AdminMerchantView';
 import { AdminVehicleTypes } from '../pages/Admin/AdminVehicleTypes';
 import { AdminInquiries } from '../pages/Admin/AdminInquiries';
 import { AdminReviews } from '../pages/Admin/AdminReviews';
+import { AdminBlogs } from '../pages/Admin/AdminBlogs';
+import { AdminBlogEditor } from '../pages/Admin/AdminBlogEditor';
 import { AdminSettings } from '../pages/Admin/AdminSettings';
 
 export function AppRoutes() {
@@ -32,6 +35,9 @@ export function AppRoutes() {
       <Route path={ROUTES.TERMS_CONDITIONS} element={<TermsConditions />} />
       <Route path={ROUTES.ABOUT} element={<About />} />
       <Route path={ROUTES.CONTACT} element={<Contact />} />
+      <Route path={ROUTES.BLOGS} element={<Blogs />} />
+      <Route path="/blog" element={<Navigate to={ROUTES.BLOGS} replace />} />
+      <Route path={ROUTES.BLOG_DETAIL} element={<Blogs />} />
 
       {/* Admin Routes */}
       <Route path={ROUTES.ADMIN_ROOT} element={<Navigate to={ROUTES.ADMIN_LOGIN} replace />} />
@@ -42,6 +48,9 @@ export function AppRoutes() {
       <Route path={ROUTES.ADMIN_VEHICLE_TYPES} element={<AdminVehicleTypes />} />
       <Route path={ROUTES.ADMIN_INQUIRIES} element={<AdminInquiries />} />
       <Route path={ROUTES.ADMIN_REVIEWS} element={<AdminReviews />} />
+      <Route path={ROUTES.ADMIN_BLOGS} element={<AdminBlogs />} />
+      <Route path={ROUTES.ADMIN_BLOG_NEW} element={<AdminBlogEditor />} />
+      <Route path={ROUTES.ADMIN_BLOG_EDIT} element={<AdminBlogEditor />} />
       <Route path={ROUTES.ADMIN_SETTINGS} element={<AdminSettings />} />
 
       <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />

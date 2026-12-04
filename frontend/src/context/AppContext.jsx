@@ -405,6 +405,11 @@ export function AppProvider({ children }) {
     [dbVehicleTypes]
   );
 
+  const siteName = useMemo(
+    () => siteSettings?.site_name?.trim() || APP_CONFIG.appName,
+    [siteSettings]
+  );
+
   const myVehicles = useMemo(() => myVehiclesList, [myVehiclesList]);
 
   return (
@@ -440,6 +445,7 @@ export function AppProvider({ children }) {
         vehicleTypes,
         refreshVehicleTypes,
         siteSettings,
+        siteName,
         refreshSiteSettings,
         myVehicles,
         reviews,

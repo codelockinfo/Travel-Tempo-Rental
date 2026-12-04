@@ -9,6 +9,8 @@ export const ROUTES = {
   TERMS_CONDITIONS: '/terms-and-conditions',
   ABOUT: '/about',
   CONTACT: '/contact',
+  BLOGS: '/blogs',
+  BLOG_DETAIL: '/blog/:slug',
   ADMIN_ROOT: '/admin',
   ADMIN_LOGIN: '/admin/login',
   ADMIN_DASHBOARD: '/admin/dashboard',
@@ -17,5 +19,8 @@ export const ROUTES = {
   ADMIN_VEHICLE_TYPES: '/admin/vehicle-types',
   ADMIN_INQUIRIES: '/admin/inquiries',
   ADMIN_REVIEWS: '/admin/reviews',
+  ADMIN_BLOGS: '/admin/blogs',
+  ADMIN_BLOG_NEW: '/admin/blogs/new',
+  ADMIN_BLOG_EDIT: '/admin/blogs/:blogId/edit',
   ADMIN_SETTINGS: '/admin/settings',
 };
