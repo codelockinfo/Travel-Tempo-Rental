@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -51,36 +52,34 @@ const HOW_IT_WORKS_STEPS = [
   {
     step: '01',
     icon: Search,
-    badge: 'Find Nearby',
-    title: 'Search Area & Tempo Size',
-    description:
-      'Pick your Surat area and choose Mini Tempo, Tata Ace, 12–17 Ft carrier, or Tempo Traveller.',
-    actionLabel: 'Browse Nearby Tempos',
+    badgeKey: 'home.step1Badge',
+    titleKey: 'home.step1Title',
+    descKey: 'home.step1Desc',
+    actionKey: 'home.step1Action',
     route: ROUTES.NEARBY_TEMPOS,
   },
   {
     step: '02',
     icon: ShieldCheck,
-    badge: 'Compare & Verify',
-    title: 'Check Photos & Ratings',
-    description:
-      'Review real vehicle photos, load or seating capacity, distance, and local customer reviews.',
-    actionLabel: 'Read Customer Reviews',
+    badgeKey: 'home.step2Badge',
+    titleKey: 'home.step2Title',
+    descKey: 'home.step2Desc',
+    actionKey: 'home.step2Action',
     scrollTo: 'home-reviews-section',
   },
   {
     step: '03',
     icon: PhoneCall,
-    badge: 'Direct Connect',
-    title: 'Tap Call Now Directly',
-    description:
-      'Call the tempo owner straight on their phone, confirm pickup time & fare with 0% brokerage.',
-    actionLabel: 'Find & Call Now',
+    badgeKey: 'home.step3Badge',
+    titleKey: 'home.step3Title',
+    descKey: 'home.step3Desc',
+    actionKey: 'home.step3Action',
     route: ROUTES.NEARBY_TEMPOS,
   },
 ];
 
 export function Home() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const faqItems = getFaqItems();
   const {
@@ -191,22 +190,21 @@ export function Home() {
         <div className="my-3 mb-4 px-[var(--mobile-container-padding)]">
           <SearchBar
             readOnly
-            placeholder="Search tempo near you..."
+            placeholder={t('home.mobileSearchPlaceholder')}
             onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
-            onFilterClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
           />
         </div>
 
         <div className="px-[var(--mobile-container-padding)]">
           <SectionHeading
-            title={`Tempo Rentals in ${locationTitle}`}
-            subtitle="Find trusted tempo rental services near your selected location."
-            actionLabel="View All"
+            title={t('home.tempoRentalsIn', { city: locationTitle })}
+            subtitle={t('home.tempoRentalsSubtitle')}
+            actionLabel={t('common.viewAll')}
             actionTo={ROUTES.NEARBY_TEMPOS}
           />
           <div className="flex flex-col gap-3">
             {vehiclesLoading ? (
-              <Loader label={`Searching tempos in ${locationTitle}...`} />
+              <Loader label={t('home.searchingTemposIn', { city: locationTitle })} />
             ) : (
               <>
                 {homeVehicles.length > 0 &&
@@ -218,9 +216,9 @@ export function Home() {
                   <div className="mt-2 flex flex-col gap-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-secondary">
-                        Other Nearby Rental Businesses ({googleBusinesses.length})
+                        {t('home.otherNearbyBusinesses', { count: googleBusinesses.length })}
                       </span>
-                      <span className="text-[10px] text-muted">Powered by Google</span>
+                      <span className="text-[10px] text-muted">{t('home.sourceGooglePlaces')}</span>
                     </div>
                     {googleBusinesses.slice(0, 6).map((biz) => (
                       <GoogleBusinessCard key={biz.id} business={biz} />
@@ -230,11 +228,11 @@ export function Home() {
 
                 {homeVehicles.length === 0 && googleBusinesses.length === 0 && (
                   <EmptyState
-                    title="No tempo rentals found in this area."
+                    title={t('home.noTemposFoundTitle')}
                     description={
                       googleStatus?.error
                         ? googleStatus.error
-                        : 'Try searching nearby areas or selecting another city.'
+                        : t('home.noTemposFoundDesc')
                     }
                     action={
                       <Button
@@ -242,7 +240,7 @@ export function Home() {
                         size="sm"
                         onClick={() => setIsLocationPopupOpen(true)}
                       >
-                        Change Location
+                        {t('home.changeLocation')}
                       </Button>
                     }
                   />
@@ -256,7 +254,7 @@ export function Home() {
                       fullWidth
                       onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
                     >
-                      View All Tempos ({activeVehicles.length}) →
+                      {t('home.viewAllTemposCount', { count: activeVehicles.length })}
                     </Button>
                   </div>
                 )}
@@ -292,15 +290,15 @@ export function Home() {
           <div className="relative mx-auto w-full max-w-[var(--desktop-container-max-width)] px-6 py-16 xl:py-20">
             <div className="max-w-[560px]">
               <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-secondary shadow-sm">
-                <Truck size={14} /> Tempo Rental Near You
+                <Truck size={14} /> {t('home.badge')}
               </span>
               <h1 className="mb-4 text-[44px] font-bold leading-[1.1] tracking-tight text-white xl:text-[54px]">
-                Find the Perfect
+                {t('home.heroTitleStart')}
                 <br />
-                <span className="text-primary">Tempo Rental</span> Near You
+                <span className="text-primary">{t('home.heroTitleHighlight')}</span> {t('home.heroTitleEnd')}
               </h1>
               <p className="mb-7 max-w-[470px] text-[15px] leading-relaxed text-gray-300">
-                Connect directly with trusted local tempo owners in Surat for shifting, commercial goods, and group travel — zero brokerage.
+                {t('home.heroSubtitle', { city: locationTitle })}
               </p>
 
               <div className="flex flex-wrap items-center gap-3.5">
@@ -310,7 +308,7 @@ export function Home() {
                   onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
                 >
                   <span className="inline-flex items-center gap-2">
-                    <span>Find Tempo Near You</span>
+                    <span>{t('home.findTempoBtn').replace(' →', '')}</span>
                     <ArrowRight size={16} />
                   </span>
                 </Button>
@@ -319,7 +317,7 @@ export function Home() {
                   onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
                   className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-white/35 bg-white/5 px-6 text-[15px] font-semibold text-white backdrop-blur-sm transition hover:border-primary hover:bg-primary/15 hover:text-primary active:scale-[0.98]"
                 >
-                  List Your Tempo
+                  {t('home.listTempoBtn')}
                 </button>
               </div>
             </div>
@@ -333,13 +331,13 @@ export function Home() {
           className="scroll-mt-[84px] pb-12 pt-2"
         >
           <SectionHeading
-            title={`Tempo Rentals in ${locationTitle}`}
-            subtitle="Find trusted tempo rental services near your selected location."
-            actionLabel="View All Tempos"
+            title={t('home.tempoRentalsIn', { city: locationTitle })}
+            subtitle={t('home.tempoRentalsSubtitle')}
+            actionLabel={t('common.viewAllTempos')}
             actionTo={ROUTES.NEARBY_TEMPOS}
           />
           {vehiclesLoading ? (
-            <Loader label={`Searching tempos in ${locationTitle}...`} />
+            <Loader label={t('home.searchingTemposIn', { city: locationTitle })} />
           ) : (
             <>
               {(featuredTabs.length > 1 || featuredFiltered.length > 0) && (
@@ -347,7 +345,7 @@ export function Home() {
                   headerLeft={
                     featuredTabs.length > 1 ? (
                       <CategoryTabSlider
-                        allLabel="All"
+                        allLabel={t('common.all')}
                         tabs={featuredTabs.slice(1)}
                         activeTab={featuredCategory}
                         onSelect={setFeaturedCategory}
@@ -373,9 +371,9 @@ export function Home() {
                 <div className="mt-8">
                   <div className="mb-3 flex items-center justify-between">
                     <span className="text-sm font-bold text-secondary">
-                      Other Nearby Rental Businesses ({filteredGoogleBusinesses.length})
+                      {t('home.otherNearbyBusinesses', { count: filteredGoogleBusinesses.length })}
                     </span>
-                    <span className="text-xs text-muted">Source: Google Places</span>
+                    <span className="text-xs text-muted">{t('home.sourceGooglePlaces')}</span>
                   </div>
                   <div className="grid grid-cols-3 gap-5 xl:grid-cols-4">
                     {filteredGoogleBusinesses.slice(0, 6).map((biz) => (
@@ -387,11 +385,11 @@ export function Home() {
 
               {featuredFiltered.length === 0 && filteredGoogleBusinesses.length === 0 && (
                 <EmptyState
-                  title="No tempo rentals found in this area."
+                  title={t('home.noTemposFoundTitle')}
                   description={
                     googleStatus?.error
                       ? googleStatus.error
-                      : 'Try selecting another city or adding your tempo.'
+                      : t('home.noTemposFoundDesc')
                   }
                   action={
                     <Button
@@ -399,7 +397,7 @@ export function Home() {
                       size="md"
                       onClick={() => setIsLocationPopupOpen(true)}
                     >
-                      Change Location
+                      {t('home.changeLocation')}
                     </Button>
                   }
                 />
@@ -413,7 +411,7 @@ export function Home() {
                     size="md"
                     onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
                   >
-                    View All Tempos ({activeVehicles.length}) →
+                    {t('home.viewAllTemposCount', { count: activeVehicles.length })}
                   </Button>
                 </div>
               )}
@@ -427,13 +425,13 @@ export function Home() {
           <div className="grid grid-cols-[0.85fr_1.15fr] items-center gap-8 xl:gap-12">
             <div>
               <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3.5 py-1 text-xs font-semibold text-primary">
-                <MapPin size={13} /> Hyperlocal Coverage
+                <MapPin size={13} /> {t('home.hyperlocalBadge')}
               </span>
               <h2 className="text-[28px] font-bold leading-tight tracking-tight text-white xl:text-[32px]">
-                Tempo Rental Across <span className="text-primary">Surat</span>
+                {t('home.tempoAcrossTitle')} <span className="text-primary">{locationTitle}</span>
               </h2>
               <p className="mt-3 max-w-[440px] text-sm leading-relaxed text-gray-300">
-                Select your neighborhood to find verified Mini Tempos, Tata Ace, commercial carriers, and Tempo Travellers stationed just minutes away.
+                {t('home.tempoAcrossDesc')}
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -443,12 +441,12 @@ export function Home() {
                   onClick={() => handleAreaSelect('All Areas')}
                 >
                   <span className="inline-flex items-center gap-2">
-                    <span>Explore All Surat Areas</span>
+                    <span>{t('home.exploreSuratAreas')}</span>
                     <ArrowRight size={15} />
                   </span>
                 </Button>
                 <span className="text-xs text-gray-400">
-                  2–6 km avg. pickup radius
+                  {t('home.avgPickupRadius')}
                 </span>
               </div>
             </div>
@@ -478,8 +476,8 @@ export function Home() {
                     </p>
                     <div className="mt-2.5 text-[11px] font-semibold text-primary">
                       {count > 0
-                        ? `${count} ${count === 1 ? 'tempo' : 'tempos'} active`
-                        : 'Available nearby'}
+                        ? t('home.temposActive', { count })
+                        : t('home.availableNearby')}
                     </div>
                   </button>
                 );
@@ -490,10 +488,10 @@ export function Home() {
         {dbVehicleTypes.length > 0 && (
           <section className="pb-12">
             <SectionHeading
-              title="Popular Vehicle Categories"
-              subtitle="Choose the right tempo size for house shifting, commercial goods, or group travel"
-              actionLabel="Explore All"
-              actionTo={ROUTES.SEARCH_FILTER}
+              title={t('home.popularCategoriesTitle')}
+              subtitle={t('home.popularCategoriesSubtitle')}
+              actionLabel={t('common.exploreAll')}
+              actionTo={ROUTES.NEARBY_TEMPOS}
             />
 
             <div className="grid grid-cols-4 gap-5">
@@ -551,10 +549,10 @@ export function Home() {
           <div className="mb-7 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div>
               <h2 className="text-[28px] font-bold leading-tight tracking-tight text-secondary xl:text-[32px]">
-                Book a Tempo in 3 Easy Steps — Call Owner Directly
+                {t('home.howItWorksTitle')}
               </h2>
               <p className="mt-1.5 text-sm text-muted">
-                No waiting for quotes or broker callbacks — find a tempo and call the owner in seconds.
+                {t('home.howItWorksSubtitle')}
               </p>
             </div>
 
@@ -564,7 +562,7 @@ export function Home() {
               icon={<PhoneCall size={15} />}
               onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
             >
-              Find Tempo &amp; Call
+              {t('home.findTempoCallBtn')}
             </Button>
           </div>
 
@@ -603,7 +601,7 @@ export function Home() {
                               : 'border border-border-light bg-white text-muted'
                           }`}
                         >
-                          {item.badge}
+                          {t(item.badgeKey)}
                         </span>
                         <span
                           className={`text-lg font-bold ${
@@ -620,14 +618,14 @@ export function Home() {
                         isHighlight ? 'text-white' : 'text-secondary'
                       }`}
                     >
-                      {item.title}
+                      {t(item.titleKey)}
                     </h3>
                     <p
                       className={`text-[13px] leading-relaxed ${
                         isHighlight ? 'text-gray-300' : 'text-muted'
                       }`}
                     >
-                      {item.description}
+                      {t(item.descKey)}
                     </p>
                   </div>
 
@@ -648,7 +646,7 @@ export function Home() {
                         : 'text-secondary hover:text-primary-hover'
                     }`}
                   >
-                    <span>{item.actionLabel}</span>
+                    <span>{t(item.actionKey)}</span>
                     <ArrowRight size={14} />
                   </button>
                 </div>
@@ -681,18 +679,18 @@ export function Home() {
               <div className="flex flex-col justify-between gap-6">
                 <div>
                   <h2 className="text-[28px] font-bold leading-tight tracking-tight text-white xl:text-[32px]">
-                    Got Questions? <span className="text-primary">We&apos;ve Got Answers</span>
+                    {t('home.faqTitle')}
                   </h2>
                   <p className="mt-3 max-w-[440px] text-sm leading-relaxed text-gray-400">
-                    Everything you need to know about finding nearby tempos, calling owners directly, and listing your vehicle in {locationTitle}.
+                    {t('home.faqSubtitle')}
                   </p>
 
                   <div className="mt-5 flex flex-wrap gap-2.5">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-gray-200">
-                      <CheckCircle2 size={13} className="text-primary" /> 0% Brokerage
+                      <CheckCircle2 size={13} className="text-primary" /> {t('common.zeroBrokerage')}
                     </span>
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-gray-200">
-                      <PhoneCall size={13} className="text-primary" /> Direct Owner Calls
+                      <PhoneCall size={13} className="text-primary" /> {t('common.directCall')}
                     </span>
                   </div>
 
@@ -742,10 +740,10 @@ export function Home() {
                     </span>
                     <div>
                       <h3 className="text-base font-bold text-white">
-                        Still have questions?
+                        {t('home.stillHaveQuestions')}
                       </h3>
                       <p className="mt-0.5 text-xs leading-relaxed text-gray-400">
-                        Not sure which tempo size fits your shifting or goods? Reach out to our {locationTitle} support team.
+                        {t('home.stillHaveQuestionsDesc', { city: locationTitle })}
                       </p>
                     </div>
                   </div>
@@ -753,16 +751,16 @@ export function Home() {
                   <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/10 pt-4">
                     <div className="rounded-xl bg-white/[0.03] px-3 py-2">
                       <div className="text-sm font-bold text-primary">
-                        {activeVehicles.length > 0 ? `${activeVehicles.length}+` : 'Verified'}
+                        {activeVehicles.length > 0 ? `${activeVehicles.length}+` : t('common.verified')}
                       </div>
                       <div className="text-[11px] text-gray-400">
-                        Active tempos in {locationTitle}
+                        {t('home.activeTemposIn', { city: locationTitle })}
                       </div>
                     </div>
                     <div className="rounded-xl bg-white/[0.03] px-3 py-2">
-                      <div className="text-sm font-bold text-primary">0% Fee</div>
+                      <div className="text-sm font-bold text-primary">{t('home.zeroFee')}</div>
                       <div className="text-[11px] text-gray-400">
-                        Direct owner pricing
+                        {t('home.directOwnerPricing')}
                       </div>
                     </div>
                   </div>
@@ -771,7 +769,7 @@ export function Home() {
                     <Link to={ROUTES.CONTACT} className="block">
                       <Button variant="primary" size="md" fullWidth>
                         <span className="inline-flex items-center gap-2">
-                          <span>Contact Support</span>
+                          <span>{t('home.contactSupport')}</span>
                           <ArrowRight size={15} />
                         </span>
                       </Button>
@@ -784,6 +782,8 @@ export function Home() {
                 {faqItems.map((item, idx) => {
                   const isOpen = openFaqIndex === idx;
                   const stepNum = String(idx + 1).padStart(2, '0');
+                  const qText = t(`home.faqs.q${idx + 1}`, { defaultValue: item.question });
+                  const aText = t(`home.faqs.a${idx + 1}`, { defaultValue: item.answer });
                   return (
                     <div
                       key={item.question}
@@ -810,7 +810,7 @@ export function Home() {
                             {stepNum}
                           </span>
                           <span className="text-[14.5px] font-bold text-white">
-                            {item.question}
+                            {qText}
                           </span>
                         </div>
                         <span
@@ -830,7 +830,7 @@ export function Home() {
                       </button>
                       {isOpen && (
                         <div className="border-t border-white/10 px-5 py-3.5 pl-[66px] text-[13.5px] leading-relaxed text-gray-300">
-                          {item.answer}
+                          {aText}
                         </div>
                       )}
                     </div>
@@ -845,13 +845,13 @@ export function Home() {
         <section id="home-reviews-section" className="py-14">
           <div className="mb-9 text-center">
             <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary-hover">
-              Straight From Our Customers
+              {t('home.reviewsSectionEyebrow')}
             </span>
             <h2 className="mt-2 text-[28px] font-bold leading-tight tracking-tight text-secondary xl:text-[32px]">
-              Customer Reviews &amp; Ratings
+              {t('home.reviewsSectionTitle')}
             </h2>
             <p className="mt-1.5 text-sm text-muted">
-              Real experiences from customers who rented tempos on {siteName}
+              {t('home.reviewsSectionSubtitle')}
             </p>
           </div>
 
@@ -859,7 +859,7 @@ export function Home() {
             {/* Left Overall Rating Summary Card */}
             <div className="rounded-3xl border border-border-light bg-white p-6 shadow-sm">
               <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
-                Overall Rating
+                {t('home.overallRating')}
               </div>
 
               <div className="mt-4 flex items-center gap-4">
@@ -889,7 +889,7 @@ export function Home() {
                     <span className="text-[26px] font-bold leading-none text-secondary">
                       {avgReviewRating}
                     </span>
-                    <span className="mt-0.5 text-[11px] text-muted">out of 5</span>
+                    <span className="mt-0.5 text-[11px] text-muted">{t('home.outOfFive')}</span>
                   </div>
                 </div>
 
@@ -900,14 +900,14 @@ export function Home() {
                     ))}
                   </div>
                   <p className="mt-1.5 text-xs font-medium text-muted">
-                    From {totalReviews} {totalReviews === 1 ? 'review' : 'reviews'}
+                    {t('home.basedOnReviews', { count: totalReviews })}
                   </p>
                 </div>
               </div>
 
               <div className="mt-5 flex items-center justify-center gap-2 rounded-full bg-primary/15 px-3 py-2 text-xs font-bold text-secondary">
                 <ThumbsUp size={13} className="text-primary-hover" />
-                <span>{fourPlusPercent}% rated 4★ or higher</span>
+                <span>{t('home.fourPlusPercent', { percent: fourPlusPercent })}</span>
               </div>
 
               <div className="mt-5 flex flex-col gap-2.5">
@@ -941,10 +941,10 @@ export function Home() {
                   icon={<Pencil size={15} />}
                   onClick={() => openReviewPopup()}
                 >
-                  Write a Review →
+                  {t('home.writeReviewBtn')}
                 </Button>
                 <p className="mt-2.5 text-center text-[11px] text-muted">
-                  Reviews are published after a quick check
+                  {t('home.reviewsPublishNote')}
                 </p>
               </div>
             </div>
@@ -952,9 +952,9 @@ export function Home() {
             {/* Right Dual-Row Staggered Marquee Cards */}
             {totalReviews === 0 ? (
               <div className="rounded-3xl border border-border-light bg-white p-10 text-center shadow-sm">
-                <p className="text-base font-bold text-secondary">No customer reviews yet</p>
+                <p className="text-base font-bold text-secondary">{t('home.noCustomerReviews')}</p>
                 <p className="mt-1 text-xs text-muted">
-                  Completed a tempo trip in Surat? Be the first to share your experience.
+                  {t('home.noCustomerReviewsDesc')}
                 </p>
                 <div className="mt-4">
                   <Button variant="primary" size="md" onClick={() => openReviewPopup()}>

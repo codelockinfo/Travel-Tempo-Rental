@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { BadgeCheck, Star } from 'lucide-react';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
@@ -20,6 +21,7 @@ function getReviewerInitials(name = '') {
 }
 
 export function TempoDetails() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const { vehicles, reviews, openReviewPopup, refreshReviews } = useAppContext();
@@ -46,13 +48,13 @@ export function TempoDetails() {
 
   if (!vehicle) {
     return (
-      <PageContainer title="Tempo Details">
+      <PageContainer title={t('vehicle.tempoDetails')}>
         <EmptyState
-          title="Vehicle Not Found"
-          description="This tempo listing may have been removed."
+          title={t('vehicle.notFoundTitle')}
+          description={t('vehicle.notFoundDesc')}
           action={
             <Button variant="primary" onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}>
-              Browse Nearby Tempos
+              {t('vehicle.backToTempos')}
             </Button>
           }
         />
@@ -78,6 +80,25 @@ export function TempoDetails() {
         className="pointer-events-none absolute right-16 -top-24 h-[320px] w-[320px] rounded-full bg-[#111111] sm:right-24 sm:h-[390px] sm:w-[390px]"
       />
 
+      <div className="relative mx-auto max-w-[var(--desktop-container-max-width)] px-4 py-6 sm:px-6 lg:py-8">
+        <div className="mb-2 [&_a]:text-gray-300 [&_a:hover]:text-primary [&_span]:text-white [&_svg]:text-gray-400">
+          <Breadcrumb
+            items={[
+              { label: t('navigation.nearbyTempos'), to: ROUTES.NEARBY_TEMPOS },
+              { label: vehicle.ownerName },
+            ]}
+          />
+        </div>
+
+        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          {vehicle.ownerName}
+        </h1>
+        {locationSubtitle && (
+          <p className="mt-1 text-xs font-medium text-gray-300 sm:text-sm">
+            {locationSubtitle}
+          </p>
+        )}
+      </div>
     </section>
   );
 
@@ -107,7 +128,7 @@ export function TempoDetails() {
           {/* Customer Reviews Grid */}
           <section className="mt-8 px-[var(--mobile-container-padding)] lg:px-0">
             <h2 className="mb-4 text-lg font-bold text-secondary">
-              Customer Reviews ({vehicleReviews.length})
+              {t('navigation.customerReviews')} ({vehicleReviews.length})
             </h2>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -175,7 +196,7 @@ export function TempoDetails() {
                     size="md"
                     onClick={() => openReviewPopup(vehicle.id)}
                   >
-                    Write a Review
+                    {t('vehicle.writeFirstReview')}
                   </Button>
                 </div>
               </div>

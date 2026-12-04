@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { KeyRound, Lock, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { changeMerchantPasswordApi } from '../../services/merchantAuthService';
 import { Button } from './Button';
 import { Input } from './Input';
-
 export function ChangePasswordModal({ isOpen, onClose }) {
+  const { t } = useTranslation();
   const [form, setForm] = useState({
     current_password: '',
     new_password: '',
@@ -13,9 +14,7 @@ export function ChangePasswordModal({ isOpen, onClose }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-
   if (!isOpen) return null;
-
   const handleClose = () => {
     setForm({ current_password: '', new_password: '', confirm_password: '' });
     setError('');
@@ -29,15 +28,15 @@ export function ChangePasswordModal({ isOpen, onClose }) {
     setSuccessMsg('');
 
     if (!form.current_password) {
-      setError('Please enter your current password.');
+      setError(t('validation.currentPasswordRequired'));
       return;
     }
     if (!form.new_password || form.new_password.length < 6) {
-      setError('New password must be at least 6 characters.');
+      setError(t('validation.newPasswordMinLength'));
       return;
     }
     if (form.new_password !== form.confirm_password) {
-      setError('New passwords do not match.');
+      setError(t('validation.passwordsMismatch'));
       return;
     }
 
@@ -47,13 +46,13 @@ export function ChangePasswordModal({ isOpen, onClose }) {
         current_password: form.current_password,
         new_password: form.new_password,
       });
-      setSuccessMsg('Password changed successfully!');
+      setSuccessMsg(t('messages.passwordChanged'));
       setForm({ current_password: '', new_password: '', confirm_password: '' });
       setTimeout(() => {
         handleClose();
       }, 1200);
     } catch (err) {
-      setError(err.message || 'Failed to change password');
+      setError(err.message || t('messages.changePasswordFailed'));
     } finally {
       setLoading(false);
     }
@@ -74,14 +73,14 @@ export function ChangePasswordModal({ isOpen, onClose }) {
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 id="change-password-title" className="text-lg font-bold text-secondary">
-              Change Password
+              {t('auth.changePasswordTitle')}
             </h2>
-            <p className="text-xs text-muted">Update your merchant account password</p>
+            <p className="text-xs text-muted">{t('auth.changePasswordSubtitle')}</p>
           </div>
           <button
             type="button"
             onClick={handleClose}
-            aria-label="Close modal"
+            aria-label={t('common.close')}
             className="inline-flex cursor-pointer items-center justify-center rounded-full border-0 bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200"
           >
             <X size={18} />
@@ -104,7 +103,7 @@ export function ChangePasswordModal({ isOpen, onClose }) {
           <Input
             id="currentPasswordInput"
             type="password"
-            placeholder="Current Password"
+            placeholder={t('auth.currentPasswordPlaceholder')}
             icon={<Lock size={16} />}
             value={form.current_password}
             onChange={(e) => setForm((p) => ({ ...p, current_password: e.target.value }))}
@@ -112,7 +111,7 @@ export function ChangePasswordModal({ isOpen, onClose }) {
           <Input
             id="newPasswordInput"
             type="password"
-            placeholder="New Password (min 6 chars)"
+            placeholder={t('auth.newPasswordPlaceholder')}
             icon={<KeyRound size={16} />}
             value={form.new_password}
             onChange={(e) => setForm((p) => ({ ...p, new_password: e.target.value }))}
@@ -120,13 +119,13 @@ export function ChangePasswordModal({ isOpen, onClose }) {
           <Input
             id="confirmNewPasswordInput"
             type="password"
-            placeholder="Confirm New Password"
+            placeholder={t('auth.confirmPasswordPlaceholder')}
             icon={<Lock size={16} />}
             value={form.confirm_password}
             onChange={(e) => setForm((p) => ({ ...p, confirm_password: e.target.value }))}
           />
           <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
-            Update Password
+            {t('auth.updatePassword')}
           </Button>
         </form>
       </div>

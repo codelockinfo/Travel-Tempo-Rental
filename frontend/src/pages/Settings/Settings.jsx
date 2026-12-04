@@ -10,6 +10,7 @@ import {
   Phone,
   Shield,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Button } from '../../components/common/Button';
@@ -20,12 +21,13 @@ import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 
 const LANGUAGES = [
-  { code: 'English', label: 'English' },
-  { code: 'Gujarati', label: 'ગુજરાતી (Gujarati)' },
-  { code: 'Hindi', label: 'हिन्दी (Hindi)' },
+  { code: 'en', labelKey: 'settings.languages.en' },
+  { code: 'gu', labelKey: 'settings.languages.gu' },
+  { code: 'hi', labelKey: 'settings.languages.hi' },
 ];
 
 export function Settings() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const {
     merchant,
@@ -47,9 +49,12 @@ export function Settings() {
     .slice(0, 2)
     .toUpperCase();
 
+  const activeLanguageLabel =
+    t(`settings.languages.${language}`, { defaultValue: 'English' });
+
   return (
-    <PageContainer title="Settings">
-      <Breadcrumb items={[{ label: 'Settings' }]} />
+    <PageContainer title={t('settings.pageTitle')}>
+      <Breadcrumb items={[{ label: t('settings.pageTitle') }]} />
 
       {merchant && (
         <div
@@ -78,10 +83,10 @@ export function Settings() {
         >
           <span className="flex items-center gap-3">
             <Globe size={18} />
-            <span>Change Language</span>
+            <span>{t('settings.changeLanguage')}</span>
           </span>
           <span className="flex items-center gap-1.5 text-xs text-muted">
-            <span>{language}</span>
+            <span>{activeLanguageLabel}</span>
             <ChevronRight size={16} />
           </span>
         </button>
@@ -89,7 +94,7 @@ export function Settings() {
         <div className="flex w-full items-center justify-between border-b border-border-light bg-white px-4 py-3.5 text-[13px] font-medium text-secondary">
           <span className="flex items-center gap-3">
             <Bell size={18} />
-            <span>Notifications</span>
+            <span>{t('settings.notifications')}</span>
           </span>
           <button
             type="button"
@@ -127,7 +132,7 @@ export function Settings() {
         >
           <span className="flex items-center gap-3">
             <Info size={18} />
-            <span>About Us</span>
+            <span>{t('navigation.aboutUs')}</span>
           </span>
           <ChevronRight size={16} className="text-muted" />
         </button>
@@ -139,7 +144,7 @@ export function Settings() {
         >
           <span className="flex items-center gap-3">
             <Phone size={18} />
-            <span>Contact Us</span>
+            <span>{t('navigation.contactUs')}</span>
           </span>
           <ChevronRight size={16} className="text-muted" />
         </button>
@@ -151,7 +156,7 @@ export function Settings() {
         >
           <span className="flex items-center gap-3">
             <Shield size={18} />
-            <span>Privacy Policy</span>
+            <span>{t('navigation.privacyPolicy')}</span>
           </span>
           <ChevronRight size={16} className="text-muted" />
         </button>
@@ -165,7 +170,7 @@ export function Settings() {
         >
           <span className="flex items-center gap-3">
             <FileText size={18} />
-            <span>Terms &amp; Conditions</span>
+            <span>{t('navigation.termsConditions')}</span>
           </span>
           <ChevronRight size={16} className="text-muted" />
         </button>
@@ -178,7 +183,7 @@ export function Settings() {
           >
             <span className="flex items-center gap-3">
               <LogOut size={18} />
-              <span>Logout</span>
+              <span>{t('navigation.logout')}</span>
             </span>
           </button>
         )}
@@ -187,7 +192,7 @@ export function Settings() {
       {/* Edit Profile Modal */}
       <Modal
         open={activeModal === 'profile'}
-        title="Edit Profile"
+        title={t('settings.editProfile')}
         onClose={() => setActiveModal(null)}
       >
         <ProfileForm
@@ -202,41 +207,53 @@ export function Settings() {
       {/* Select Language Modal */}
       <Modal
         open={activeModal === 'language'}
-        title="Select Language"
+        title={t('settings.selectLanguageTitle')}
         onClose={() => setActiveModal(null)}
       >
+        <p className="mb-3 text-xs text-muted">{t('settings.selectLanguageDesc')}</p>
         <div className="overflow-hidden rounded-2xl border border-border-light bg-white">
-          {LANGUAGES.map((lang) => (
-            <button
-              key={lang.code}
-              type="button"
-              className="flex w-full cursor-pointer items-center justify-between border-0 border-b border-border-light bg-white px-4 py-3.5 text-left text-[13px] font-medium text-secondary last:border-b-0"
-              onClick={() => {
-                setLanguage(lang.code);
-                setActiveModal(null);
-              }}
-            >
-              <span>{lang.label}</span>
-              {language === lang.code && (
-                <span className="font-bold text-primary">Selected</span>
-              )}
-            </button>
-          ))}
+          {LANGUAGES.map((lang) => {
+            const isActive = language === lang.code;
+            return (
+              <button
+                key={lang.code}
+                type="button"
+                className={`flex w-full cursor-pointer items-center justify-between border-0 border-b border-border-light px-4 py-3.5 text-left text-[13px] font-medium transition last:border-b-0 ${
+                  isActive ? 'bg-amber-50/70 text-secondary' : 'bg-white text-secondary hover:bg-gray-50'
+                }`}
+                onClick={() => {
+                  setLanguage(lang.code);
+                  setActiveModal(null);
+                }}
+              >
+                <span className={isActive ? 'font-bold' : ''}>{t(lang.labelKey)}</span>
+                <span
+                  className={`inline-flex h-4 w-4 items-center justify-center rounded-full border-2 ${
+                    isActive ? 'border-primary' : 'border-gray-300'
+                  }`}
+                >
+                  {isActive && <span className="h-2 w-2 rounded-full bg-primary" />}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </Modal>
 
-      {/* Info Modals */}
+      {/* Logout Modal */}
       <Modal
         open={activeModal === 'logout'}
-        title="Logout"
+        title={t('navigation.logout')}
         onClose={() => setActiveModal(null)}
       >
         <p className="mb-4 text-sm text-gray-700">
-          Are you sure you want to logout from Happy Traveller?
+          {t('settings.logoutConfirm', {
+            defaultValue: 'Are you sure you want to logout from Happy Traveller?',
+          })}
         </p>
         <div className="flex gap-2.5">
           <Button variant="outline" fullWidth onClick={() => setActiveModal(null)}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button
             variant="danger"
@@ -246,7 +263,7 @@ export function Settings() {
               setActiveModal(null);
             }}
           >
-            Confirm Logout
+            {t('navigation.logout')}
           </Button>
         </div>
       </Modal>

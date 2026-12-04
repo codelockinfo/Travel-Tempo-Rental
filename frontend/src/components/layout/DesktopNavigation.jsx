@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, KeyRound, LogOut, Truck, User } from 'lucide-react';
 import { APP_CONFIG } from '../../constants/appConfig';
@@ -6,12 +7,14 @@ import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 import { Button } from '../common/Button';
 import { ChangePasswordModal } from '../common/ChangePasswordModal';
+import { LanguageSelector } from '../common/LanguageSelector';
 import { LocationSelector } from '../common/LocationSelector';
 import { SearchBar } from '../common/SearchBar';
 
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
 
 export function DesktopNavigation() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { siteSettings, merchant, logoutMerchant, requireMerchantAuth, filters, setFilters } =
@@ -94,7 +97,7 @@ export function DesktopNavigation() {
                 <div className="text-base font-bold leading-tight text-secondary">
                   {brandName}
                 </div>
-                <div className="text-[11px] text-muted">{APP_CONFIG.tagline}</div>
+                <div className="text-[11px] text-muted">{t('common.tagline')}</div>
               </div>
             </>
           )}
@@ -106,8 +109,8 @@ export function DesktopNavigation() {
               value={headerQuery}
               onChange={handleHeaderSearchChange}
               onSubmit={handleHeaderSearch}
-              submitLabel="Search"
-              placeholder="Search tempo, area, or owner..."
+              submitLabel={t('common.search')}
+              placeholder={t('navigation.searchPlaceholder')}
               borderClassName="border-[1.5px] border-primary/80"
               className="shadow-[0_2px_10px_rgba(245,158,11,0.12)] transition-all duration-200 hover:border-primary focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 focus-within:shadow-[0_4px_14px_rgba(245,158,11,0.2)]"
             />
@@ -116,12 +119,13 @@ export function DesktopNavigation() {
 
         <div className="flex shrink-0 items-center gap-3">
           <LocationSelector lightText={false} bordered />
+          
           <Button
             variant="primary"
             size="md"
             onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
           >
-            + Add Your Tempo
+            {t('navigation.addYourTempo')}
           </Button>
           {merchant && (
             <div className="relative" ref={profileMenuRef}>
@@ -130,7 +134,7 @@ export function DesktopNavigation() {
                 onClick={() => setProfileMenuOpen((prev) => !prev)}
                 aria-expanded={profileMenuOpen}
                 aria-haspopup="menu"
-                aria-label="Merchant Profile Menu"
+                aria-label={t('navigation.profileMenu')}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-primary/80 bg-white px-3 py-1.5 text-[13px] font-semibold text-secondary shadow-[0_2px_10px_rgba(245,158,11,0.12)] transition-all duration-200 hover:border-primary"
               >
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-secondary">
@@ -166,7 +170,7 @@ export function DesktopNavigation() {
                     className="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent px-4 py-2.5 text-left text-[13px] font-medium text-secondary transition hover:bg-amber-50"
                   >
                     <KeyRound size={15} className="text-primary" />
-                    <span>Change Password</span>
+                    <span>{t('navigation.changePassword')}</span>
                   </button>
                   <button
                     type="button"
@@ -179,12 +183,13 @@ export function DesktopNavigation() {
                     className="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent px-4 py-2.5 text-left text-[13px] font-medium text-red-600 transition hover:bg-red-50"
                   >
                     <LogOut size={15} />
-                    <span>Logout</span>
+                    <span>{t('navigation.logout')}</span>
                   </button>
                 </div>
               )}
             </div>
           )}
+          <LanguageSelector />
         </div>
       </div>
       <ChangePasswordModal

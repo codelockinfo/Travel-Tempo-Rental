@@ -9,6 +9,7 @@ import {
   Truck,
   Users,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Button } from '../../components/common/Button';
@@ -56,14 +57,14 @@ const DUAL_POINTS = [
 ];
 
 export function About() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { requireMerchantAuth } = useAppContext();
 
   return (
-    <PageContainer title="About Us">
-      <Breadcrumb items={[{ label: 'About Us' }]} />
+    <PageContainer title={t('info.aboutTitle')}>
+      <Breadcrumb items={[{ label: t('info.aboutTitle') }]} />
 
-      {/* Simple Top Banner */}
       <section className="mb-6 rounded-3xl border-t-4 border-primary bg-gradient-to-br from-dark-surface to-[#232730] px-5 py-6 text-white shadow-sm lg:px-9 lg:py-8">
         <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-[11px] font-semibold text-primary">
           <MapPin size={13} /> {APP_CONFIG.defaultCity}, Gujarat
@@ -75,8 +76,6 @@ export function About() {
           Making local tempo rentals simple, direct, and commission-free for everyone in {APP_CONFIG.defaultCity}.
         </p>
       </section>
-
-      {/* Section 1: Image with Text (Who We Are) */}
       <section className="mb-6 rounded-3xl border border-border-light bg-white p-5 shadow-sm lg:p-8">
         <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-2 lg:gap-10">
           <div className="relative">

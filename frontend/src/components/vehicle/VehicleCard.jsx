@@ -1,11 +1,12 @@
 import { ArrowUpRight, MapPin, Phone, Star, Truck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { resolveCallSourceLabel, trackCallNowClick } from '../../services/vehicleService';
 import { formatPhoneLink, getFallbackVehicleImage } from '../../utils/formatters';
 import { RatingStars } from '../common/RatingStars';
 import { Button } from '../common/Button';
-
 export function VehicleCard({ vehicle }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const goToDetails = () => navigate(`/tempo/${vehicle.id}`);
@@ -19,7 +20,6 @@ export function VehicleCard({ vehicle }) {
 
   return (
     <article className="group flex items-stretch gap-3 rounded-2xl border border-border-light bg-white p-2.5 shadow-sm transition-all duration-300 lg:flex-col lg:gap-0 lg:overflow-hidden lg:p-0 lg:hover:-translate-y-1.5 lg:hover:border-primary lg:hover:shadow-lg">
-      {/* Photo Container (Compact square on mobile, 16:10 showcase on desktop) */}
       <div
         className="relative h-[100px] w-[96px] min-w-[96px] min-[360px]:h-[108px] min-[360px]:w-[110px] min-[360px]:min-w-[110px] cursor-pointer overflow-hidden rounded-xl bg-gray-100 lg:h-[190px] lg:w-full lg:min-w-0 lg:rounded-none"
         onClick={goToDetails}
@@ -30,8 +30,6 @@ export function VehicleCard({ vehicle }) {
           onError={handleImageError}
           className="h-full w-full object-cover transition duration-500 lg:group-hover:scale-105"
         />
-
-        {/* Desktop Overlays */}
         <div className="pointer-events-none hidden lg:block">
           <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-transparent" />
           <span className="absolute left-3 top-3 rounded-full bg-secondary/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
@@ -43,8 +41,6 @@ export function VehicleCard({ vehicle }) {
           </span>
         </div>
       </div>
-
-      {/* Details Body */}
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-1 lg:gap-2.5 lg:p-4">
         <div className="lg:hidden">
           <RatingStars rating={vehicle.rating} reviewCount={vehicle.reviewCount} />
@@ -79,7 +75,7 @@ export function VehicleCard({ vehicle }) {
             </span>
           </div>
           <span className="hidden shrink-0 text-[11px] text-muted lg:inline">
-            {vehicle.reviewCount} {vehicle.reviewCount === 1 ? 'review' : 'reviews'}
+            {t('common.reviewsCount', { count: vehicle.reviewCount || 0 })}
           </span>
         </div>
 
@@ -90,7 +86,7 @@ export function VehicleCard({ vehicle }) {
             className="flex-1"
           >
             <Button variant="primary" size="sm" fullWidth icon={<Phone size={14} />}>
-              Call Now
+              {t('common.callNow')}
             </Button>
           </a>
           <button
