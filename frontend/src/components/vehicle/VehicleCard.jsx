@@ -1,13 +1,14 @@
 import { ArrowUpRight, MapPin, Phone, Star, Truck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { translateVehicleType } from '../../i18n/i18n';
+import { localizeDynamicText, translateVehicleType } from '../../i18n/i18n';
 import { resolveCallSourceLabel, trackCallNowClick } from '../../services/vehicleService';
 import { formatPhoneLink, getFallbackVehicleImage } from '../../utils/formatters';
 import { RatingStars } from '../common/RatingStars';
 import { Button } from '../common/Button';
 export function VehicleCard({ vehicle }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const goToDetails = () => navigate(`/tempo/${vehicle.id}`);
@@ -53,7 +54,7 @@ export function VehicleCard({ vehicle }) {
               className="cursor-pointer truncate text-[13px] font-bold text-secondary transition hover:text-primary-hover lg:text-base"
               onClick={goToDetails}
             >
-              {vehicle.ownerName}
+              {localizeDynamicText(vehicle.ownerName, lang)}
             </h3>
             <div className="mt-0.5 flex items-center gap-1 text-[11.5px] font-semibold text-secondary lg:mt-1 lg:text-xs">
               <Truck size={12} className="shrink-0 text-primary-hover" />
@@ -72,7 +73,7 @@ export function VehicleCard({ vehicle }) {
           <div className="flex min-w-0 items-center gap-1">
             <MapPin size={13} className="shrink-0 text-muted" />
             <span className="truncate">
-              {vehicle.distanceKm} {t('common.km')} · {vehicle.area}, {vehicle.city}
+              {vehicle.distanceKm} {t('common.km')} · {localizeDynamicText(vehicle.area, lang)}, {localizeDynamicText(vehicle.city, lang)}
             </span>
           </div>
           <span className="hidden shrink-0 text-[11px] text-muted lg:inline">

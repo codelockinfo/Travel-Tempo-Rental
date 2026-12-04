@@ -35,6 +35,7 @@ import { VEHICLE_IMAGES } from '../../constants/images';
 import { FAQ_ITEMS } from '../../constants/mockData';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
+import { localizeDynamicText, translateReviewComment, translateVehicleDesc, translateVehicleType } from '../../i18n/i18n';
 import { formatPhoneLink } from '../../utils/formatters';
 
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
@@ -79,7 +80,8 @@ const HOW_IT_WORKS_STEPS = [
 ];
 
 export function Home() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const navigate = useNavigate();
   const {
     selectedLocation,
@@ -103,7 +105,7 @@ export function Home() {
   const supportEmail = siteSettings?.contact_email || 'support@happytraveller.in';
   const officeAddress = siteSettings?.office_address || 'Adajan, Surat, Gujarat 395009';
 
-  const locationTitle = selectedLocation.city || selectedCity;
+  const locationTitle = localizeDynamicText(selectedLocation.city || selectedCity, lang);
   const [featuredCategory, setFeaturedCategory] = useState('All');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const vehiclesSectionRef = useRef(null);
@@ -185,15 +187,7 @@ export function Home() {
       <div className="lg:hidden">
         <HeroSlider />
 
-        <div className="my-3 mb-4 px-[var(--mobile-container-padding)]">
-          <SearchBar
-            readOnly
-            placeholder={t('home.mobileSearchPlaceholder')}
-            onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
-          />
-        </div>
-
-        <div className="px-[var(--mobile-container-padding)]">
+        <div className="mt-4 px-[var(--mobile-container-padding)]">
           <SectionHeading
             title={t('home.tempoRentalsIn', { city: locationTitle })}
             subtitle={t('home.tempoRentalsSubtitle')}
@@ -532,9 +526,11 @@ export function Home() {
                     </div>
 
                     <div className="p-4">
-                      <h3 className="text-base font-bold text-secondary">{category.name}</h3>
+                      <h3 className="text-base font-bold text-secondary">
+                        {translateVehicleType(t, category.name)}
+                      </h3>
                       <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">
-                        {cardDesc}
+                        {translateVehicleDesc(t, category.name, cardDesc)}
                       </p>
                     </div>
                   </button>
@@ -657,16 +653,18 @@ export function Home() {
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border-light bg-body-bg px-5 py-3.5 text-xs text-secondary">
             <div className="flex flex-wrap items-center gap-6">
               <span className="inline-flex items-center gap-1.5 font-semibold">
-                <CheckCircle2 size={15} className="text-primary-hover" /> 0% Commission or Booking Fee
+                <CheckCircle2 size={15} className="text-primary-hover" /> {t('home.stripZeroFee')}
               </span>
               <span className="inline-flex items-center gap-1.5 font-semibold">
-                <CheckCircle2 size={15} className="text-primary-hover" /> Direct Call with Owner
+                <CheckCircle2 size={15} className="text-primary-hover" /> {t('home.stripDirectCall')}
               </span>
               <span className="inline-flex items-center gap-1.5 font-semibold">
-                <CheckCircle2 size={15} className="text-primary-hover" /> Confirm Pickup &amp; Fare Instantly
+                <CheckCircle2 size={15} className="text-primary-hover" /> {t('home.stripInstantConfirm')}
               </span>
             </div>
-            <span className="font-semibold text-muted">Available across Surat, Gujarat</span>
+            <span className="font-semibold text-muted">
+              {t('home.stripAvailableAcross', { city: locationTitle })}
+            </span>
           </div>
         </section>
 
@@ -705,7 +703,7 @@ export function Home() {
                       </span>
                       <div className="min-w-0">
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
-                          Call Support
+                          {t('home.callSupportLabel')}
                         </div>
                         <div className="truncate text-[13px] font-semibold text-white">
                           {supportPhone}
@@ -722,7 +720,7 @@ export function Home() {
                       </span>
                       <div className="min-w-0">
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
-                          Email Us
+                          {t('home.emailUsLabel')}
                         </div>
                         <div className="truncate text-[13px] font-semibold text-white">
                           {supportEmail}
@@ -984,7 +982,9 @@ export function Home() {
                           .join('')
                           .slice(0, 2)
                           .toUpperCase();
-                        const vehicleLabel = review.vehicleName || review.ownerName || 'Tempo Rental';
+                        const vehicleLabel = review.vehicleName
+                          ? translateVehicleType(t, review.vehicleName)
+                          : localizeDynamicText(review.ownerName, lang) || t('common.tempo');
                         return (
                           <article
                             key={`${row.keyPrefix}-${review.id}-${idx}`}
@@ -1003,10 +1003,10 @@ export function Home() {
                                   </span>
                                   <div>
                                     <div className="text-[13.5px] font-bold leading-tight text-secondary">
-                                      {review.reviewerName}
+                                      {localizeDynamicText(review.reviewerName, lang)}
                                     </div>
                                     <div className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
-                                      {review.city || APP_CONFIG.defaultCity}
+                                      {localizeDynamicText(review.city || APP_CONFIG.defaultCity, lang)}
                                     </div>
                                   </div>
                                 </div>
@@ -1031,14 +1031,14 @@ export function Home() {
                               </div>
 
                               <p className="line-clamp-3 text-[12.5px] leading-relaxed text-gray-700">
-                                &ldquo;{review.comment}&rdquo;
+                                &ldquo;{translateReviewComment(review.comment, lang)}&rdquo;
                               </p>
                             </div>
 
                             <div className="mt-3.5 flex items-center justify-between border-t border-border-light/70 pt-2.5 text-[11px]">
                               <span className="text-muted">{review.dateLabel}</span>
                               <span className="inline-flex items-center gap-1 font-bold text-primary-hover">
-                                <CheckCircle2 size={12} /> VERIFIED
+                                <CheckCircle2 size={12} /> {t('common.verified')}
                               </span>
                             </div>
                           </article>
@@ -1058,25 +1058,25 @@ export function Home() {
             {/* Left Copy & CTAs */}
             <div className="flex flex-col justify-center bg-gradient-to-br from-[#FFFDF5] via-white to-[#FFF7DA] p-9 xl:p-11">
               <h2 className="text-[28px] font-bold leading-tight tracking-tight text-secondary xl:text-[32px]">
-                Own a Tempo or Traveller in{' '}
+                {t('home.partnerTitleStart')}{' '}
                 <span className="underline decoration-primary decoration-4 underline-offset-4">
-                  Surat
+                  {locationTitle}
                 </span>
                 ?
               </h2>
               <p className="mt-3 max-w-[500px] text-sm leading-relaxed text-muted">
-                Become a part of our growing Tempo Rental Network and receive direct customer calls for shifting, commercial cargo, and group trips.
+                {t('home.partnerDesc')}
               </p>
 
               <div className="mt-5 flex flex-wrap gap-2.5">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-border-light bg-white px-3 py-1 text-xs font-semibold text-secondary shadow-xs">
-                  <CheckCircle2 size={13} className="text-primary-hover" /> 0% Trip Commission
+                  <CheckCircle2 size={13} className="text-primary-hover" /> {t('home.partnerChip1')}
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-border-light bg-white px-3 py-1 text-xs font-semibold text-secondary shadow-xs">
-                  <CheckCircle2 size={13} className="text-primary-hover" /> Direct Customer Calls
+                  <CheckCircle2 size={13} className="text-primary-hover" /> {t('home.partnerChip2')}
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-border-light bg-white px-3 py-1 text-xs font-semibold text-secondary shadow-xs">
-                  <CheckCircle2 size={13} className="text-primary-hover" /> Instant Toggle Control
+                  <CheckCircle2 size={13} className="text-primary-hover" /> {t('home.partnerChip3')}
                 </span>
               </div>
 
@@ -1086,14 +1086,14 @@ export function Home() {
                   size="lg"
                   onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
                 >
-                  + Add Your Tempo
+                  {t('navigation.addYourTempo')}
                 </Button>
                 <Button
                   variant="outline"
                   size="lg"
                   onClick={() => navigate(ROUTES.MY_VEHICLES)}
                 >
-                  Manage My Vehicles
+                  {t('home.manageMyVehicles')}
                 </Button>
               </div>
             </div>
@@ -1105,12 +1105,12 @@ export function Home() {
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border-2 border-primary/60 shadow-lg">
                 <img
                   src={VEHICLE_IMAGES.mini}
-                  alt="List your Tempo on Happy Traveller"
+                  alt={t('common.appName')}
                   className="h-full w-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                 <span className="absolute left-3.5 bottom-3.5 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-[11px] font-bold text-secondary">
-                  <ShieldCheck size={13} /> Verified Owner Listing
+                  <ShieldCheck size={13} /> {t('home.verifiedOwnerListing')}
                 </span>
               </div>
 
@@ -1120,13 +1120,13 @@ export function Home() {
                     <PhoneCall size={18} />
                   </span>
                   <div>
-                    <div className="text-[13px] font-bold text-white">100% Direct Calls</div>
+                    <div className="text-[13px] font-bold text-white">{t('home.directCalls100')}</div>
                     <div className="text-[11.5px] text-gray-400">
-                      Pause or activate your tempo anytime
+                      {t('home.pauseActivateAnytime')}
                     </div>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-primary">Free Listing</span>
+                <span className="text-xs font-bold text-primary">{t('home.freeListing')}</span>
               </div>
             </div>
           </div>

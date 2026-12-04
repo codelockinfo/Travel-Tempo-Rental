@@ -33,10 +33,22 @@ if (!localStorage.getItem(LANGUAGE_STORAGE_KEY)) {
   i18n.changeLanguage('en');
 }
 
+import { localizeDynamicText, translateReviewComment } from './transliterate';
+
 export function translateVehicleType(t, name) {
   if (!name) return '';
   const key = String(name).trim().toLowerCase();
-  return t(`vehicleTypes.${key}`, { defaultValue: name });
+  const mapped = t(`vehicleTypes.${key}`, { defaultValue: '' });
+  if (mapped) return mapped;
+  return localizeDynamicText(name, i18n.language);
 }
+
+export function translateVehicleDesc(t, name, fallbackDesc = '') {
+  if (!name) return fallbackDesc;
+  const key = String(name).trim().toLowerCase();
+  return t(`vehicleTypeDescs.${key}`, { defaultValue: fallbackDesc });
+}
+
+export { localizeDynamicText, translateReviewComment };
 
 export default i18n;

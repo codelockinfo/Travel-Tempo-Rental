@@ -111,15 +111,13 @@ export function DesktopNavigation() {
               onSubmit={handleHeaderSearch}
               submitLabel={t('common.search')}
               placeholder={t('navigation.searchPlaceholder')}
-              borderClassName="border-[1.5px] border-primary/80"
-              className="shadow-[0_2px_10px_rgba(245,158,11,0.12)] transition-all duration-200 hover:border-primary focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 focus-within:shadow-[0_4px_14px_rgba(245,158,11,0.2)]"
+              borderClassName="border-[1.5px] border-[#FFB900]"
+              className="shadow-[0_2px_10px_rgba(245,158,11,0.12)] transition-all duration-200 hover:border-[#FFB900] focus-within:border-[#FFB900] focus-within:ring-2 focus-within:ring-[#FFB900]/25 focus-within:shadow-[0_4px_14px_rgba(245,158,11,0.2)]"
             />
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-3">
-          <LocationSelector lightText={false} bordered />
-          
+        <div className="flex shrink-0 items-center gap-2.5">
           <Button
             variant="primary"
             size="md"
@@ -127,6 +125,8 @@ export function DesktopNavigation() {
           >
             {t('navigation.addYourTempo')}
           </Button>
+          <LocationSelector iconOnly lightText={false} />
+          <LanguageSelector compact />
           {merchant && (
             <div className="relative" ref={profileMenuRef}>
               <button
@@ -135,16 +135,10 @@ export function DesktopNavigation() {
                 aria-expanded={profileMenuOpen}
                 aria-haspopup="menu"
                 aria-label={t('navigation.profileMenu')}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-primary/80 bg-white px-3 py-1.5 text-[13px] font-semibold text-secondary shadow-[0_2px_10px_rgba(245,158,11,0.12)] transition-all duration-200 hover:border-primary"
+                title={merchant.name || t('common.profile')}
+                className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[#FFB900] text-sm font-bold text-secondary shadow-xs transition hover:brightness-95"
               >
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-secondary">
-                  {merchant.name ? merchant.name.charAt(0).toUpperCase() : <User size={14} />}
-                </span>
-                <span className="max-w-[90px] truncate">{merchant.name || 'Profile'}</span>
-                <ChevronDown
-                  size={14}
-                  className={`shrink-0 transition-transform ${profileMenuOpen ? 'rotate-180' : ''}`}
-                />
+                {merchant.name ? merchant.name.trim().charAt(0).toUpperCase() : <User size={18} />}
               </button>
 
               {profileMenuOpen && (
@@ -189,7 +183,6 @@ export function DesktopNavigation() {
               )}
             </div>
           )}
-          <LanguageSelector />
         </div>
       </div>
       <ChangePasswordModal

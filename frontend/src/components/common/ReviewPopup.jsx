@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Star, X } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
+import { localizeDynamicText, translateVehicleType } from '../../i18n/i18n';
 import { fetchPublicVehicles, normalizeVehicle } from '../../services/vehicleService';
 import { Select } from './Select';
 import { ReviewForm } from '../forms/ReviewForm';
 
 export function ReviewPopup() {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const {
     isReviewPopupOpen,
     reviewPopupVehicleId,
@@ -121,7 +125,7 @@ export function ReviewPopup() {
               <Star size={16} fill="#FFB900" color="#FFB900" />
             </div>
             <h2 id="review-popup-title" className="text-[15px] font-bold text-secondary">
-              Write a Review
+              {t('reviews.writeReviewTitle')}
             </h2>
           </div>
           <button
@@ -139,9 +143,9 @@ export function ReviewPopup() {
             <div className="mx-auto mb-2.5 inline-flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
               <CheckCircle2 size={22} />
             </div>
-            <h3 className="text-base font-bold text-secondary">Thank You!</h3>
+            <h3 className="text-base font-bold text-secondary">{t('reviews.thankYouTitle')}</h3>
             <p className="mt-1 text-xs text-gray-700">
-              Your review has been submitted for admin approval and will appear publicly once approved.
+              {t('reviews.thankYouPending')}
             </p>
           </div>
         ) : (
@@ -149,13 +153,13 @@ export function ReviewPopup() {
             {!reviewPopupVehicleId && (
               <Select
                 id="popupReviewVehicle"
-                label="Select Tempo"
+                label={t('reviews.selectTempo')}
                 required
                 value={selectedVehicleId}
-                placeholder="Choose a tempo"
+                placeholder={t('reviews.chooseTempo')}
                 options={availableVehicles.map((v) => ({
                   value: String(v.id),
-                  label: `${v.ownerName} (${v.vehicleName}${v.area ? ` · ${v.area}` : ''})`,
+                  label: `${localizeDynamicText(v.ownerName, lang)} (${translateVehicleType(t, v.vehicleName)}${v.area ? ` · ${localizeDynamicText(v.area, lang)}` : ''})`,
                 }))}
                 onChange={(e) => setSelectedVehicleId(e.target.value)}
               />
@@ -169,7 +173,7 @@ export function ReviewPopup() {
 
             {availableVehicles.length === 0 && !selectedVehicle ? (
               <div className="rounded-xl bg-gray-50 p-4 text-center text-xs text-muted">
-                No active tempos available to review right now.
+                {t('reviews.noActiveTempos')}
               </div>
             ) : (
               <ReviewForm onSubmit={handleReviewSubmit} submitting={submitting} />

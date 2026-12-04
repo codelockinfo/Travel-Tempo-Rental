@@ -9,9 +9,11 @@ import { Select } from '../../components/common/Select';
 import { ReviewForm } from '../../components/forms/ReviewForm';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { useAppContext } from '../../context/AppContext';
+import { localizeDynamicText, translateReviewComment, translateVehicleType } from '../../i18n/i18n';
 
 export function Reviews() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const { id } = useParams();
   const { vehicles, reviews, addReview } = useAppContext();
   const [selectedVehicleId, setSelectedVehicleId] = useState(
@@ -47,9 +49,11 @@ export function Reviews() {
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="mb-0.5 text-[13px] font-bold text-secondary">
-              {selectedVehicle.ownerName}
+              {localizeDynamicText(selectedVehicle.ownerName, lang)}
             </h3>
-            <p className="mb-0.5 text-xs text-muted">{selectedVehicle.vehicleName}</p>
+            <p className="mb-0.5 text-xs text-muted">
+              {translateVehicleType(t, selectedVehicle.vehicleName)}
+            </p>
             <RatingStars
               rating={selectedVehicle.rating}
               reviewCount={selectedVehicle.reviewCount}
@@ -67,7 +71,7 @@ export function Reviews() {
             value={selectedVehicleId}
             options={vehicles.map((v) => ({
               value: v.id,
-              label: `${v.ownerName} (${v.vehicleName})`,
+              label: `${localizeDynamicText(v.ownerName, lang)} (${translateVehicleType(t, v.vehicleName)})`,
             }))}
             onChange={(e) => setSelectedVehicleId(Number(e.target.value))}
           />
@@ -89,19 +93,23 @@ export function Reviews() {
           return (
             <div key={review.id} className="rounded-2xl border border-border-light bg-white p-3.5">
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="text-[13px] font-bold text-secondary">{review.reviewerName}</span>
+                <span className="text-[13px] font-bold text-secondary">
+                  {localizeDynamicText(review.reviewerName, lang)}
+                </span>
                 <span className="text-[11px] text-muted">{review.dateLabel}</span>
               </div>
               {vehicle && (
                 <div className="mb-1 text-[11.5px] text-muted">
-                  For: {vehicle.ownerName} · {vehicle.vehicleName}
+                  {localizeDynamicText(vehicle.ownerName, lang)} · {translateVehicleType(t, vehicle.vehicleName)}
                 </div>
               )}
               <div className="flex items-center gap-1">
                 <Star size={13} fill="#FFB900" color="#FFB900" />
                 <span className="text-xs font-bold">{review.rating}.0</span>
               </div>
-              <p className="mt-1.5 text-xs text-gray-700">{review.comment}</p>
+              <p className="mt-1.5 text-xs text-gray-700">
+                {translateReviewComment(review.comment, lang)}
+              </p>
             </div>
           );
         })}

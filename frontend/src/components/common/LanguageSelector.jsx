@@ -44,18 +44,26 @@ export function LanguageSelector({ compact = false }) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={t('settings.changeLanguage')}
+        title={t(currentOption.labelKey)}
         className={
           compact
-            ? 'inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-white/20'
-            : 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-primary/80 bg-white px-3 py-2 text-[13px] font-semibold text-secondary shadow-[0_2px_10px_rgba(245,158,11,0.12)] transition-all duration-200 hover:border-primary'
+            ? 'inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[#FFB900] text-secondary shadow-xs transition hover:brightness-95 lg:h-10 lg:w-10'
+            : 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-[#FFB900] bg-white px-3 py-2 text-[13px] font-semibold text-secondary shadow-[0_2px_10px_rgba(245,158,11,0.12)] transition-all duration-200 hover:border-[#FFB900]'
         }
       >
-        <Globe size={compact ? 14 : 15} className="shrink-0 text-primary" />
-        <span>{currentOption.shortLabel}</span>
-        <ChevronDown
-          size={13}
-          className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+        <Globe
+          size={compact ? 18 : 15}
+          className={`shrink-0 ${compact ? 'text-secondary' : 'text-primary'}`}
         />
+        {!compact && (
+          <>
+            <span>{currentOption.shortLabel}</span>
+            <ChevronDown
+              size={13}
+              className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+            />
+          </>
+        )}
       </button>
 
       {open && (

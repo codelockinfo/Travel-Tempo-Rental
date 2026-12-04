@@ -3,12 +3,31 @@ import { useTranslation } from 'react-i18next';
 import { useAppContext } from '../../context/AppContext';
 
   
-export function LocationSelector({ lightText = true, bordered = false, compactDark = false }) {
+export function LocationSelector({
+  lightText = true,
+  bordered = false,
+  compactDark = false,
+  iconOnly = false,
+}) {
   const { t } = useTranslation();
   const { selectedCity, setIsLocationPopupOpen } = useAppContext();
 
+  if (iconOnly) {
+    return (
+      <button
+        type="button"
+        className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[#FFB900] text-secondary shadow-xs transition hover:brightness-95 lg:h-10 lg:w-10"
+        onClick={() => setIsLocationPopupOpen(true)}
+        aria-label={t('navigation.selectLocation')}
+        title={selectedCity}
+      >
+        <MapPin size={18} className="text-secondary" />
+      </button>
+    );
+  }
+
   const variantClasses = bordered
-    ? 'max-w-[72vw] rounded-full border-[1.5px] border-primary/80 bg-white px-3.5 py-2 text-[13px] shadow-[0_2px_10px_rgba(245,158,11,0.12)] transition-all duration-200 hover:border-primary'
+    ? 'max-w-[72vw] rounded-full border-[1.5px] border-[#FFB900] bg-white px-3.5 py-2 text-[13px] shadow-[0_2px_10px_rgba(245,158,11,0.12)] transition-all duration-200 hover:border-[#FFB900]'
     : compactDark
       ? 'max-w-[145px] rounded-full border border-white/15 bg-white/[0.08] px-2.5 py-1.5 text-[11.5px] transition hover:border-primary/60'
       : 'max-w-[72vw] border-0 bg-transparent py-1 text-[13px]';

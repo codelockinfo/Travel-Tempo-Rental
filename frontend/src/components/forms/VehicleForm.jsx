@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Package, Plus, Truck, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAppContext } from '../../context/AppContext';
+import { translateVehicleType } from '../../i18n/i18n';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Select } from '../common/Select';
@@ -28,7 +29,11 @@ export function VehicleForm({
   const { t } = useTranslation();
   const resolvedSubmitLabel = submitLabel || t('addTempo.submitDetails');
   const { vehicleTypes, dbVehicleTypes } = useAppContext();
-  const typeOptions = [...vehicleTypes, OTHER_OPTION];
+  const rawTypeOptions = [...vehicleTypes, OTHER_OPTION];
+  const typeOptions = rawTypeOptions.map((opt) => ({
+    value: opt,
+    label: translateVehicleType(t, opt),
+  }));
 
   const initialType = initialValues?.vehicleType || vehicleTypes[0] || OTHER_OPTION;
   const isCustomInitial = Boolean(

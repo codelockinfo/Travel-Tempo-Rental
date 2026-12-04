@@ -29,11 +29,11 @@ import { formatPhoneLink } from '../../utils/formatters';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const TOPIC_OPTIONS = [
-  'Looking for a Tempo on Rent',
-  'Tempo Owner Listing Help',
-  'My Vehicles / Account Support',
-  'Report a Listing or Review',
-  'General Inquiry',
+  { value: 'Looking for a Tempo on Rent', key: 'contact.topics.rent' },
+  { value: 'Tempo Owner Listing Help', key: 'contact.topics.listing' },
+  { value: 'My Vehicles / Account Support', key: 'contact.topics.account' },
+  { value: 'Report a Listing or Review', key: 'contact.topics.report' },
+  { value: 'General Inquiry', key: 'contact.topics.general' },
 ];
 
 export function Contact() {
@@ -50,7 +50,7 @@ export function Contact() {
     supportPhone
       ? {
           icon: Phone,
-          title: 'Call Support',
+          title: t('contact.callSupport'),
           value: supportPhone,
           href: formatPhoneLink(supportPhone),
           delayClass: '',
@@ -59,7 +59,7 @@ export function Contact() {
     supportEmail
       ? {
           icon: Mail,
-          title: 'Email Us',
+          title: t('contact.emailUs'),
           value: supportEmail,
           href: `mailto:${supportEmail}`,
           delayClass: '[animation-delay:110ms]',
@@ -68,7 +68,7 @@ export function Contact() {
     officeAddress
       ? {
           icon: MapPin,
-          title: 'Office Address',
+          title: t('contact.officeAddress'),
           value: officeAddress,
           href: null,
           delayClass: '[animation-delay:220ms]',
@@ -183,8 +183,8 @@ export function Contact() {
   };
 
   return (
-    <PageContainer title="Contact Us">
-      <Breadcrumb items={[{ label: 'Contact Us' }]} />
+    <PageContainer title={t('info.contactTitle')}>
+      <Breadcrumb items={[{ label: t('info.contactTitle') }]} />
 
       {/* Header Banner */}
       <section className="relative mb-5 overflow-hidden rounded-3xl border-t-4 border-primary bg-gradient-to-br from-dark-surface via-[#1C2029] to-[#2B2412] px-5 py-6 text-white shadow-md lg:px-9 lg:py-8">
@@ -193,13 +193,16 @@ export function Contact() {
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <span className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/15 px-3 py-1 text-[11px] font-semibold text-primary">
-              <Headphones size={13} /> {APP_CONFIG.defaultCity} Support Desk
+              <Headphones size={13} /> {t('contact.supportDesk', { city: APP_CONFIG.defaultCity })}
             </span>
             <h1 className="text-2xl font-bold leading-snug text-white lg:text-4xl">
-              Contact <span className="text-primary">{brandName}</span>
+              {t('contact.headingPrefix')}{' '}
+              <span className="text-primary">
+                {siteSettings?.site_name ? brandName : t('common.appName')}
+              </span>
             </h1>
             <p className="mt-2 max-w-[600px] text-xs leading-relaxed text-gray-300 lg:text-sm">
-              Need help finding a tempo on rent or listing your vehicle in {APP_CONFIG.defaultCity}? Reach out to our local team directly by phone, email, or the inquiry form below.
+              {t('contact.bannerDesc', { city: APP_CONFIG.defaultCity })}
             </p>
           </div>
 
@@ -208,7 +211,7 @@ export function Contact() {
               {supportPhone && (
                 <a href={formatPhoneLink(supportPhone)}>
                   <Button variant="primary" size="md" icon={<Phone size={15} />}>
-                    Call Support
+                    {t('contact.callSupport')}
                   </Button>
                 </a>
               )}
@@ -218,7 +221,7 @@ export function Contact() {
                   className="inline-flex h-[42px] items-center justify-center gap-2 rounded-full border-[1.5px] border-white/25 bg-white/5 px-[18px] text-[13px] font-semibold whitespace-nowrap text-white transition hover:border-primary hover:bg-primary/10 hover:text-primary"
                 >
                   <Mail size={15} />
-                  <span>Email Us</span>
+                  <span>{t('contact.emailUs')}</span>
                 </a>
               )}
             </div>
@@ -270,9 +273,9 @@ export function Contact() {
               <MessageSquare size={18} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-secondary">Send Us a Message</h2>
+              <h2 className="text-base font-bold text-secondary">{t('contact.sendMessageTitle')}</h2>
               <p className="text-xs text-muted">
-                Share your rental query or vehicle listing question
+                {t('contact.sendMessageSubtitle')}
               </p>
             </div>
           </div>
@@ -283,21 +286,25 @@ export function Contact() {
                 <CheckCircle2 size={22} />
               </div>
               <h3 className="text-base font-bold text-secondary">
-                Thank You, {form.name}!
+                {t('contact.thankYouTitle', { name: form.name })}
               </h3>
               <p className="mx-auto mt-1 max-w-[420px] text-xs leading-relaxed text-gray-700">
-                Your inquiry regarding <strong>{form.topic}</strong> has been noted. We will reach out to you via <strong>{form.email}</strong> or <strong>{form.mobile}</strong>.
+                {t('contact.thankYouDesc', {
+                  topic: form.topic,
+                  email: form.email,
+                  mobile: form.mobile,
+                })}
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2.5">
                 {supportPhone && (
                   <a href={formatPhoneLink(supportPhone)}>
                     <Button variant="primary" size="sm" icon={<Phone size={14} />}>
-                      Call {supportPhone}
+                      {t('contact.callPhone', { phone: supportPhone })}
                     </Button>
                   </a>
                 )}
                 <Button variant="outline" size="sm" onClick={handleReset}>
-                  Send Another Message
+                  {t('contact.sendAnother')}
                 </Button>
               </div>
             </div>
@@ -306,9 +313,9 @@ export function Contact() {
               <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-3">
                 <Input
                   id="contactName"
-                  label="Your Name"
+                  label={t('contact.yourNameLabel')}
                   required
-                  placeholder="Enter your full name"
+                  placeholder={t('contact.yourNamePlaceholder')}
                   icon={<User size={16} />}
                   maxLength={120}
                   value={form.name}
@@ -320,9 +327,9 @@ export function Contact() {
                   id="contactMobile"
                   type="tel"
                   inputMode="numeric"
-                  label="Mobile Number"
+                  label={t('contact.mobileLabel')}
                   required
-                  placeholder="Enter 10-digit mobile number"
+                  placeholder={t('contact.mobilePlaceholder')}
                   icon={<Phone size={16} />}
                   maxLength={10}
                   value={form.mobile}
@@ -336,9 +343,9 @@ export function Contact() {
                 <Input
                   id="contactEmail"
                   type="email"
-                  label="Email Address"
+                  label={t('contact.emailLabel')}
                   required
-                  placeholder="Enter your email address"
+                  placeholder={t('contact.emailPlaceholder')}
                   icon={<Mail size={16} />}
                   maxLength={150}
                   value={form.email}
@@ -348,11 +355,14 @@ export function Contact() {
                 />
                 <Select
                   id="contactTopic"
-                  label="Inquiry Topic"
+                  label={t('contact.topicLabel')}
                   required
                   icon={<Tag size={16} />}
                   value={form.topic}
-                  options={TOPIC_OPTIONS}
+                  options={TOPIC_OPTIONS.map((opt) => ({
+                    value: opt.value,
+                    label: t(opt.key),
+                  }))}
                   onChange={(e) => handleChange('topic', e.target.value)}
                   error={errors.topic}
                 />
@@ -360,9 +370,9 @@ export function Contact() {
 
               <Textarea
                 id="contactMessage"
-                label="Message"
+                label={t('contact.messageLabel')}
                 required
-                placeholder="Tell us what tempo size you need, your route, or how we can help..."
+                placeholder={t('contact.messagePlaceholder')}
                 maxLength={1000}
                 value={form.message}
                 onChange={(e) => handleChange('message', e.target.value)}
@@ -384,7 +394,7 @@ export function Contact() {
                 loading={submitting}
                 icon={<Send size={16} />}
               >
-                {submitting ? 'Sending...' : 'Send Message'}
+                {submitting ? t('contact.sending') : t('info.sendMessage')}
               </Button>
             </form>
           )}
@@ -395,13 +405,13 @@ export function Contact() {
           {/* Owner Onboarding Card */}
           <div className="rounded-3xl bg-gradient-to-br from-dark-surface to-[#232730] p-5 text-white shadow-sm lg:p-6">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/20 px-3 py-1 text-[11px] font-semibold text-primary">
-              <Truck size={13} /> Tempo Owner Support
+              <Truck size={13} /> {t('contact.ownerSupportBadge')}
             </span>
             <h2 className="mt-3 text-base font-bold text-white lg:text-lg">
-              Want to List Your Tempo?
+              {t('contact.wantToListTitle')}
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-gray-300">
-              Add your Mini Tempo, Tata Ace, 12–17 Ft carrier, or Tempo Traveller and start receiving direct calls from Surat customers.
+              {t('contact.wantToListDesc', { city: APP_CONFIG.defaultCity })}
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5">
               <Button
@@ -410,49 +420,49 @@ export function Contact() {
                 icon={<Plus size={14} />}
                 onClick={() => requireMerchantAuth(ROUTES.ADD_TEMPO, navigate)}
               >
-                Add Your Tempo
+                {t('about.addYourTempoBtn')}
               </Button>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => navigate(ROUTES.MY_VEHICLES)}
               >
-                My Vehicles
+                {t('navigation.myVehicles')}
               </Button>
             </div>
           </div>
 
           {/* Quick Links */}
           <div className="rounded-3xl border border-border-light bg-white p-5 shadow-sm lg:p-6">
-            <h2 className="text-sm font-bold text-secondary">Quick Links</h2>
+            <h2 className="text-sm font-bold text-secondary">{t('contact.quickLinks')}</h2>
 
             <div className="mt-3 flex flex-col gap-2 text-xs font-medium">
               <Link
                 to={ROUTES.NEARBY_TEMPOS}
                 className="flex items-center justify-between rounded-xl border border-border-light px-3.5 py-2.5 text-secondary transition hover:border-primary hover:bg-primary/10"
               >
-                <span>Browse Nearby Tempos</span>
+                <span>{t('contact.browseNearbyTempos')}</span>
                 <span className="text-primary-hover">→</span>
               </Link>
               <Link
                 to={ROUTES.ABOUT}
                 className="flex items-center justify-between rounded-xl border border-border-light px-3.5 py-2.5 text-secondary transition hover:border-primary hover:bg-primary/10"
               >
-                <span>About {APP_CONFIG.appName}</span>
+                <span>{t('contact.aboutBrand', { appName: t('common.appName') })}</span>
                 <span className="text-primary-hover">→</span>
               </Link>
               <Link
                 to={ROUTES.PRIVACY_POLICY}
                 className="flex items-center justify-between rounded-xl border border-border-light px-3.5 py-2.5 text-secondary transition hover:border-primary hover:bg-primary/10"
               >
-                <span>Privacy Policy</span>
+                <span>{t('navigation.privacyPolicy')}</span>
                 <span className="text-primary-hover">→</span>
               </Link>
               <Link
                 to={ROUTES.TERMS_CONDITIONS}
                 className="flex items-center justify-between rounded-xl border border-border-light px-3.5 py-2.5 text-secondary transition hover:border-primary hover:bg-primary/10"
               >
-                <span>Terms &amp; Conditions</span>
+                <span>{t('navigation.termsConditions')}</span>
                 <span className="text-primary-hover">→</span>
               </Link>
             </div>

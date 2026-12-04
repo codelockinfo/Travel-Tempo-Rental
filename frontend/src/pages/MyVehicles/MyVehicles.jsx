@@ -10,9 +10,10 @@ import { Modal } from '../../components/common/Modal';
 import { VehicleForm } from '../../components/forms/VehicleForm';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { useAppContext } from '../../context/AppContext';
+import { localizeDynamicText, translateVehicleType } from '../../i18n/i18n';
 
 export function MyVehicles() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const {
     merchant,
@@ -134,7 +135,7 @@ export function MyVehicles() {
                   onClick={() => navigate(`/tempo/${vehicle.id}`)}
                   className="cursor-pointer truncate text-base font-bold text-secondary hover:text-primary"
                 >
-                  {vehicle.vehicleName}
+                  {translateVehicleType(t, vehicle.vehicleName)}
                 </h3>
 
                 <div className="mt-1.5 flex flex-col gap-1 text-xs text-muted">
@@ -148,7 +149,9 @@ export function MyVehicles() {
                     <div className="flex items-center gap-1.5">
                       <MapPin size={13} className="shrink-0 text-primary" />
                       <span className="truncate">
-                        {[vehicle.area, vehicle.city].filter(Boolean).join(', ')}
+                        {[localizeDynamicText(vehicle.area, i18n.language), localizeDynamicText(vehicle.city, i18n.language)]
+                          .filter(Boolean)
+                          .join(', ')}
                       </span>
                     </div>
                   )}

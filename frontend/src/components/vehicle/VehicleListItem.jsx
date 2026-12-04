@@ -1,10 +1,14 @@
 import { MapPin, Phone, Truck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { localizeDynamicText, translateVehicleType } from '../../i18n/i18n';
 import { resolveCallSourceLabel, trackCallNowClick } from '../../services/vehicleService';
 import { formatPhoneLink, getFallbackVehicleImage } from '../../utils/formatters';
 import { RatingStars } from '../common/RatingStars';
 
 export function VehicleListItem({ vehicle }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const goToDetails = () => navigate(`/tempo/${vehicle.id}`);
@@ -30,18 +34,18 @@ export function VehicleListItem({ vehicle }) {
 
       <div className="min-w-0 flex-1 cursor-pointer" onClick={goToDetails}>
         <h3 className="mb-0.5 truncate text-[13px] font-bold text-secondary">
-          {vehicle.ownerName}
+          {localizeDynamicText(vehicle.ownerName, lang)}
         </h3>
         <RatingStars rating={vehicle.rating} reviewCount={vehicle.reviewCount} size={13} />
         <div className="mt-0.5 flex items-center gap-1 text-[11.5px] text-muted">
           <MapPin size={12} className="shrink-0 text-muted" />
           <span>
-            {vehicle.distanceKm} km · {vehicle.area}
+            {vehicle.distanceKm} {t('common.km')} · {localizeDynamicText(vehicle.area, lang)}
           </span>
         </div>
         <div className="mt-0.5 flex items-center gap-1 text-[11.5px] font-semibold text-secondary">
           <Truck size={12} className="shrink-0 text-primary" />
-          <span className="truncate">{vehicle.vehicleName}</span>
+          <span className="truncate">{translateVehicleType(t, vehicle.vehicleName)}</span>
         </div>
       </div>
 

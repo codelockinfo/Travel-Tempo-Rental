@@ -144,10 +144,10 @@ export function ReviewForm({ onSubmit, submitting = false }) {
       <div className="grid grid-cols-2 gap-x-2.5">
         <Input
           id="reviewerEmail"
-          label="Email"
+          label={t('reviews.emailLabel')}
           type="email"
           maxLength={120}
-          placeholder="you@example.com"
+          placeholder={t('reviews.emailPlaceholder')}
           icon={<Mail size={15} />}
           value={reviewerEmail}
           onChange={(e) => {
@@ -163,7 +163,7 @@ export function ReviewForm({ onSubmit, submitting = false }) {
           id="reviewerCity"
           label={t('settings.city')}
           maxLength={60}
-          placeholder="e.g. Surat"
+          placeholder={t('reviews.cityPlaceholder')}
           icon={<MapPin size={15} />}
           value={reviewerCity}
           onChange={(e) => {

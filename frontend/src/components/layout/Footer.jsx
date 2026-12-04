@@ -18,7 +18,7 @@ import { APP_CONFIG } from '../../constants/appConfig';
 import { SURAT_AREAS } from '../../constants/mockData';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
-import { translateVehicleType } from '../../i18n/i18n';
+import { localizeDynamicText, translateVehicleType } from '../../i18n/i18n';
 import { formatPhoneLink } from '../../utils/formatters';
 
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
@@ -31,7 +31,8 @@ function resolveAssetUrl(val) {
 }
 
 export function Footer() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const navigate = useNavigate();
   const { merchant, vehicleTypes, siteSettings, setFilters, requireMerchantAuth } = useAppContext();
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -117,7 +118,7 @@ export function Footer() {
             </Link>
 
             <p className="mb-4 max-w-[300px] text-[13px] leading-relaxed text-gray-400">
-              {t('footer.description', { city: 'Surat, Gujarat' })}
+              {t('footer.description', { city: localizeDynamicText('Surat, Gujarat', lang) })}
             </p>
 
             <div className="flex flex-wrap gap-2">
@@ -210,7 +211,7 @@ export function Footer() {
                     onClick={() => handleCategoryClick('All')}
                     className="cursor-pointer border-0 bg-transparent p-0 text-left text-gray-400 transition hover:text-primary"
                   >
-                    All Tempos
+                    {t('footer.allTempos')}
                   </button>
                 </li>
               )}
@@ -228,7 +229,7 @@ export function Footer() {
                     onClick={() => handleAreaClick(area)}
                     className="cursor-pointer border-0 bg-transparent p-0 text-left text-gray-400 transition hover:text-primary"
                   >
-                    {area}
+                    {localizeDynamicText(area, lang)}
                   </button>
                 </li>
               ))}
@@ -242,7 +243,7 @@ export function Footer() {
               {officeAddress && (
                 <li className="flex items-start gap-2.5 text-gray-400">
                   <MapPin size={15} className="mt-0.5 shrink-0 text-primary" />
-                  <span>{officeAddress}</span>
+                  <span>{localizeDynamicText(officeAddress, lang)}</span>
                 </li>
               )}
               {supportPhone && (
@@ -276,7 +277,7 @@ export function Footer() {
                   onClick={scrollToTop}
                   className="flex items-center justify-between text-xs font-medium text-gray-200 hover:text-primary"
                 >
-                  <span className="truncate">{t('footer.partnerPrefix')} {merchant.name}</span>
+                  <span className="truncate">{t('footer.partnerPrefix')} {localizeDynamicText(merchant.name, lang)}</span>
                   <span className="ml-2 shrink-0 text-primary">{t('footer.manage')}</span>
                 </Link>
               ) : (
@@ -285,8 +286,8 @@ export function Footer() {
                   onClick={() => requireMerchantAuth(ROUTES.MY_VEHICLES, navigate)}
                   className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent p-0 text-xs font-medium text-gray-200 transition hover:text-primary"
                 >
-                  <span>Tempo Owner Portal</span>
-                  <span className="text-primary">Login →</span>
+                  <span>{t('footer.ownerPortal')}</span>
+                  <span className="text-primary">{t('footer.loginArrow')}</span>
                 </button>
               )}
             </div>
@@ -301,7 +302,7 @@ export function Footer() {
               <>
                 <span className="text-neutral-600">•</span>
                 <span>
-                  Developed by{' '}
+                  {t('footer.developedBy')}{' '}
                   {siteSettings.developed_by_link ? (
                     <a
                       href={siteSettings.developed_by_link}

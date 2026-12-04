@@ -12,6 +12,7 @@ import { VehicleImageGallery } from '../../components/vehicle/VehicleImageGaller
 import { VehicleOwnerInfo } from '../../components/vehicle/VehicleOwnerInfo';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
+import { localizeDynamicText, translateReviewComment } from '../../i18n/i18n';
 
 function getReviewerInitials(name = '') {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
@@ -21,7 +22,8 @@ function getReviewerInitials(name = '') {
 }
 
 export function TempoDetails() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const { id } = useParams();
   const navigate = useNavigate();
   const { vehicles, reviews, openReviewPopup, refreshReviews } = useAppContext();
@@ -62,7 +64,13 @@ export function TempoDetails() {
     );
   }
 
-  const locationSubtitle = [vehicle.area, vehicle.city].filter(Boolean).join(', ');
+  const locationSubtitle = [
+    localizeDynamicText(vehicle.area, lang),
+    localizeDynamicText(vehicle.city, lang),
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const localizedOwnerName = localizeDynamicText(vehicle.ownerName, lang);
 
   const topBanner = (
     <section className="relative overflow-hidden bg-[#111111] text-white">
@@ -85,13 +93,13 @@ export function TempoDetails() {
           <Breadcrumb
             items={[
               { label: t('navigation.nearbyTempos'), to: ROUTES.NEARBY_TEMPOS },
-              { label: vehicle.ownerName },
+              { label: localizedOwnerName },
             ]}
           />
         </div>
 
         <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          {vehicle.ownerName}
+          {localizedOwnerName}
         </h1>
         {locationSubtitle && (
           <p className="mt-1 text-xs font-medium text-gray-300 sm:text-sm">
@@ -103,7 +111,7 @@ export function TempoDetails() {
   );
 
   return (
-    <PageContainer title={vehicle.ownerName} flushTop topBanner={topBanner}>
+    <PageContainer title={localizedOwnerName} flushTop topBanner={topBanner}>
       {/* Top Two-Column Layout with Sticky Right Card */}
       <div className="pt-0 md:pt-2 lg:grid lg:grid-cols-[1.35fr_0.75fr] lg:items-start lg:gap-7">
         {/* Left Scrollable Column */}
@@ -144,10 +152,10 @@ export function TempoDetails() {
                       </div>
                       <div className="min-w-0">
                         <div className="truncate text-[13.5px] font-bold text-secondary">
-                          {review.reviewerName}
+                          {localizeDynamicText(review.reviewerName, lang)}
                         </div>
                         <div className="truncate text-[11px] text-muted">
-                          {[review.city, review.dateLabel].filter(Boolean).join(' · ')}
+                          {[localizeDynamicText(review.city, lang), review.dateLabel].filter(Boolean).join(' · ')}
                         </div>
                       </div>
                     </div>
@@ -163,7 +171,9 @@ export function TempoDetails() {
                       ))}
                     </div>
 
-                    <p className="text-[12.5px] leading-relaxed text-gray-700">{review.comment}</p>
+                    <p className="text-[12.5px] leading-relaxed text-gray-700">
+                      {translateReviewComment(review.comment, lang)}
+                    </p>
                   </div>
 
                   {Array.isArray(review.photos) && review.photos.length > 0 && (
@@ -185,9 +195,9 @@ export function TempoDetails() {
               {/* Write a Review CTA Card */}
               <div className="flex flex-col justify-between rounded-2xl border border-border-light bg-[#F8F9FA] p-5">
                 <div>
-                  <h3 className="text-[15px] font-bold text-secondary">Hired this tempo?</h3>
+                  <h3 className="text-[15px] font-bold text-secondary">{t('vehicle.hiredTempo')}</h3>
                   <p className="mt-1 text-xs leading-relaxed text-muted">
-                    Share your experience with other customers.
+                    {t('vehicle.shareExperience')}
                   </p>
                 </div>
                 <div className="mt-4">

@@ -25,23 +25,20 @@ import { formatPhoneLink } from '../../utils/formatters';
 const HIGHLIGHT_CARDS = [
   {
     icon: CheckCircle2,
-    title: 'Direct Deal, Zero Fee',
-    description:
-      'Renters and tempo owners finalize fares and trip schedules directly over call with 0% commission.',
+    titleKey: 'terms.highlights.dealTitle',
+    descKey: 'terms.highlights.dealDesc',
     delayClass: '',
   },
   {
     icon: ShieldCheck,
-    title: 'Valid Permits & Info',
-    description:
-      'Listed owners are responsible for valid RTO documents, insurance, and accurate capacity details.',
+    titleKey: 'terms.highlights.permitTitle',
+    descKey: 'terms.highlights.permitDesc',
     delayClass: '[animation-delay:110ms]',
   },
   {
     icon: Scale,
-    title: 'Fair & Safe Usage',
-    description:
-      'Honest reviews, lawful cargo/travel, and mutual clarity before starting any trip.',
+    titleKey: 'terms.highlights.fairTitle',
+    descKey: 'terms.highlights.fairDesc',
     delayClass: '[animation-delay:220ms]',
   },
 ];
@@ -49,65 +46,51 @@ const HIGHLIGHT_CARDS = [
 const TERMS_SECTIONS = [
   {
     icon: Scale,
-    title: '1. Platform Role (Zero-Brokerage Directory)',
-    description: `${APP_CONFIG.appName} operates as a local discovery platform in ${APP_CONFIG.defaultCity}, Gujarat connecting renters directly with independent tempo owners:`,
-    points: [
-      'We do not own, operate, or manage the listed tempos, nor do we employ the drivers.',
-      'We do not act as a booking agent or charge any middleman commission on your trip.',
-      'Every rental arrangement is made directly between the customer and the tempo owner.',
+    titleKey: 'terms.sections.s1Title',
+    descKey: 'terms.sections.s1Desc',
+    pointKeys: [
+      'terms.sections.s1P1',
+      'terms.sections.s1P2',
+      'terms.sections.s1P3',
     ],
   },
   {
     icon: Truck,
-    title: '2. Tempo Owner / Merchant Responsibilities',
-    description:
-      'Owners who register and list their vehicles on Happy Traveller agree to maintain accurate and lawful listings:',
-    points: [
-      'Provide truthful owner name, active 10-digit mobile number, Surat area/address, vehicle number, load/seating capacity, and real vehicle photos.',
-      'Maintain valid driving license, RC book, vehicle insurance, fitness certificate, and commercial/passenger permits as required by RTO rules.',
-      'Keep listing status accurate using the Active / Inactive toggle inside "My Vehicles" whenever a vehicle is unavailable.',
+    titleKey: 'terms.sections.s2Title',
+    descKey: 'terms.sections.s2Desc',
+    pointKeys: [
+      'terms.sections.s2P1',
+      'terms.sections.s2P2',
+      'terms.sections.s2P3',
     ],
   },
   {
     icon: Users,
-    title: '3. Customer / Renter Responsibilities',
-    description:
-      'Customers browsing or calling owners to hire a tempo on rent agree to use the service responsibly:',
-    points: [
-      'Confirm vehicle size, pickup location, waiting time, toll/parking, and loading/unloading requirements directly with the owner before confirming.',
-      'Never use rented vehicles for illegal, prohibited, or hazardous goods, and avoid overloading beyond the stated vehicle capacity.',
-      'Provide clear pickup/drop details and inform the owner promptly in case of schedule changes or cancellations.',
+    titleKey: 'terms.sections.s3Title',
+    descKey: 'terms.sections.s3Desc',
+    pointKeys: [
+      'terms.sections.s3P1',
+      'terms.sections.s3P2',
+      'terms.sections.s3P3',
     ],
   },
   {
     icon: IndianRupee,
-    title: '4. Fares, Payments & Cancellations',
-    description:
-      'All pricing and payment terms are decided transparently between the customer and the tempo owner:',
-    points: [
-      'Happy Traveller does not collect trip fares, booking advances, or online payments through the website.',
-      'Total rent, per-km/per-trip charges, extra waiting fees, and any cancellation terms must be mutually agreed upon during your phone call.',
-    ],
+    titleKey: 'terms.sections.s4Title',
+    descKey: 'terms.sections.s4Desc',
+    pointKeys: ['terms.sections.s4P1', 'terms.sections.s4P2'],
   },
   {
     icon: FileCheck2,
-    title: '5. Reviews, Content & Account Moderation',
-    description:
-      'We strive to keep Happy Traveller trustworthy for local Surat travellers and fleet owners:',
-    points: [
-      'Customer ratings and reviews must reflect genuine rental experiences and avoid abusive, false, or defamatory language.',
-      'Happy Traveller reserves the right to edit, pause, or remove duplicate, spam, fake, or policy-violating listings or merchant accounts without prior notice.',
-    ],
+    titleKey: 'terms.sections.s5Title',
+    descKey: 'terms.sections.s5Desc',
+    pointKeys: ['terms.sections.s5P1', 'terms.sections.s5P2'],
   },
   {
     icon: AlertTriangle,
-    title: '6. Limitation of Liability',
-    description:
-      'While we verify basic owner details where possible, Happy Traveller provides listings on an "as-available" basis:',
-    points: [
-      'Happy Traveller is not liable for trip delays, fare disputes, vehicle breakdowns, transit damage, or loss of goods during a rental.',
-      'Users are advised to verify vehicle condition, RC/permit documents, and agreed fare terms directly with the owner before loading goods or starting a journey.',
-    ],
+    titleKey: 'terms.sections.s6Title',
+    descKey: 'terms.sections.s6Desc',
+    pointKeys: ['terms.sections.s6P1', 'terms.sections.s6P2'],
   },
 ];
 
@@ -120,27 +103,30 @@ export function TermsConditions() {
   const supportEmail = siteSettings?.contact_email?.trim() || '';
 
   return (
-    <PageContainer title="Terms & Conditions">
-      <Breadcrumb items={[{ label: 'Terms & Conditions' }]} />
+    <PageContainer title={t('settings.termsConditions')}>
+      <Breadcrumb items={[{ label: t('settings.termsConditions') }]} />
 
       {/* Header Banner */}
       <section className="mb-5 rounded-3xl border-t-4 border-primary bg-gradient-to-br from-dark-surface to-[#232730] px-5 py-6 text-white shadow-sm lg:px-8 lg:py-8">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <span className="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-[11px] font-semibold text-primary">
-              <FileText size={13} /> Platform Guidelines &amp; Usage Rules
+              <FileText size={13} /> {t('legal.guidelinesBadge')}
             </span>
             <h1 className="text-2xl font-bold leading-snug text-white lg:text-3xl">
-              Terms &amp; Conditions
+              {t('settings.termsConditions')}
             </h1>
             <p className="mt-1.5 max-w-[680px] text-xs leading-relaxed text-gray-300 lg:text-sm">
-              Clear rules for customers hiring a tempo on rent and owners listing vehicles on {APP_CONFIG.appName} in {APP_CONFIG.defaultCity}, Gujarat.
+              {t('legal.termsBannerDesc', {
+                appName: APP_CONFIG.appName,
+                city: APP_CONFIG.defaultCity,
+              })}
             </p>
           </div>
 
           <div className="inline-flex w-fit shrink-0 items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs text-gray-200">
             <Truck size={16} className="text-primary" />
-            <span>Last Updated: December 2026</span>
+            <span>{t('legal.lastUpdated')}</span>
           </div>
         </div>
       </section>
@@ -151,15 +137,15 @@ export function TermsConditions() {
           const IconComponent = card.icon;
           return (
             <div
-              key={card.title}
+              key={card.titleKey}
               className={`group relative overflow-hidden rounded-2xl border border-border-light bg-white p-4 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up ${card.delayClass}`}
             >
               <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out group-hover:scale-x-100" />
               <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-secondary transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-primary">
                 <IconComponent size={18} />
               </div>
-              <h2 className="text-[13px] font-bold text-secondary">{card.title}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted">{card.description}</p>
+              <h2 className="text-[13px] font-bold text-secondary">{t(card.titleKey)}</h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted">{t(card.descKey)}</p>
             </div>
           );
         })}
@@ -171,7 +157,7 @@ export function TermsConditions() {
           const IconComponent = section.icon;
           return (
             <section
-              key={section.title}
+              key={section.titleKey}
               className="rounded-2xl border border-border-light bg-white p-4 shadow-sm lg:p-6"
             >
               <div className="mb-2.5 flex items-center gap-2.5">
@@ -179,22 +165,25 @@ export function TermsConditions() {
                   <IconComponent size={18} />
                 </div>
                 <h2 className="text-[15px] font-bold text-secondary lg:text-base">
-                  {section.title}
+                  {t(section.titleKey)}
                 </h2>
               </div>
 
               <p className="mb-3 text-xs leading-relaxed text-gray-700 lg:text-[13px]">
-                {section.description}
+                {t(section.descKey, {
+                  appName: APP_CONFIG.appName,
+                  city: APP_CONFIG.defaultCity,
+                })}
               </p>
 
               <ul className="flex flex-col gap-2">
-                {section.points.map((point) => (
+                {section.pointKeys.map((pointKey) => (
                   <li
-                    key={point}
+                    key={pointKey}
                     className="flex items-start gap-2 rounded-xl bg-body-bg px-3 py-2 text-xs leading-relaxed text-gray-700 lg:text-[13px]"
                   >
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                    <span>{point}</span>
+                    <span>{t(pointKey)}</span>
                   </li>
                 ))}
               </ul>
@@ -207,10 +196,10 @@ export function TermsConditions() {
       <section className="mt-5 rounded-3xl border border-border-light bg-white p-5 shadow-sm lg:flex lg:items-center lg:justify-between lg:gap-6 lg:p-6">
         <div>
           <h2 className="text-base font-bold text-secondary">
-            Need Clarification on These Terms?
+            {t('terms.ctaTitle')}
           </h2>
           <p className="mt-1 text-xs text-muted lg:text-[13px]">
-            Contact our {APP_CONFIG.defaultCity} support team for listing guidelines, dispute assistance, or policy questions.
+            {t('terms.ctaDesc', { city: APP_CONFIG.defaultCity })}
           </p>
           {(officeAddress || supportPhone || supportEmail) && (
             <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-secondary">
@@ -248,14 +237,14 @@ export function TermsConditions() {
             size="md"
             onClick={() => navigate(ROUTES.NEARBY_TEMPOS)}
           >
-            Browse Tempos
+            {t('common.browseTempos')}
           </Button>
           <Button
             variant="outline"
             size="md"
             onClick={() => navigate(ROUTES.PRIVACY_POLICY)}
           >
-            Privacy Policy
+            {t('settings.privacyPolicy')}
           </Button>
         </div>
       </section>

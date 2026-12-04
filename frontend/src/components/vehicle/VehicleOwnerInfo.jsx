@@ -1,8 +1,10 @@
 import { BadgeCheck, MapPin, Phone, Star, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { localizeDynamicText } from '../../i18n/i18n';
 
 export function VehicleOwnerInfo({ vehicle }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const reviewCount = Number(vehicle.reviewCount || 0);
   const rating = Number(vehicle.rating || 5).toFixed(1);
 
@@ -30,7 +32,7 @@ export function VehicleOwnerInfo({ vehicle }) {
           <div className="min-w-0">
             <div className="text-[11px] font-medium text-muted">{t('addTempo.ownerName')}</div>
             <h1 className="text-[14px] font-bold leading-snug text-secondary">
-              {vehicle.ownerName}
+              {localizeDynamicText(vehicle.ownerName, lang)}
             </h1>
           </div>
         </div>
@@ -50,7 +52,7 @@ export function VehicleOwnerInfo({ vehicle }) {
           <div className="min-w-0">
             <div className="text-[11px] font-medium text-muted">{t('vehicle.address')}</div>
             <div className="text-[13.5px] font-semibold leading-snug text-secondary">
-              {vehicle.address}
+              {localizeDynamicText(vehicle.address, lang)}
             </div>
           </div>
         </div>
