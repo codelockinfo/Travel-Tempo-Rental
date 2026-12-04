@@ -155,12 +155,12 @@ async function notifyNewMerchant(merchant) {
   const text = [
     '🆕 *NEW MERCHANT REGISTERED*',
     '',
-    `👤 *Merchant:* ${merchant.name || 'N/A'}`,
-    `📱 *Mobile:* ${maskMobile(merchant.mobile_number)}`,
-    `📧 *Email:* ${merchant.email || 'Not provided'}`,
-    `🆔 *Merchant ID:* ${merchant.id}`,
-    `✅ *Status:* ${merchant.status || 'active'}`,
-    `📅 *Registered At:* ${formatDateTime(merchant.created_at || new Date())}`,
+    `*Merchant:* ${merchant.name || 'N/A'}`,
+    `*Mobile:* ${maskMobile(merchant.mobile_number)}`,
+    `*Email:* ${merchant.email || 'Not provided'}`,
+    `*Merchant ID:* ${merchant.id}`,
+    `*Status:* ${merchant.status || 'active'}`,
+    `*Registered At:* ${formatDateTime(merchant.created_at || new Date())}`,
   ].join('\n');
 
   return sendSlackNotification({
@@ -177,14 +177,14 @@ async function notifyNewVehicle({ vehicle, merchant }) {
   const text = [
     '🚚 *NEW VEHICLE ADDED*',
     '',
-    `👤 *Owner:* ${ownerName}`,
-    `🚛 *Vehicle:* ${vehicle.vehicle_name || 'N/A'}`,
-    `📦 *Type:* ${vehicle.vehicle_name || 'N/A'}`,
-    `⚖️ *Capacity:* ${vehicle.vehicle_capacity || 'N/A'}`,
-    `📍 *Location:* ${location}`,
-    `🆔 *Vehicle ID:* ${vehicle.id}`,
-    `✅ *Listing Status:* ${vehicle.status || 'active'}`,
-    `📅 *Added At:* ${formatDateTime(vehicle.created_at || new Date())}`,
+    `*Owner:* ${ownerName}`,
+    `*Vehicle:* ${vehicle.vehicle_name || 'N/A'}`,
+    `*Type:* ${vehicle.vehicle_name || 'N/A'}`,
+    `*Capacity:* ${vehicle.vehicle_capacity || 'N/A'}`,
+    `*Location:* ${location}`,
+    `*Vehicle ID:* ${vehicle.id}`,
+    `*Listing Status:* ${vehicle.status || 'active'}`,
+    `*Added At:* ${formatDateTime(vehicle.created_at || new Date())}`,
   ].join('\n');
 
   return sendSlackNotification({
@@ -203,15 +203,15 @@ async function notifyCallNowClicked({ vehicle, customer = null, source = 'Websit
   const text = [
     '📞 *CUSTOMER CLICKED CALL NOW*',
     '',
-    `👤 *Vehicle Owner:* ${vehicle.owner_name || 'Tempo Owner'}`,
-    `🚚 *Vehicle:* ${vehicle.vehicle_name || 'N/A'}`,
-    `📦 *Vehicle Type:* ${vehicle.vehicle_name || 'N/A'}`,
-    `📱 *Owner Contact:* ${vehicle.owner_mobile || 'N/A'}`,
-    `📍 *Location:* ${location}`,
-    `🆔 *Vehicle ID:* ${vehicle.id}`,
-    `👤 *Customer:* ${customerLabel}`,
-    `🌐 *Source Page:* ${source || 'Website'}`,
-    `🕒 *Clicked At:* ${formatDateTime(clickedAt)}`,
+    `*Vehicle Owner:* ${vehicle.owner_name || 'Tempo Owner'}`,
+    `*Vehicle:* ${vehicle.vehicle_name || 'N/A'}`,
+    `*Vehicle Type:* ${vehicle.vehicle_name || 'N/A'}`,
+    `*Owner Contact:* ${vehicle.owner_mobile || 'N/A'}`,
+    `*Location:* ${location}`,
+    `*Vehicle ID:* ${vehicle.id}`,
+    `*Customer:* ${customerLabel}`,
+    `*Source Page:* ${source || 'Website'}`,
+    `*Clicked At:* ${formatDateTime(clickedAt)}`,
   ].join('\n');
 
   // Every genuine click notifies; only guard against rapid double-fire within 800ms for same vehicle+source
@@ -229,12 +229,12 @@ async function notifyNewReview(review) {
   const text = [
     '⭐ *NEW CUSTOMER REVIEW*',
     '',
-    `👤 *Customer:* ${review.reviewer_name || 'Guest'}`,
-    `🚚 *Vehicle:* ${review.vehicle_name || `Vehicle #${review.vehicle_id}`}`,
-    `👤 *Owner:* ${review.owner_name || 'N/A'}`,
-    `⭐ *Rating:* ${review.rating}/5 ${stars}`,
-    `💬 *Review:* ${review.review_text || ''}`,
-    `📅 *Date:* ${formatDateTime(review.created_at || new Date())}`,
+    `*Customer:* ${review.reviewer_name || 'Guest'}`,
+    `*Vehicle:* ${review.vehicle_name || `Vehicle #${review.vehicle_id}`}`,
+    `*Owner:* ${review.owner_name || 'N/A'}`,
+    `*Rating:* ${review.rating}/5 ${stars}`,
+    `*Review:* ${review.review_text || ''}`,
+    `*Date:* ${formatDateTime(review.created_at || new Date())}`,
   ].join('\n');
 
   return sendSlackNotification({
@@ -250,10 +250,10 @@ async function notifyNewVehicleType({ vehicleType, admin }) {
   const text = [
     '🚛 *NEW VEHICLE TYPE ADDED*',
     '',
-    `📦 *Type:* ${vehicleType.name}`,
-    `🆔 *Type ID:* ${vehicleType.id}`,
-    `👤 *Added By:* ${addedBy}`,
-    `📅 *Date:* ${formatDateTime(vehicleType.created_at || new Date())}`,
+    `*Type:* ${vehicleType.name}`,
+    `*Type ID:* ${vehicleType.id}`,
+    `*Added By:* ${addedBy}`,
+    `*Date:* ${formatDateTime(vehicleType.created_at || new Date())}`,
   ].join('\n');
 
   return sendSlackNotification({
@@ -266,10 +266,10 @@ async function notifyAdminOtpSent({ admin, email }) {
   const text = [
     '🔐 *ADMIN LOGIN OTP SENT*',
     '',
-    `👤 *Admin:* ${admin?.name || 'Happy Traveller Admin'}`,
-    `📧 *Login ID:* ${email}`,
-    '📨 *OTP Delivery:* Successfully Sent',
-    `🕒 *Date:* ${formatDateTime(new Date())}`,
+    `*Admin:* ${admin?.name || 'Happy Traveller Admin'}`,
+    `*Login ID:* ${email}`,
+    '*OTP Delivery:* Successfully Sent',
+    `*Date:* ${formatDateTime(new Date())}`,
   ].join('\n');
 
   return sendSlackNotification({
