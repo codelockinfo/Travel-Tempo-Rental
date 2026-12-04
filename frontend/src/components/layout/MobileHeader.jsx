@@ -44,7 +44,7 @@ export function MobileHeader({
 
   if (mode === 'home') {
     return (
-      <header className="sticky top-0 z-40 flex h-[60px] items-center justify-between gap-2.5 border-b border-white/10 bg-dark-surface px-[var(--mobile-container-padding)] text-white lg:hidden">
+      <header className="sticky top-0 z-40 flex h-[60px] items-center justify-between gap-2.5 border-b border-border-light bg-white px-[var(--mobile-container-padding)] text-secondary lg:hidden">
         <Link to={ROUTES.HOME} className="flex min-w-0 items-center gap-2.5">
           {logoUrl ? (
             <img
@@ -58,10 +58,10 @@ export function MobileHeader({
                 <Truck size={18} />
               </span>
               <div className="min-w-0">
-                <div className="truncate text-[14px] font-bold leading-tight text-white">
+                <div className="truncate text-[14px] font-bold leading-tight text-secondary">
                   {brandName}
                 </div>
-                <div className="truncate text-[10px] leading-tight text-gray-400">
+                <div className="truncate text-[10px] leading-tight text-gray-500">
                   {APP_CONFIG.tagline}
                 </div>
               </div>
@@ -70,7 +70,7 @@ export function MobileHeader({
         </Link>
 
         <div className="flex shrink-0 items-center gap-2">
-          <LocationSelector compactDark />
+          <LocationSelector lightText={false} />
 
           {merchant && (
             <button
