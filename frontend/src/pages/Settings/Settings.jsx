@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   Bell,
+  BookOpen,
   ChevronRight,
   FileText,
   Globe,
@@ -111,6 +112,18 @@ export function Settings() {
             />
           </button>
         </div>
+
+        <button
+          type="button"
+          className="flex w-full cursor-pointer items-center justify-between border-0 border-b border-border-light bg-white px-4 py-3.5 text-left text-[13px] font-medium text-secondary"
+          onClick={() => navigate(ROUTES.BLOGS)}
+        >
+          <span className="flex items-center gap-3">
+            <BookOpen size={18} />
+            <span>Blogs &amp; Moving Guides</span>
+          </span>
+          <ChevronRight size={16} className="text-muted" />
+        </button>
 
         <button
           type="button"

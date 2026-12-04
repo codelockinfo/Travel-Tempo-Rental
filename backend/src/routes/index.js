@@ -11,6 +11,7 @@ const tempoRoutes = require('./tempoRoutes');
 const placesRoutes = require('./placesRoutes');
 const seoRoutes = require('./seoRoutes');
 const inquiryRoutes = require('./inquiryRoutes');
+const blogRoutes = require('./blogRoutes');
 
 const router = express.Router();
 
@@ -26,5 +27,6 @@ router.use('/tempos', tempoRoutes);
 router.use('/places', placesRoutes);
 router.use('/seo', seoRoutes);
 router.use('/inquiries', inquiryRoutes);
+router.use('/blogs', blogRoutes);
 
 module.exports = router;
