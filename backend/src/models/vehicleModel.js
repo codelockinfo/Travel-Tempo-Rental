@@ -53,9 +53,11 @@ async function listPublicVehicles({ search = '', city = '', area = '', vehicleTy
   }
 
   if (search.trim()) {
-    const like = `%${search.trim()}%`;
-    conditions.push('(v.vehicle_name LIKE ? OR v.area LIKE ? OR v.city LIKE ? OR m.name LIKE ?)');
-    params.push(like, like, like, like);
+    const like = `%${search.trim().toLowerCase()}%`;
+    conditions.push(
+      `(LOWER(v.vehicle_name) LIKE ? OR LOWER(v.vehicle_type) LIKE ? OR LOWER(v.area) LIKE ? OR LOWER(v.city) LIKE ? OR LOWER(m.name) LIKE ? OR LOWER(COALESCE(m.email, '')) LIKE ?)`
+    );
+    params.push(like, like, like, like, like, like);
   }
 
   const whereClause = `WHERE ${conditions.join(' AND ')}`;
@@ -79,6 +81,7 @@ async function listPublicVehicles({ search = '', city = '', area = '', vehicleTy
        v.status,
        v.created_at,
        m.name AS owner_name,
+       m.email AS owner_email,
        m.mobile_number AS owner_mobile,
        COUNT(r.id) AS review_count,
        ROUND(AVG(r.rating), 1) AS avg_rating
@@ -108,6 +111,7 @@ async function getPublicVehicleById(id) {
     `SELECT
        v.*,
        m.name AS owner_name,
+       m.email AS owner_email,
        m.mobile_number AS owner_mobile,
        m.city AS owner_city,
        m.area AS owner_area,
@@ -139,6 +143,7 @@ async function listMerchantVehicles(merchantId) {
     `SELECT
        v.*,
        m.name AS owner_name,
+       m.email AS owner_email,
        m.mobile_number AS owner_mobile,
        COUNT(r.id) AS review_count,
        ROUND(AVG(r.rating), 1) AS avg_rating
