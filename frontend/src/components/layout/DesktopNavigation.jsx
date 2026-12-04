@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Truck } from 'lucide-react';
+import { ChevronDown, KeyRound, LogOut, Truck, User } from 'lucide-react';
 import { APP_CONFIG } from '../../constants/appConfig';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 import { Button } from '../common/Button';
+import { ChangePasswordModal } from '../common/ChangePasswordModal';
 import { LocationSelector } from '../common/LocationSelector';
 import { SearchBar } from '../common/SearchBar';
 
@@ -13,12 +14,34 @@ const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
 export function DesktopNavigation() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { siteSettings, requireMerchantAuth, filters, setFilters } = useAppContext();
+  const { siteSettings, merchant, logoutMerchant, requireMerchantAuth, filters, setFilters } =
+    useAppContext();
   const [headerQuery, setHeaderQuery] = useState(filters.query || '');
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
+  const profileMenuRef = useRef(null);
 
   useEffect(() => {
     setHeaderQuery(filters.query || '');
   }, [filters.query]);
+
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const handleClickOutside = (e) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setProfileMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [profileMenuOpen]);
 
   const brandName = siteSettings?.site_name || APP_CONFIG.appName;
   const logoUrl = siteSettings?.site_logo
@@ -100,8 +123,74 @@ export function DesktopNavigation() {
           >
             + Add Your Tempo
           </Button>
+          {merchant && (
+            <div className="relative" ref={profileMenuRef}>
+              <button
+                type="button"
+                onClick={() => setProfileMenuOpen((prev) => !prev)}
+                aria-expanded={profileMenuOpen}
+                aria-haspopup="menu"
+                aria-label="Merchant Profile Menu"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-primary/80 bg-white px-3 py-1.5 text-[13px] font-semibold text-secondary shadow-[0_2px_10px_rgba(245,158,11,0.12)] transition-all duration-200 hover:border-primary"
+              >
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-secondary">
+                  {merchant.name ? merchant.name.charAt(0).toUpperCase() : <User size={14} />}
+                </span>
+                <span className="max-w-[90px] truncate">{merchant.name || 'Profile'}</span>
+                <ChevronDown
+                  size={14}
+                  className={`shrink-0 transition-transform ${profileMenuOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              {profileMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl border border-border-light bg-white py-1.5 shadow-xl"
+                >
+                  <div className="border-b border-border-light px-4 py-2.5">
+                    <div className="truncate text-sm font-bold text-secondary">
+                      {merchant.name || 'Merchant'}
+                    </div>
+                    <div className="truncate text-xs text-muted">
+                      {merchant.email || merchant.mobile_number}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      setChangePasswordOpen(true);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent px-4 py-2.5 text-left text-[13px] font-medium text-secondary transition hover:bg-amber-50"
+                  >
+                    <KeyRound size={15} className="text-primary" />
+                    <span>Change Password</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      logoutMerchant();
+                      navigate(ROUTES.HOME);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent px-4 py-2.5 text-left text-[13px] font-medium text-red-600 transition hover:bg-red-50"
+                  >
+                    <LogOut size={15} />
+                    <span>Logout</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
+      <ChangePasswordModal
+        isOpen={changePasswordOpen}
+        onClose={() => setChangePasswordOpen(false)}
+      />
     </header>
   );
 }

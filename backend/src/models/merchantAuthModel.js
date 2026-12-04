@@ -115,6 +115,26 @@ async function updateMerchantPasswordAndClearOtp({ merchantId, passwordHash }) {
   );
 }
 
+async function findMerchantPasswordById(id) {
+  const [rows] = await pool.query(
+    `SELECT id, password_hash, status
+     FROM merchants
+     WHERE id = ?
+     LIMIT 1`,
+    [id]
+  );
+  return rows[0] || null;
+}
+
+async function updateMerchantPassword(id, passwordHash) {
+  await pool.query(
+    `UPDATE merchants
+     SET password_hash = ?
+     WHERE id = ?`,
+    [passwordHash, id]
+  );
+}
+
 module.exports = {
   findMerchantById,
   findMerchantByMobileOrEmail,
@@ -124,4 +144,6 @@ module.exports = {
   getMerchantResetOtp,
   incrementMerchantResetAttempts,
   updateMerchantPasswordAndClearOtp,
+  findMerchantPasswordById,
+  updateMerchantPassword,
 };
