@@ -1,11 +1,18 @@
+import { ChevronDown } from 'lucide-react';
+import { Dropdown } from './Dropdown';
+
 export function Select({
   label,
   id,
+  name,
+  value,
   options = [],
   icon = null,
   error = '',
+  placeholder = 'Select an option',
+  disabled = false,
   className = '',
-  ...props
+  onChange,
 }) {
   return (
     <div className="mb-3.5 flex flex-col gap-1.5">
@@ -14,30 +21,57 @@ export function Select({
           {label}
         </label>
       )}
-      <div className="relative flex items-center">
-        {icon && (
-          <span className="pointer-events-none absolute left-3.5 inline-flex text-muted">
-            {icon}
-          </span>
+      <Dropdown
+        id={id}
+        value={value}
+        options={options}
+        disabled={disabled}
+        menuTitle={label}
+        onChange={(nextValue) =>
+          onChange?.({
+            target: {
+              value: nextValue,
+              id,
+              name,
+            },
+          })
+        }
+        renderTrigger={({ isOpen, selectedOption, triggerProps }) => (
+          <button
+            {...triggerProps}
+            className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border-[1.5px] bg-white py-2.5 pr-3.5 text-left text-[13px] transition focus:outline-none ${
+              icon ? 'pl-10' : 'pl-3.5'
+            } ${
+              isOpen
+                ? 'border-primary ring-2 ring-primary/25'
+                : 'border-border-light hover:border-primary/60 focus:border-primary focus:ring-2 focus:ring-primary/20'
+            } ${disabled ? 'cursor-not-allowed opacity-60' : ''} ${className}`}
+          >
+            {icon && (
+              <span
+                className={`pointer-events-none absolute left-3.5 inline-flex transition-colors ${
+                  isOpen ? 'text-primary-hover' : 'text-muted'
+                }`}
+              >
+                {icon}
+              </span>
+            )}
+            <span
+              className={`truncate font-medium ${
+                selectedOption ? 'text-secondary' : 'text-muted'
+              }`}
+            >
+              {selectedOption ? selectedOption.label : placeholder}
+            </span>
+            <ChevronDown
+              size={16}
+              className={`shrink-0 transition-transform duration-200 ${
+                isOpen ? 'rotate-180 text-secondary' : 'text-muted'
+              }`}
+            />
+          </button>
         )}
-        <select
-          id={id}
-          className={`w-full rounded-xl border-[1.5px] border-border-light bg-white py-2.5 pr-3.5 text-[13px] text-secondary transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-            icon ? 'pl-10' : 'pl-3.5'
-          } ${className}`}
-          {...props}
-        >
-          {options.map((opt) => {
-            const value = typeof opt === 'string' ? opt : opt.value;
-            const text = typeof opt === 'string' ? opt : opt.label;
-            return (
-              <option key={value} value={value}>
-                {text}
-              </option>
-            );
-          })}
-        </select>
-      </div>
+      />
       {error && <span className="text-[11px] font-medium text-red-600">{error}</span>}
     </div>
   );

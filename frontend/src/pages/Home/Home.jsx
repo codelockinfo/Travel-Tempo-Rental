@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   CheckCircle2,
   ChevronDown,
-  HelpCircle,
   MapPin,
   Pencil,
   Phone,
@@ -18,9 +17,13 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PageContainer } from '../../components/layout/PageContainer';
+import { AppDownloadSection } from '../../components/common/AppDownloadSection';
 import { Button } from '../../components/common/Button';
+import { CategoryTabSlider } from '../../components/common/CategoryTabSlider';
 import { EmptyState } from '../../components/common/EmptyState';
+import { Dropdown } from '../../components/common/Dropdown';
 import { HeroSlider } from '../../components/common/HeroSlider';
+import { HorizontalSlider } from '../../components/common/HorizontalSlider';
 import { Loader } from '../../components/common/Loader';
 import { SearchBar } from '../../components/common/SearchBar';
 import { SectionHeading } from '../../components/common/SectionHeading';
@@ -103,6 +106,62 @@ const HOW_IT_WORKS_STEPS = [
   },
 ];
 
+const HERO_RATING_OPTIONS = [
+  { value: 0, label: 'All ratings' },
+  { value: 4.5, label: '4.5+ stars' },
+  { value: 5, label: '5.0 stars' },
+];
+
+function HeroFilterDropdown({ id, label, icon: Icon, value, options, onChange }) {
+  return (
+    <div className="border-l border-border-light pl-1">
+      <Dropdown
+        id={id}
+        value={value}
+        options={options}
+        menuTitle={label}
+        onChange={onChange}
+        renderTrigger={({ isOpen, selectedOption, triggerProps }) => (
+          <button
+            {...triggerProps}
+            className={`group flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left transition focus:outline-none ${
+              isOpen
+                ? 'bg-body-bg ring-2 ring-primary/50'
+                : 'hover:bg-body-bg focus-visible:bg-body-bg focus-visible:ring-2 focus-visible:ring-primary/40'
+            }`}
+          >
+            <span
+              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+                isOpen
+                  ? 'bg-primary text-secondary shadow-xs'
+                  : 'bg-primary/15 text-secondary group-hover:bg-primary/25'
+              }`}
+            >
+              <Icon size={16} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <span className="block text-[10.5px] font-bold uppercase tracking-wider text-muted">
+                {label}
+              </span>
+              <div className="mt-0.5 flex items-center justify-between gap-2">
+                <span className="truncate text-[13px] font-semibold text-secondary">
+                  {selectedOption?.label}
+                </span>
+                <ChevronDown
+                  size={15}
+                  className={`shrink-0 transition-transform duration-200 ${
+                    isOpen ? 'rotate-180 text-secondary' : 'text-muted'
+                  }`}
+                />
+              </div>
+            </div>
+          </button>
+        )}
+      />
+    </div>
+  );
+}
+
 export function Home() {
   const navigate = useNavigate();
   const {
@@ -120,7 +179,10 @@ export function Home() {
     requireMerchantAuth,
   } = useAppContext();
 
-  const heroVehicleTypeOptions = ['All', ...vehicleTypes];
+  const heroVehicleTypeOptions = ['All', ...vehicleTypes].map((type) => ({
+    value: type,
+    label: type === 'All' ? 'Any vehicle' : type,
+  }));
 
   const locationTitle = selectedLocation.city || selectedCity;
   const [heroSearch, setHeroSearch] = useState({
@@ -337,7 +399,7 @@ export function Home() {
         {/* Floating Segmented Search & Filter Bar */}
         <form
           onSubmit={handleHeroSearchSubmit}
-          className="relative z-10 -mt-11 mb-12 rounded-3xl border border-border-light bg-white p-2.5 shadow-[0_20px_50px_rgba(17,17,17,0.14)] ring-1 ring-black/5"
+          className="relative z-30 -mt-11 mb-12 rounded-3xl border border-border-light bg-white p-2.5 shadow-[0_20px_50px_rgba(17,17,17,0.14)] ring-1 ring-black/5"
         >
           <div className="grid grid-cols-[1.3fr_1fr_1fr_0.95fr_auto] items-center gap-1.5">
             {/* Search Query */}
@@ -366,107 +428,36 @@ export function Home() {
             </label>
 
             {/* Pickup Area */}
-            <div className="group relative flex items-center gap-3 border-l border-border-light px-3.5 py-2.5 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <MapPin size={16} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <label
-                  htmlFor="heroArea"
-                  className="block text-[10.5px] font-bold uppercase tracking-wider text-muted"
-                >
-                  Pickup Area
-                </label>
-                <div className="relative mt-0.5 flex items-center">
-                  <select
-                    id="heroArea"
-                    value={heroSearch.area}
-                    onChange={(e) =>
-                      setHeroSearch((prev) => ({ ...prev, area: e.target.value }))
-                    }
-                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-[13px] font-semibold text-secondary focus:outline-none"
-                  >
-                    {SURAT_AREAS.map((area) => (
-                      <option key={area} value={area}>
-                        {area}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown
-                    size={15}
-                    className="pointer-events-none absolute right-0 text-muted"
-                  />
-                </div>
-              </div>
-            </div>
+            <HeroFilterDropdown
+              id="heroArea"
+              label="Pickup Area"
+              icon={MapPin}
+              value={heroSearch.area}
+              options={SURAT_AREAS}
+              onChange={(area) => setHeroSearch((prev) => ({ ...prev, area }))}
+            />
 
             {/* Vehicle Type */}
-            <div className="group relative flex items-center gap-3 border-l border-border-light px-3.5 py-2.5 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <Truck size={16} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <label
-                  htmlFor="heroVehicleType"
-                  className="block text-[10.5px] font-bold uppercase tracking-wider text-muted"
-                >
-                  Vehicle Type
-                </label>
-                <div className="relative mt-0.5 flex items-center">
-                  <select
-                    id="heroVehicleType"
-                    value={heroSearch.vehicleType}
-                    onChange={(e) =>
-                      setHeroSearch((prev) => ({ ...prev, vehicleType: e.target.value }))
-                    }
-                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-[13px] font-semibold text-secondary focus:outline-none"
-                  >
-                    {heroVehicleTypeOptions.map((type) => (
-                      <option key={type} value={type}>
-                        {type === 'All' ? 'Any vehicle' : type}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown
-                    size={15}
-                    className="pointer-events-none absolute right-0 text-muted"
-                  />
-                </div>
-              </div>
-            </div>
+            <HeroFilterDropdown
+              id="heroVehicleType"
+              label="Vehicle Type"
+              icon={Truck}
+              value={heroSearch.vehicleType}
+              options={heroVehicleTypeOptions}
+              onChange={(vehicleType) => setHeroSearch((prev) => ({ ...prev, vehicleType }))}
+            />
 
             {/* Min Rating */}
-            <div className="group relative flex items-center gap-3 border-l border-border-light px-3.5 py-2.5 transition hover:rounded-2xl hover:bg-body-bg focus-within:rounded-2xl focus-within:bg-body-bg focus-within:ring-2 focus-within:ring-primary/40">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition group-focus-within:bg-primary">
-                <Star size={16} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <label
-                  htmlFor="heroRating"
-                  className="block text-[10.5px] font-bold uppercase tracking-wider text-muted"
-                >
-                  Min Rating
-                </label>
-                <div className="relative mt-0.5 flex items-center">
-                  <select
-                    id="heroRating"
-                    value={heroSearch.minRating}
-                    onChange={(e) =>
-                      setHeroSearch((prev) => ({ ...prev, minRating: Number(e.target.value) }))
-                    }
-                    className="w-full cursor-pointer appearance-none border-0 bg-transparent pr-5 text-[13px] font-semibold text-secondary focus:outline-none"
-                  >
-                    <option value={0}>All ratings</option>
-                    <option value={4.5}>4.5+ stars</option>
-                    <option value={5}>5.0 stars</option>
-                  </select>
-                  <ChevronDown
-                    size={15}
-                    className="pointer-events-none absolute right-0 text-muted"
-                  />
-                </div>
-              </div>
-            </div>
+            <HeroFilterDropdown
+              id="heroRating"
+              label="Min Rating"
+              icon={Star}
+              value={heroSearch.minRating}
+              options={HERO_RATING_OPTIONS}
+              onChange={(minRating) =>
+                setHeroSearch((prev) => ({ ...prev, minRating: Number(minRating) }))
+              }
+            />
 
             {/* Submit Button */}
             <button
@@ -488,38 +479,32 @@ export function Home() {
             actionTo={ROUTES.NEARBY_TEMPOS}
           />
           {featuredTabs.length > 1 && !vehiclesLoading && (
-            <div className="mb-5 flex flex-wrap items-center gap-2">
-              {featuredTabs.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setFeaturedCategory(cat)}
-                  className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
-                    featuredCategory === cat
-                      ? 'border-primary bg-primary text-secondary shadow-sm'
-                      : 'border-border-light bg-white text-muted hover:border-secondary hover:text-secondary'
-                  }`}
-                >
-                  {cat === 'All' ? `All Tempos (${homeVehicles.length})` : cat}
-                </button>
-              ))}
-            </div>
+            <CategoryTabSlider
+              allLabel="All"
+              tabs={featuredTabs.slice(1)}
+              activeTab={featuredCategory}
+              onSelect={setFeaturedCategory}
+            />
           )}
           {vehiclesLoading ? (
             <Loader label={`Searching tempos in ${locationTitle}...`} />
           ) : (
             <>
               {featuredFiltered.length > 0 && (
-                <>
-                  <div className="mb-3 text-sm font-bold text-secondary">
-                    Happy Traveller Vehicles ({featuredFiltered.length})
-                  </div>
-                  <div className="grid grid-cols-3 gap-5 xl:grid-cols-4">
-                    {featuredFiltered.map((vehicle) => (
-                      <VehicleCard key={vehicle.id} vehicle={vehicle} />
-                    ))}
-                  </div>
-                </>
+                <HorizontalSlider
+                  title={`Happy Traveller Vehicles (${featuredFiltered.length})`}
+                  resetKey={featuredCategory}
+                  itemCount={featuredFiltered.length}
+                >
+                  {featuredFiltered.map((vehicle) => (
+                    <div
+                      key={vehicle.id}
+                      className="w-[calc((100%-40px)/3)] shrink-0 snap-start xl:w-[calc((100%-60px)/4)]"
+                    >
+                      <VehicleCard vehicle={vehicle} />
+                    </div>
+                  ))}
+                </HorizontalSlider>
               )}
 
               {googleBusinesses.length > 0 && (
@@ -571,6 +556,9 @@ export function Home() {
                 </div>
               )}
         </section>
+
+        {/* Mobile App Download & Interactive Preview */}
+        <AppDownloadSection city={locationTitle} />
 
         {/* Tempo Rental Across Surat */}
         <section className="mb-12 overflow-hidden rounded-3xl border-t-4 border-primary bg-gradient-to-br from-dark-surface via-[#1C2029] to-[#282214] p-8 text-white shadow-md xl:p-10">
@@ -649,7 +637,6 @@ export function Home() {
 
           <div className="grid grid-cols-4 gap-5">
             {POPULAR_CATEGORIES.map((category, idx) => {
-              const count = activeVehicles.filter((v) => v.vehicleType === category.name).length;
               const meta = dbVehicleTypes.find(
                 (t) => t.name.toLowerCase() === category.name.toLowerCase()
               );
@@ -672,11 +659,11 @@ export function Home() {
                     navigate(ROUTES.NEARBY_TEMPOS);
                   }}
                 >
-                  <div className="relative h-[135px] w-full overflow-hidden bg-gray-100">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
                     <img
                       src={cardImage}
                       alt={category.name}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
                     <span className="absolute left-3 bottom-3 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-secondary shadow-sm">
@@ -688,12 +675,7 @@ export function Home() {
                   </div>
 
                   <div className="p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-[15px] font-bold text-secondary">{category.name}</h3>
-                      <span className="text-[11px] font-semibold text-primary-hover">
-                        {count > 0 ? `${count} active` : 'Available'}
-                      </span>
-                    </div>
+                    <h3 className="text-[15px] font-bold text-secondary">{category.name}</h3>
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">
                       {cardDesc}
                     </p>
@@ -823,16 +805,13 @@ export function Home() {
         </section>
 
         {/* Full-Width Black Interactive FAQ Accordion Section */}
-        <section className="relative left-1/2 mt-12 w-screen -translate-x-1/2 overflow-hidden bg-[#111318] py-16 text-white">
+        <section className="relative left-1/2 mt-12 w-screen -translate-x-1/2 overflow-hidden bg-[#111318] py-10 text-white">
           <div className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
 
           <div className="relative mx-auto max-w-[var(--desktop-container-max-width)] px-6">
             <div className="grid grid-cols-[0.82fr_1.18fr] items-start gap-12">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
-                  <HelpCircle size={13} /> Frequently Asked Questions
-                </span>
-                <h2 className="mt-3 text-3xl font-bold leading-tight text-white xl:text-[36px]">
+                <h2 className="text-3xl font-bold leading-tight text-white xl:text-[36px]">
                   Got Questions? <span className="text-primary">We&apos;ve Got Answers</span>
                 </h2>
                 <p className="mt-3 max-w-[440px] text-[14px] leading-relaxed text-gray-400">
@@ -1137,9 +1116,6 @@ export function Home() {
           <div className="grid grid-cols-[1.15fr_0.85fr] items-stretch">
             {/* Left Copy & CTAs */}
             <div className="flex flex-col justify-center bg-gradient-to-br from-[#FFFDF5] via-white to-[#FFF7DA] p-9 xl:p-11">
-              <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/20 px-3.5 py-1 text-[11px] font-bold text-secondary">
-                <Truck size={13} className="text-primary-hover" /> Zero Commission Partner Network
-              </span>
               <h2 className="text-3xl font-bold leading-tight text-secondary xl:text-[34px]">
                 Own a Tempo or Traveller in{' '}
                 <span className="underline decoration-primary decoration-4 underline-offset-4">

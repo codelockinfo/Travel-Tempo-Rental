@@ -1,4 +1,4 @@
-import { ArrowUpRight, MapPin, Phone, ShieldCheck, Star, Truck } from 'lucide-react';
+import { ArrowUpRight, MapPin, Phone, Star, Truck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { formatPhoneLink, getFallbackVehicleImage } from '../../utils/formatters';
 import { RatingStars } from '../common/RatingStars';
@@ -31,7 +31,7 @@ export function VehicleCard({ vehicle }) {
 
         {/* Desktop Overlays */}
         <div className="pointer-events-none hidden lg:block">
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-transparent" />
           <span className="absolute left-3 top-3 rounded-full bg-secondary/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
             {vehicle.vehicleType}
           </span>
@@ -39,11 +39,6 @@ export function VehicleCard({ vehicle }) {
             <Star size={12} fill="#FFB900" color="#FFB900" />
             <span>{Number(vehicle.rating || 5).toFixed(1)}</span>
           </span>
-          {vehicle.verified && (
-            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10.5px] font-bold text-secondary shadow-sm">
-              <ShieldCheck size={12} /> Verified
-            </span>
-          )}
         </div>
       </div>
 
