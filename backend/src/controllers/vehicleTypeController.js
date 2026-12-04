@@ -6,6 +6,7 @@ const {
   updateVehicleType,
   updateVehicleTypeStatus,
 } = require('../models/vehicleTypeModel');
+const { notifyNewVehicleType } = require('../services/slackNotificationService');
 const { sendSuccess, sendError } = require('../utils/apiResponse');
 
 function validateVehicleTypePayload(body = {}, { isUpdate = false } = {}) {
@@ -110,6 +111,8 @@ async function addAdminVehicleType(req, res, next) {
       status,
       sort_order,
     });
+
+    void notifyNewVehicleType({ vehicleType: created, admin: req.admin });
 
     return sendSuccess(res, {
       statusCode: 201,

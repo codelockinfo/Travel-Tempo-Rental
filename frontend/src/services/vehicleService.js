@@ -70,3 +70,31 @@ export async function updateVehicleApi(id, payload) {
 export async function deleteVehicleApi(id) {
   return apiClient.delete(`/vehicles/${id}`);
 }
+
+export function resolveCallSourceLabel(pathname = '') {
+  if (pathname === '/') return 'Home Page';
+  if (pathname.startsWith('/nearby')) return 'Nearby Tempos';
+  if (pathname.startsWith('/tempo/')) return 'Tempo Details';
+  return pathname || 'Website';
+}
+
+export function trackCallNowClick(vehicleId, source = 'Website') {
+  if (!vehicleId) return;
+  try {
+    const token = localStorage.getItem('merchant_token');
+    const url = `${APP_CONFIG.apiBaseUrl}/vehicles/${vehicleId}/call-click`;
+    fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ source }),
+      keepalive: true,
+    }).catch(() => {
+      // Never block phone dialer if tracking request fails
+    });
+  } catch {
+    // Ignore client tracking errors
+  }
+}

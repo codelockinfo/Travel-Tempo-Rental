@@ -1,14 +1,21 @@
 import { Phone, Star } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { useAppContext } from '../../context/AppContext';
+import { resolveCallSourceLabel, trackCallNowClick } from '../../services/vehicleService';
 import { formatPhoneLink } from '../../utils/formatters';
 import { Button } from '../common/Button';
 
 export function VehicleActionButtons({ vehicle }) {
+  const { pathname } = useLocation();
   const { openReviewPopup } = useAppContext();
 
   return (
     <div className="mt-5 flex flex-col gap-2.5">
-      <a href={formatPhoneLink(vehicle.mobileNumber)} className="w-full">
+      <a
+        href={formatPhoneLink(vehicle.mobileNumber)}
+        onClick={() => trackCallNowClick(vehicle.id, resolveCallSourceLabel(pathname))}
+        className="w-full"
+      >
         <Button variant="primary" size="lg" fullWidth icon={<Phone size={17} />}>
           Call Now
         </Button>

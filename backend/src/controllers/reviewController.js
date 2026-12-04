@@ -6,6 +6,7 @@ const {
   updateReviewStatus,
 } = require('../models/reviewModel');
 const { createAdminNotification } = require('../models/adminNotificationModel');
+const { notifyNewReview } = require('../services/slackNotificationService');
 const { sendError, sendSuccess } = require('../utils/apiResponse');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -109,6 +110,8 @@ async function addReview(req, res, next) {
     } catch {
       // Do not fail review submission if notification creation fails
     }
+
+    void notifyNewReview(review);
 
     return sendSuccess(res, {
       statusCode: 201,
