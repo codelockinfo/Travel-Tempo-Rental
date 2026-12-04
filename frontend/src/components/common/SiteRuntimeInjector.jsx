@@ -204,7 +204,7 @@ export function SiteRuntimeInjector() {
   const isAdminRoute = pathname.startsWith('/admin');
   const [fetchedTempo, setFetchedTempo] = useState(null);
 
-  const tempoMatch = pathname.match(/^\/tempo\/(\d+)(?:\/review)?$/);
+  const tempoMatch = pathname.match(/^\/tempo\/(\d+)$/);
   const tempoId = tempoMatch ? tempoMatch[1] : null;
   const contextVehicle = tempoId
     ? vehicles.find((v) => String(v.id) === String(tempoId)) || null
@@ -262,12 +262,9 @@ export function SiteRuntimeInjector() {
       const activeVehicle = contextVehicle || fetchedTempo;
       if (activeVehicle) {
         const locationText = [activeVehicle.area, activeVehicle.city].filter(Boolean).join(', ');
-        const isReviewSubroute = cleanPath.endsWith('/review');
-        title = isReviewSubroute
-          ? `Reviews for ${activeVehicle.vehicleName} – ${activeVehicle.ownerName} | ${siteName}`
-          : `${activeVehicle.vehicleName}${
-              activeVehicle.vehicleCapacity ? ` (${activeVehicle.vehicleCapacity})` : ''
-            }${locationText ? ` in ${locationText}` : ''} | ${activeVehicle.ownerName} – ${siteName}`;
+        title = `${activeVehicle.vehicleName}${
+          activeVehicle.vehicleCapacity ? ` (${activeVehicle.vehicleCapacity})` : ''
+        }${locationText ? ` in ${locationText}` : ''} | ${activeVehicle.ownerName} – ${siteName}`;
 
         description = activeVehicle.rentalFor
           ? `${activeVehicle.rentalFor}. Book directly with ${activeVehicle.ownerName}${
@@ -303,8 +300,6 @@ export function SiteRuntimeInjector() {
         ? `${prefix} ${typeLabel}${locLabel ? ` in ${locLabel}` : ''} | ${siteName}`
         : defaultTitle;
       description = defaultDescription;
-    } else if (cleanPath === '/reviews') {
-      title = siteName ? `Customer Reviews | ${siteName}` : defaultTitle;
     } else if (cleanPath === '/about') {
       title = siteName ? `About Us | ${siteName}` : defaultTitle;
     } else if (cleanPath === '/contact') {

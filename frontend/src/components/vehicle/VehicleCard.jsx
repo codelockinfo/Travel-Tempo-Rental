@@ -1,12 +1,14 @@
 import { ArrowUpRight, MapPin, Phone, Star, Truck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { resolveCallSourceLabel, trackCallNowClick } from '../../services/vehicleService';
 import { formatPhoneLink, getFallbackVehicleImage } from '../../utils/formatters';
 import { RatingStars } from '../common/RatingStars';
 import { Button } from '../common/Button';
 export function VehicleCard({ vehicle }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const goToDetails = () => navigate(`/tempo/${vehicle.id}`);
   const fallbackSrc = getFallbackVehicleImage(vehicle.vehicleType || vehicle.vehicleName);
 
@@ -78,7 +80,11 @@ export function VehicleCard({ vehicle }) {
         </div>
 
         <div className="mt-1 flex items-center gap-2 lg:mt-0.5 lg:pt-1">
-          <a href={formatPhoneLink(vehicle.mobileNumber)} className="flex-1">
+          <a
+            href={formatPhoneLink(vehicle.mobileNumber)}
+            onClick={() => trackCallNowClick(vehicle.id, resolveCallSourceLabel(pathname))}
+            className="flex-1"
+          >
             <Button variant="primary" size="sm" fullWidth icon={<Phone size={14} />}>
               {t('common.callNow')}
             </Button>

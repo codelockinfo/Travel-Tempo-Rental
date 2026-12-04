@@ -236,13 +236,17 @@ export function Contact() {
                 className={`group relative h-full overflow-hidden rounded-2xl border border-border-light bg-white p-4 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:shadow-lg animate-fade-slide-up ${card.delayClass}`}
               >
                 <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out group-hover:scale-x-100" />
-                <div className="mb-2.5 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-secondary transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-primary">
-                  <IconComponent size={18} />
+                <div className="flex items-center gap-3.5">
+                  <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-secondary transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-primary">
+                    <IconComponent size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                      {card.title}
+                    </div>
+                    <div className="mt-0.5 text-sm font-bold text-secondary">{card.value}</div>
+                  </div>
                 </div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                  {card.title}
-                </div>
-                <div className="mt-0.5 text-sm font-bold text-secondary">{card.value}</div>
               </div>
             );
 

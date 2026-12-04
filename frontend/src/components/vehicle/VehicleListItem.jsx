@@ -1,10 +1,12 @@
 import { MapPin, Phone, Truck } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { resolveCallSourceLabel, trackCallNowClick } from '../../services/vehicleService';
 import { formatPhoneLink, getFallbackVehicleImage } from '../../utils/formatters';
 import { RatingStars } from '../common/RatingStars';
 
 export function VehicleListItem({ vehicle }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const goToDetails = () => navigate(`/tempo/${vehicle.id}`);
   const fallbackSrc = getFallbackVehicleImage(vehicle.vehicleType || vehicle.vehicleName);
 
@@ -45,6 +47,7 @@ export function VehicleListItem({ vehicle }) {
 
       <a
         href={formatPhoneLink(vehicle.mobileNumber)}
+        onClick={() => trackCallNowClick(vehicle.id, resolveCallSourceLabel(pathname))}
         className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-secondary transition hover:bg-primary-hover"
         aria-label={`Call ${vehicle.ownerName}`}
       >

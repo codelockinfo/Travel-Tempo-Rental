@@ -5,6 +5,7 @@ import { useAppContext } from '../../context/AppContext';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Select } from '../common/Select';
+import { Textarea } from '../common/Textarea';
 import { ImageUploader } from './ImageUploader';
 import { OwnerInformationForm } from './OwnerInformationForm';
 
@@ -46,6 +47,7 @@ export function VehicleForm({
     customVehicleType: isCustomInitial ? initialType : '',
     vehicleCapacity:
       initialValues?.vehicleCapacity || matchedInitialMeta?.default_capacity || '',
+    description: initialValues?.description ?? initialValues?.rentalFor ?? '',
   });
   const [photos, setPhotos] = useState(initialValues?.photos || []);
   const [availableFor, setAvailableFor] = useState(
@@ -324,6 +326,16 @@ export function VehicleForm({
         value={values.vehicleCapacity}
         onChange={(e) => handleChange('vehicleCapacity', e.target.value)}
         error={errors.vehicleCapacity}
+      />
+
+      <Textarea
+        id="vehicleDescription"
+        placeholder="Description (e.g. House shifting, industrial cargo, outstation trips...)"
+        maxLength={500}
+        rows={3}
+        className="!min-h-[84px]"
+        value={values.description}
+        onChange={(e) => handleChange('description', e.target.value)}
       />
 
       <ImageUploader

@@ -77,6 +77,18 @@ export function AppProvider({ children }) {
   });
   const [isAuthPopupOpen, setIsAuthPopupOpen] = useState(false);
   const [pendingAuthRoute, setPendingAuthRoute] = useState(null);
+  const [isReviewPopupOpen, setIsReviewPopupOpen] = useState(false);
+  const [reviewPopupVehicleId, setReviewPopupVehicleId] = useState(null);
+
+  const openReviewPopup = useCallback((vehicleId = null) => {
+    setReviewPopupVehicleId(vehicleId || null);
+    setIsReviewPopupOpen(true);
+  }, []);
+
+  const closeReviewPopup = useCallback(() => {
+    setIsReviewPopupOpen(false);
+    setReviewPopupVehicleId(null);
+  }, []);
 
   const [vehicles, setVehicles] = useState([]);
   const [googleBusinesses, setGoogleBusinesses] = useState([]);
@@ -249,6 +261,21 @@ export function AppProvider({ children }) {
     }
   }, [refreshReviews, refreshVehicleTypes, refreshSiteSettings, refreshMyVehicles]);
 
+  useEffect(() => {
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      if (window.location.pathname.startsWith('/admin')) return;
+      refreshReviews();
+      refreshLocationTempos(selectedLocation, merchant?.id);
+    };
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    return () => {
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, [refreshReviews, refreshLocationTempos, selectedLocation, merchant?.id]);
+
   const requireMerchantAuth = (targetRoute, navigate) => {
     if (merchant && localStorage.getItem('merchant_token')) {
       navigate(targetRoute);
@@ -297,6 +324,7 @@ export function AppProvider({ children }) {
       vehicle_type: vehicleData.vehicleType,
       vehicle_capacity: vehicleData.vehicleCapacity,
       description:
+        vehicleData.description?.trim() ||
         vehicleData.rentalFor ||
         (availableForList.length ? availableForList.join(', ') : 'Goods & Shifting'),
       available_for: availableForList,
@@ -320,6 +348,10 @@ export function AppProvider({ children }) {
       vehicle_name: updates.vehicleName || updates.vehicleType,
       vehicle_type: updates.vehicleType,
       vehicle_capacity: updates.vehicleCapacity,
+      description:
+        updates.description !== undefined
+          ? updates.description.trim() || 'Goods & Shifting'
+          : updates.rentalFor,
       address: updates.address,
       available_for: updates.availableFor,
       vehicle_photos: updates.photos,
@@ -351,12 +383,25 @@ export function AppProvider({ children }) {
     ]);
   };
 
-  const addReview = async ({ vehicleId, reviewerName, rating, comment }) => {
+  const addReview = async ({
+    vehicleId,
+    reviewerName,
+    reviewerMobile,
+    reviewerEmail,
+    reviewerCity,
+    rating,
+    comment,
+    photos,
+  }) => {
     const res = await createReviewApi({
       vehicle_id: Number(vehicleId),
       reviewer_name: reviewerName || 'Happy Customer',
+      reviewer_mobile: reviewerMobile || '',
+      reviewer_email: reviewerEmail || '',
+      reviewer_city: reviewerCity || '',
       rating: Number(rating),
       review_text: comment,
+      review_images: Array.isArray(photos) ? photos : [],
     });
     await Promise.all([refreshReviews(), refreshLocationTempos(selectedLocation, merchant?.id)]);
     return res?.data?.review;
@@ -396,6 +441,10 @@ export function AppProvider({ children }) {
         setIsAuthPopupOpen,
         pendingAuthRoute,
         setPendingAuthRoute,
+        isReviewPopupOpen,
+        reviewPopupVehicleId,
+        openReviewPopup,
+        closeReviewPopup,
         requireMerchantAuth,
         completeMerchantAuth,
         logoutMerchant,
@@ -411,6 +460,7 @@ export function AppProvider({ children }) {
         refreshSiteSettings,
         myVehicles,
         reviews,
+        refreshReviews,
         language,
         setLanguage,
         notificationsEnabled,

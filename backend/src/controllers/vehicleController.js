@@ -1,3 +1,6 @@
+const jwt = require('jsonwebtoken');
+const env = require('../config/env');
+const { findMerchantById } = require('../models/merchantAuthModel');
 const {
   createVehicle,
   deleteMerchantVehicle,
@@ -6,6 +9,10 @@ const {
   listPublicVehicles,
   updateMerchantVehicle,
 } = require('../models/vehicleModel');
+const {
+  notifyCallNowClicked,
+  notifyNewVehicle,
+} = require('../services/slackNotificationService');
 const { sendSuccess, sendError } = require('../utils/apiResponse');
 
 async function getVehicles(req, res, next) {
@@ -76,6 +83,8 @@ async function addVehicle(req, res, next) {
     }
 
     const vehicle = await createVehicle(req.merchant.id, req.body);
+    void notifyNewVehicle({ vehicle, merchant: req.merchant });
+
     return sendSuccess(res, {
       statusCode: 201,
       message: 'Vehicle added successfully',
@@ -137,6 +146,53 @@ async function removeVehicle(req, res, next) {
   }
 }
 
+async function resolveOptionalCustomer(req) {
+  try {
+    const authHeader = req.headers.authorization || '';
+    if (!authHeader.startsWith('Bearer ')) return null;
+    const token = authHeader.slice(7).trim();
+    if (!token) return null;
+    const decoded = jwt.verify(token, env.jwt.secret);
+    if (!decoded?.id || decoded.role !== 'merchant') return null;
+    const merchant = await findMerchantById(decoded.id);
+    if (!merchant) return null;
+    return { id: merchant.id, name: merchant.name };
+  } catch {
+    return null;
+  }
+}
+
+async function trackVehicleCallClick(req, res, next) {
+  try {
+    const vehicleId = Number(req.params.id);
+    if (!vehicleId) {
+      return sendError(res, { statusCode: 400, message: 'Invalid vehicle ID' });
+    }
+
+    const vehicle = await getPublicVehicleById(vehicleId);
+    if (!vehicle) {
+      return sendError(res, { statusCode: 404, message: 'Vehicle not found' });
+    }
+
+    const customer = await resolveOptionalCustomer(req);
+    const source = String(req.body?.source || 'Website').trim().slice(0, 120) || 'Website';
+
+    void notifyCallNowClicked({
+      vehicle,
+      customer,
+      source,
+      clickedAt: new Date(),
+    });
+
+    return sendSuccess(res, {
+      message: 'Call click tracked',
+      data: { vehicleId: vehicle.id },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   getVehicles,
   getVehicleDetails,
@@ -144,4 +200,5 @@ module.exports = {
   addVehicle,
   editVehicle,
   removeVehicle,
+  trackVehicleCallClick,
 };

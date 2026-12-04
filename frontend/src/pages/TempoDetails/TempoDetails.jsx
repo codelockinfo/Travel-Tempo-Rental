@@ -1,22 +1,34 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Star } from 'lucide-react';
+import { BadgeCheck, Star } from 'lucide-react';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
-import { SectionHeading } from '../../components/common/SectionHeading';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { VehicleActionButtons } from '../../components/vehicle/VehicleActionButtons';
 import { VehicleDetails } from '../../components/vehicle/VehicleDetails';
 import { VehicleImageGallery } from '../../components/vehicle/VehicleImageGallery';
+import { VehicleOwnerInfo } from '../../components/vehicle/VehicleOwnerInfo';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
+
+function getReviewerInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'HC';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export function TempoDetails() {
   const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
-  const { vehicles, reviews } = useAppContext();
+  const { vehicles, reviews, openReviewPopup, refreshReviews } = useAppContext();
+
+  useEffect(() => {
+    refreshReviews();
+  }, [id, refreshReviews]);
 
   const vehicle = vehicles.find((v) => String(v.id) === String(id));
   const vehicleReviews = reviews.filter((r) => String(r.vehicleId) === String(id));
@@ -50,69 +62,156 @@ export function TempoDetails() {
     );
   }
 
-  return (
-    <PageContainer title={vehicle.ownerName} flushTop>
-      <Breadcrumb
-        items={[
-          { label: t('navigation.nearbyTempos'), to: ROUTES.NEARBY_TEMPOS },
-          { label: vehicle.ownerName },
-        ]}
+  const locationSubtitle = [vehicle.area, vehicle.city].filter(Boolean).join(', ');
+
+  const topBanner = (
+    <section className="relative overflow-hidden bg-[#111111] text-white">
+      {/* Right-side curved golden accent arcs */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-16 -top-24 h-[320px] w-[320px] rounded-full bg-[#D99B00] sm:h-[400px] sm:w-[400px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-2 -top-24 h-[310px] w-[310px] rounded-full bg-[#FFB900] sm:right-8 sm:h-[380px] sm:w-[380px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-16 -top-24 h-[320px] w-[320px] rounded-full bg-[#111111] sm:right-24 sm:h-[390px] sm:w-[390px]"
       />
 
-      <div className="lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-7">
-        <div>
+      <div className="relative mx-auto max-w-[var(--desktop-container-max-width)] px-4 py-6 sm:px-6 lg:py-8">
+        <div className="mb-2 [&_a]:text-gray-300 [&_a:hover]:text-primary [&_span]:text-white [&_svg]:text-gray-400">
+          <Breadcrumb
+            items={[
+              { label: t('navigation.nearbyTempos'), to: ROUTES.NEARBY_TEMPOS },
+              { label: vehicle.ownerName },
+            ]}
+          />
+        </div>
+
+        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          {vehicle.ownerName}
+        </h1>
+        {locationSubtitle && (
+          <p className="mt-1 text-xs font-medium text-gray-300 sm:text-sm">
+            {locationSubtitle}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+
+  return (
+    <PageContainer title={vehicle.ownerName} flushTop topBanner={topBanner}>
+      {/* Top Two-Column Layout with Sticky Right Card */}
+      <div className="pt-0 md:pt-2 lg:grid lg:grid-cols-[1.35fr_0.75fr] lg:items-start lg:gap-7">
+        {/* Left Scrollable Column */}
+        <div className="min-w-0">
           <VehicleImageGallery
             photos={vehicle.photos}
             alt={vehicle.vehicleName}
             onShare={handleShare}
           />
-        </div>
 
-        <div className="px-[var(--mobile-container-padding)] lg:px-0">
-          <VehicleDetails vehicle={vehicle} />
-          <VehicleActionButtons vehicle={vehicle} />
-        </div>
-      </div>
-
-      <section className="mt-5 px-[var(--mobile-container-padding)] lg:px-0">
-        <SectionHeading
-          title={`${t('vehicle.reviews')} (${vehicle.reviewCount})`}
-          actionLabel={t('reviews.addReview')}
-          actionTo={`/tempo/${vehicle.id}/review`}
-        />
-
-        {vehicleReviews.length === 0 ? (
-          <EmptyState
-            title={t('reviews.noReviewsTitle')}
-            description={t('reviews.noReviewsDesc')}
-            action={
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => navigate(`/tempo/${vehicle.id}/review`)}
-              >
-                Write a Review
-              </Button>
-            }
-          />
-        ) : (
-          <div className="flex flex-col gap-3">
-            {vehicleReviews.map((review) => (
-              <div key={review.id} className="rounded-2xl border border-border-light bg-white p-3.5">
-                <div className="mb-1.5 flex items-center justify-between">
-                  <span className="text-[13px] font-bold text-secondary">{review.reviewerName}</span>
-                  <span className="text-[11px] text-muted">{review.dateLabel}</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Star size={14} fill="#FFB900" color="#FFB900" />
-                  <span className="text-xs font-bold">{review.rating}.0</span>
-                </div>
-                <p className="mt-1.5 text-xs text-gray-700">{review.comment}</p>
-              </div>
-            ))}
+          {/* Mobile/Tablet Contact Card (appears directly below gallery on small screens) */}
+          <div className="mt-4 px-[var(--mobile-container-padding)] lg:hidden">
+            <div className="rounded-2xl border border-border-light bg-white p-5 shadow-sm">
+              <VehicleOwnerInfo vehicle={vehicle} />
+              <VehicleActionButtons vehicle={vehicle} />
+            </div>
           </div>
-        )}
-      </section>
+
+          {/* Vehicle Details Section */}
+          <VehicleDetails vehicle={vehicle} />
+
+          {/* Customer Reviews Grid */}
+          <section className="mt-8 px-[var(--mobile-container-padding)] lg:px-0">
+            <h2 className="mb-4 text-lg font-bold text-secondary">
+              {t('navigation.customerReviews')} ({vehicleReviews.length})
+            </h2>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {vehicleReviews.map((review) => (
+                <div
+                  key={review.id}
+                  className="flex flex-col justify-between rounded-2xl border border-border-light bg-white p-4 shadow-xs"
+                >
+                  <div>
+                    <div className="mb-2.5 flex items-center gap-2.5">
+                      <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-secondary">
+                        {getReviewerInitials(review.reviewerName)}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate text-[13.5px] font-bold text-secondary">
+                          {review.reviewerName}
+                        </div>
+                        <div className="truncate text-[11px] text-muted">
+                          {[review.city, review.dateLabel].filter(Boolean).join(' · ')}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mb-2 flex items-center gap-0.5">
+                      {Array.from({ length: 5 }).map((_, starIdx) => (
+                        <Star
+                          key={starIdx}
+                          size={13}
+                          fill={starIdx < Math.round(review.rating) ? '#FFB900' : '#E5E7EB'}
+                          color={starIdx < Math.round(review.rating) ? '#FFB900' : '#E5E7EB'}
+                        />
+                      ))}
+                    </div>
+
+                    <p className="text-[12.5px] leading-relaxed text-gray-700">{review.comment}</p>
+                  </div>
+
+                  {Array.isArray(review.photos) && review.photos.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {review.photos.map((photoUrl, idx) => (
+                        <img
+                          key={`${review.id}-photo-${idx}`}
+                          src={photoUrl}
+                          alt={`Review by ${review.reviewerName}`}
+                          className="h-14 w-14 rounded-xl border border-border-light object-cover"
+                          loading="lazy"
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {/* Write a Review CTA Card */}
+              <div className="flex flex-col justify-between rounded-2xl border border-border-light bg-[#F8F9FA] p-5">
+                <div>
+                  <h3 className="text-[15px] font-bold text-secondary">Hired this tempo?</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
+                    Share your experience with other customers.
+                  </p>
+                </div>
+                <div className="mt-4">
+                  <Button
+                    variant="primary"
+                    size="md"
+                    onClick={() => openReviewPopup(vehicle.id)}
+                  >
+                    {t('vehicle.writeFirstReview')}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* Right Sticky Contact & Action Card (Desktop) */}
+        <aside className="hidden lg:sticky lg:top-[88px] lg:block">
+          <div className="rounded-2xl border border-border-light bg-white p-5 shadow-sm">
+            <VehicleOwnerInfo vehicle={vehicle} />
+            <VehicleActionButtons vehicle={vehicle} />
+          </div>
+        </aside>
+      </div>
     </PageContainer>
   );
 }

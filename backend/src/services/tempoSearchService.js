@@ -173,7 +173,7 @@ async function searchDatabaseVehicles({
        ${selectDistance}
      FROM vehicles v
      INNER JOIN merchants m ON m.id = v.merchant_id
-     LEFT JOIN reviews r ON r.vehicle_id = v.id
+     LEFT JOIN reviews r ON r.vehicle_id = v.id AND r.status = 'approved'
      WHERE ${finalConditions.join(' AND ')}
      GROUP BY v.id`,
     [...selectParams, ...finalParams]

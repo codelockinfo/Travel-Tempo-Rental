@@ -43,6 +43,14 @@ const env = {
     defaultRadiusKm: Number(process.env.DEFAULT_SEARCH_RADIUS_KM) || 15,
     minDbResultsBeforeFallback: Number(process.env.MIN_DB_RESULTS_BEFORE_FALLBACK) || 5,
   },
+  slack: {
+    enabled: process.env.SLACK_NOTIFICATIONS_ENABLED !== 'false',
+    botToken: (process.env.SLACK_BOT_TOKEN || process.env.SLACK_API_TOKEN || '').trim(),
+    channelId: (process.env.SLACK_CHANNEL_ID || '').trim(),
+    webhookUrl: (process.env.SLACK_WEBHOOK_URL || '').trim(),
+    timeoutMs: Number(process.env.SLACK_REQUEST_TIMEOUT_MS) || 5000,
+    maxRetries: Number(process.env.SLACK_MAX_RETRIES) || 2,
+  },
 };
 
 module.exports = env;

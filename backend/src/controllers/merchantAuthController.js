@@ -15,6 +15,7 @@ const {
   updateMerchantPassword,
 } = require('../models/merchantAuthModel');
 const { createAdminNotification } = require('../models/adminNotificationModel');
+const { notifyNewMerchant } = require('../services/slackNotificationService');
 const { sendError, sendSuccess } = require('../utils/apiResponse');
 const { sendMerchantResetOtpEmail } = require('../utils/mailer');
 
@@ -86,6 +87,8 @@ async function registerMerchant(req, res, next) {
     } catch {
       // Do not block merchant registration if notification insert fails
     }
+
+    void notifyNewMerchant(merchant);
 
     const token = signMerchantToken(merchant);
     return sendSuccess(res, {

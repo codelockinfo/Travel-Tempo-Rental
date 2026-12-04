@@ -10,6 +10,7 @@ const {
   markOtpUsed,
 } = require('../models/adminAuthModel');
 const { sendAdminOtpEmail } = require('../utils/mailer');
+const { notifyAdminOtpSent } = require('../services/slackNotificationService');
 const { sendSuccess, sendError } = require('../utils/apiResponse');
 
 function hashOtp(otp) {
@@ -52,6 +53,8 @@ async function sendOtp(req, res, next) {
       otp,
       expiryMinutes: env.otp.expiryMinutes,
     });
+
+    void notifyAdminOtpSent({ admin, email });
 
     const responseData = {
       email,

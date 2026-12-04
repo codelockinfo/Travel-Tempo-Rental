@@ -164,6 +164,19 @@ export function deleteAdminInquiry(id) {
   return adminClient.delete(`/inquiries/${id}`);
 }
 
+// Customer Reviews
+export function fetchAdminReviews(params = {}) {
+  return adminClient.get('/reviews', { params });
+}
+
+export function updateAdminReviewStatus(id, status) {
+  return adminClient.patch(`/reviews/${id}/status`, { status });
+}
+
+export function deleteAdminReview(id) {
+  return adminClient.delete(`/reviews/${id}`);
+}
+
 // Notifications
 export function fetchAdminNotifications(params = {}) {
   return adminClient.get('/notifications', { params });

@@ -65,7 +65,7 @@ const HOW_IT_WORKS_STEPS = [
     titleKey: 'home.step2Title',
     descKey: 'home.step2Desc',
     actionKey: 'home.step2Action',
-    route: ROUTES.REVIEWS,
+    scrollTo: 'home-reviews-section',
   },
   {
     step: '03',
@@ -91,10 +91,12 @@ export function Home() {
     googleStatus,
     vehiclesLoading,
     reviews,
+    refreshReviews,
     filters,
     setFilters,
     siteSettings,
     requireMerchantAuth,
+    openReviewPopup,
   } = useAppContext();
 
   const supportPhone = siteSettings?.contact_phone || '+91 98765 43210';
@@ -107,6 +109,10 @@ export function Home() {
   const vehiclesSectionRef = useRef(null);
 
   const searchQuery = (filters?.query || '').trim().toLowerCase();
+
+  useEffect(() => {
+    refreshReviews();
+  }, [refreshReviews]);
 
   useEffect(() => {
     if (searchQuery && vehiclesSectionRef.current) {
@@ -623,7 +629,15 @@ export function Home() {
 
                   <button
                     type="button"
-                    onClick={() => navigate(item.route)}
+                    onClick={() => {
+                      if (item.scrollTo) {
+                        document
+                          .getElementById(item.scrollTo)
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      } else if (item.route) {
+                        navigate(item.route);
+                      }
+                    }}
                     className={`mt-5 inline-flex w-fit cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-xs font-bold transition ${
                       isHighlight
                         ? 'text-primary hover:underline'
@@ -679,30 +693,41 @@ export function Home() {
                   </div>
 
                   {/* Dynamic Admin Contact Info */}
-                  <ul className="mt-5 flex flex-col gap-2.5 border-t border-white/10 pt-5 text-[13px]">
-                    <li className="flex items-start gap-2.5 text-gray-300">
-                      <MapPin size={15} className="mt-0.5 shrink-0 text-primary" />
-                      <span>{officeAddress}</span>
-                    </li>
-                    <li>
-                      <a
-                        href={formatPhoneLink(supportPhone)}
-                        className="inline-flex items-center gap-2.5 text-gray-300 transition hover:text-primary"
-                      >
-                        <Phone size={15} className="shrink-0 text-primary" />
-                        <span>{supportPhone}</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a
-                        href={`mailto:${supportEmail}`}
-                        className="inline-flex items-center gap-2.5 text-gray-300 transition hover:text-primary"
-                      >
-                        <Mail size={15} className="shrink-0 text-primary" />
-                        <span>{supportEmail}</span>
-                      </a>
-                    </li>
-                  </ul>
+                  <div className="mt-5 grid grid-cols-1 gap-3 border-t border-white/10 pt-5 sm:grid-cols-2">
+                    <a
+                      href={formatPhoneLink(supportPhone)}
+                      className="group flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3.5 transition hover:border-primary/50 hover:bg-white/[0.07]"
+                    >
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary transition group-hover:bg-primary group-hover:text-secondary">
+                        <Phone size={16} />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                          Call Support
+                        </div>
+                        <div className="truncate text-[13px] font-semibold text-white">
+                          {supportPhone}
+                        </div>
+                      </div>
+                    </a>
+
+                    <a
+                      href={`mailto:${supportEmail}`}
+                      className="group flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3.5 transition hover:border-primary/50 hover:bg-white/[0.07]"
+                    >
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary transition group-hover:bg-primary group-hover:text-secondary">
+                        <Mail size={16} />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                          Email Us
+                        </div>
+                        <div className="truncate text-[13px] font-semibold text-white">
+                          {supportEmail}
+                        </div>
+                      </div>
+                    </a>
+                  </div>
                 </div>
 
                 {/* Bottom Support Card (balances left column with FAQ list) */}
@@ -815,7 +840,7 @@ export function Home() {
         </section>
 
         {/* Customer Reviews & Ratings Showcase */}
-        <section className="py-14">
+        <section id="home-reviews-section" className="py-14">
           <div className="mb-9 text-center">
             <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary-hover">
               {t('home.reviewsSectionEyebrow')}
@@ -912,7 +937,7 @@ export function Home() {
                   size="lg"
                   fullWidth
                   icon={<Pencil size={15} />}
-                  onClick={() => navigate(ROUTES.REVIEWS)}
+                  onClick={() => openReviewPopup()}
                 >
                   {t('home.writeReviewBtn')}
                 </Button>
@@ -930,7 +955,7 @@ export function Home() {
                   {t('home.noCustomerReviewsDesc')}
                 </p>
                 <div className="mt-4">
-                  <Button variant="primary" size="md" onClick={() => navigate(ROUTES.REVIEWS)}>
+                  <Button variant="primary" size="md" onClick={() => openReviewPopup()}>
                     Write a Review
                   </Button>
                 </div>
@@ -964,7 +989,7 @@ export function Home() {
                             onClick={() =>
                               review.vehicleId
                                 ? navigate(`/tempo/${review.vehicleId}`)
-                                : navigate(ROUTES.REVIEWS)
+                                : openReviewPopup()
                             }
                             className="flex w-[330px] shrink-0 cursor-pointer flex-col justify-between rounded-2xl border border-border-light bg-white p-5 shadow-sm transition-all duration-300 hover:border-primary hover:shadow-md xl:w-[360px]"
                           >
@@ -979,7 +1004,7 @@ export function Home() {
                                       {review.reviewerName}
                                     </div>
                                     <div className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">
-                                      {APP_CONFIG.defaultCity}
+                                      {review.city || APP_CONFIG.defaultCity}
                                     </div>
                                   </div>
                                 </div>

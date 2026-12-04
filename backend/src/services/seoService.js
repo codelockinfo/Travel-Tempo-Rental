@@ -7,7 +7,6 @@ const PUBLIC_STATIC_ROUTES = [
   { path: '/', changefreq: 'daily', priority: '1.0' },
   { path: '/nearby', changefreq: 'daily', priority: '0.9' },
   { path: '/search', changefreq: 'daily', priority: '0.9' },
-  { path: '/reviews', changefreq: 'weekly', priority: '0.7' },
   { path: '/about', changefreq: 'monthly', priority: '0.6' },
   { path: '/contact', changefreq: 'monthly', priority: '0.6' },
   { path: '/privacy-policy', changefreq: 'yearly', priority: '0.3' },
@@ -216,7 +215,7 @@ async function buildSeoMetadata({ pathname = '/', origin = env.clientUrl } = {})
   }
 
   // Dynamic Tempo Detail route (/tempo/:id)
-  const tempoMatch = cleanPath.match(/^\/tempo\/(\d+)(?:\/review)?$/);
+  const tempoMatch = cleanPath.match(/^\/tempo\/(\d+)$/);
   if (tempoMatch) {
     const tempoId = Number(tempoMatch[1]);
     const vehicle = await getPublicVehicleById(tempoId);
@@ -224,11 +223,8 @@ async function buildSeoMetadata({ pathname = '/', origin = env.clientUrl } = {})
       const locationText = [vehicle.area, vehicle.city].filter(Boolean).join(', ');
       const photos = parseVehiclePhotos(vehicle.vehicle_photos);
       const vehicleImage = photos[0] ? resolveAssetUrl(cleanOrigin, photos[0]) : defaultImage;
-      const isReviewSubroute = cleanPath.endsWith('/review');
 
-      const title = isReviewSubroute
-        ? `Reviews for ${vehicle.vehicle_name} – ${vehicle.owner_name} | ${siteName}`
-        : `${vehicle.vehicle_name}${vehicle.vehicle_capacity ? ` (${vehicle.vehicle_capacity})` : ''}${locationText ? ` in ${locationText}` : ''} | ${vehicle.owner_name} – ${siteName}`;
+      const title = `${vehicle.vehicle_name}${vehicle.vehicle_capacity ? ` (${vehicle.vehicle_capacity})` : ''}${locationText ? ` in ${locationText}` : ''} | ${vehicle.owner_name} – ${siteName}`;
 
       const description = vehicle.description
         ? `${vehicle.description} Book directly with ${vehicle.owner_name}${locationText ? ` in ${locationText}` : ''}.`
@@ -272,10 +268,6 @@ async function buildSeoMetadata({ pathname = '/', origin = env.clientUrl } = {})
     },
     '/search': {
       title: siteName ? `Search & Filter Tempos | ${siteName}` : defaultTitle,
-      description: defaultDescription,
-    },
-    '/reviews': {
-      title: siteName ? `Customer Reviews | ${siteName}` : defaultTitle,
       description: defaultDescription,
     },
     '/about': {
