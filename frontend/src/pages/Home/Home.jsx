@@ -470,9 +470,11 @@ export function Home() {
                         className="text-gray-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
                       />
                     </div>
-                    <div className="text-[15px] font-bold text-white">{item.area}</div>
+                    <div className="text-[15px] font-bold text-white">
+                      {t(`areas.${item.area}.name`, { defaultValue: item.area })}
+                    </div>
                     <p className="mt-0.5 line-clamp-1 text-[11.5px] text-gray-400">
-                      {item.subtitle}
+                      {t(`areas.${item.area}.subtitle`, { defaultValue: item.subtitle })}
                     </p>
                     <div className="mt-2.5 text-[11px] font-semibold text-primary">
                       {count > 0

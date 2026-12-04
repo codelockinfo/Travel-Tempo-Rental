@@ -1,7 +1,8 @@
 {
   "common": {
-    "appName": "Happy Traveller",
+    "appName": "हैप्पी ट्रैवलर",
     "tagline": "आपके पास टेम्पो किराए पर",
+    "km": "किमी",
     "callNow": "कॉल करें",
     "call": "कॉल",
     "maps": "मैप्स",
@@ -9,6 +10,7 @@
     "viewAll": "सभी देखें",
     "viewAllTempos": "सभी टेम्पो देखें",
     "viewDetails": "विवरण देखें",
+    "details": "विवरण",
     "exploreAll": "सभी देखें",
     "save": "सेव करें",
     "cancel": "रद्द करें",
@@ -135,10 +137,12 @@
     "directOwnerPricing": "मालिक से सीधा किराया",
     "contactSupport": "सपोर्ट से संपर्क करें",
     "appSectionBadge": "मोबाइल ऐप अनुभव",
-    "appSectionTitle": "Happy Traveller ऐप पर तेज़ी से टेम्पो बुक करें",
+    "appSectionTitle": "हैप्पी ट्रैवलर ऐप पर तेज़ी से टेम्पो बुक करें",
     "appSectionDesc": "{{city}} में 1-टैप कॉलिंग के साथ आस-पास के मिनी टेम्पो, टाटा एस और ट्रैवलर खोजें।",
-    "appGetItOn": "यहाँ से डाउनलोड करें",
-    "appGooglePlay": "Google Play",
+    "appGetItOn": "यहाँ से पाएं",
+    "appGooglePlay": "गूगल प्ले",
+    "appDownloadOn": "डाउनलोड करें",
+    "appAppStore": "ऐप स्टोर",
     "heroSlides": {
       "s1Title": "टेम्पो चाहिए? आस-पास से खोजें!",
       "s1Subtitle": "मालिक से सीधा संपर्क, जीरो ब्रोकरेज",
@@ -383,5 +387,25 @@
     "partnerPrefix": "पार्टनर:",
     "manage": "प्रबंधित करें →",
     "copyright": "© {{year}} {{brand}}. सर्वाधिकार सुरक्षित।"
+  },
+  "vehicleTypes": {
+    "mini tempo": "मिनी टेम्पो",
+    "tata ace": "टाटा एस",
+    "pickup": "पिकअप",
+    "12 ft": "12 फीट",
+    "14 ft": "14 फीट",
+    "17 ft": "17 फीट",
+    "tempo traveller": "टेम्पो ट्रैवलर",
+    "goods tempo": "सामान टेम्पो",
+    "bus": "बस",
+    "other": "अन्य"
+  },
+  "areas": {
+    "Adajan": { "name": "अडाजण", "subtitle": "कैनाल रोड, पाल और एल.पी. सवाणी" },
+    "Udhna": { "name": "उधना", "subtitle": "उधना दरवाजा और इंडस्ट्रियल ज़ोन" },
+    "Varachha": { "name": "वराछा", "subtitle": "हीराबाग, कापोद्रा और मिनी बाज़ार" },
+    "Katargam": { "name": "कतारगाम", "subtitle": "गजेरा सर्कल और सिंघणपोर" },
+    "Vesu": { "name": "वेसु", "subtitle": "वीआईपी रोड, अलथाण और यूनिवर्सिटी" },
+    "Piplod": { "name": "पीपलोद", "subtitle": "डुमस रोड और गौरव पथ" }
   }
 }

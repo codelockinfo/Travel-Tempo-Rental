@@ -18,6 +18,7 @@ import { APP_CONFIG } from '../../constants/appConfig';
 import { SURAT_AREAS } from '../../constants/mockData';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
+import { translateVehicleType } from '../../i18n/i18n';
 import { formatPhoneLink } from '../../utils/formatters';
 
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
@@ -203,7 +204,7 @@ export function Footer() {
                       onClick={() => handleCategoryClick(category)}
                       className="cursor-pointer border-0 bg-transparent p-0 text-left text-gray-400 transition hover:text-primary"
                     >
-                      {category}
+                      {translateVehicleType(t, category)}
                     </button>
                   </li>
                 ))

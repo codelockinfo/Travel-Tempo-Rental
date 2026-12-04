@@ -2,6 +2,7 @@
   "common": {
     "appName": "Happy Traveller",
     "tagline": "Tempo Rental Near You",
+    "km": "km",
     "callNow": "Call Now",
     "call": "Call",
     "maps": "Maps",
@@ -9,6 +10,7 @@
     "viewAll": "View All",
     "viewAllTempos": "View All Tempos",
     "viewDetails": "View Details",
+    "details": "Details",
     "exploreAll": "Explore All",
     "save": "Save",
     "cancel": "Cancel",
@@ -139,6 +141,8 @@
     "appSectionDesc": "Find nearby Mini Tempos, Tata Ace & Travellers in {{city}} with 1-tap owner calling.",
     "appGetItOn": "GET IT ON",
     "appGooglePlay": "Google Play",
+    "appDownloadOn": "Download on the",
+    "appAppStore": "App Store",
     "heroSlides": {
       "s1Title": "Need a Tempo? Find Nearby!",
       "s1Subtitle": "Direct owner contact, zero brokerage",
@@ -383,5 +387,25 @@
     "partnerPrefix": "Partner:",
     "manage": "Manage →",
     "copyright": "© {{year}} {{brand}}. All rights reserved."
+  },
+  "vehicleTypes": {
+    "mini tempo": "Mini Tempo",
+    "tata ace": "Tata Ace",
+    "pickup": "Pickup",
+    "12 ft": "12 Ft",
+    "14 ft": "14 Ft",
+    "17 ft": "17 Ft",
+    "tempo traveller": "Tempo Traveller",
+    "goods tempo": "Goods Tempo",
+    "bus": "Bus",
+    "other": "Other"
+  },
+  "areas": {
+    "Adajan": { "name": "Adajan", "subtitle": "Canal Road, Pal & LP Savani" },
+    "Udhna": { "name": "Udhna", "subtitle": "Udhna Darwaja & Industrial Zone" },
+    "Varachha": { "name": "Varachha", "subtitle": "Hirabaug, Kapodra & Mini Bazar" },
+    "Katargam": { "name": "Katargam", "subtitle": "Gajera Circle & Singanpor" },
+    "Vesu": { "name": "Vesu", "subtitle": "VIP Road, Althan & University" },
+    "Piplod": { "name": "Piplod", "subtitle": "Dumas Road & Gaurav Path" }
   }
 }

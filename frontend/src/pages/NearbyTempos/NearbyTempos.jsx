@@ -15,6 +15,7 @@ import { VehicleCategoryCard } from '../../components/vehicle/VehicleCategoryCar
 import { VehicleListItem } from '../../components/vehicle/VehicleListItem';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
+import { translateVehicleType } from '../../i18n/i18n';
 
 export function NearbyTempos() {
   const { t } = useTranslation();
@@ -111,7 +112,7 @@ export function NearbyTempos() {
         {quickCategories.map((cat) => (
           <VehicleCategoryCard
             key={cat}
-            label={cat === 'All' ? t('nearby.allCategories') : cat}
+            label={cat === 'All' ? t('nearby.allCategories') : translateVehicleType(t, cat)}
             active={selectedCategory === cat}
             onClick={() => setSelectedCategory(cat)}
           />

@@ -33,4 +33,10 @@ if (!localStorage.getItem(LANGUAGE_STORAGE_KEY)) {
   i18n.changeLanguage('en');
 }
 
+export function translateVehicleType(t, name) {
+  if (!name) return '';
+  const key = String(name).trim().toLowerCase();
+  return t(`vehicleTypes.${key}`, { defaultValue: name });
+}
+
 export default i18n;
