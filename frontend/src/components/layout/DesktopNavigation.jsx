@@ -95,7 +95,7 @@ export function DesktopNavigation() {
               </div>
               <div>
                 <div className="text-base font-bold leading-tight text-secondary">
-                  {brandName}
+                  {siteSettings?.site_name ? brandName : t('common.appName')}
                 </div>
                 <div className="text-[11px] text-muted">{t('common.tagline')}</div>
               </div>

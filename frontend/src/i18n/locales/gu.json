@@ -1,7 +1,8 @@
 {
   "common": {
-    "appName": "Happy Traveller",
+    "appName": "હેપ્પી ટ્રાવેલર",
     "tagline": "તમારી આજુબાજુ ટેમ્પો ભાડે",
+    "km": "કિમી",
     "callNow": "ફોન લગાડો",
     "call": "ફોન કરો",
     "maps": "નકશો",
@@ -9,6 +10,7 @@
     "viewAll": "બધાય જુઓ",
     "viewAllTempos": "બધાય ટેમ્પો જુઓ",
     "viewDetails": "પૂરી વિગત જુઓ",
+    "details": "વિગત",
     "exploreAll": "બધાય જુઓ",
     "save": "સાચવો",
     "cancel": "રદ કરો",
@@ -135,10 +137,12 @@
     "directOwnerPricing": "માલિક હારે સીધો ભાવ",
     "contactSupport": "મદદ માટે સંપર્ક કરો",
     "appSectionBadge": "મોબાઈલ એપનો અનુભવ",
-    "appSectionTitle": "Happy Traveller એપ પર ઝટપટ ટેમ્પો ગોતો",
+    "appSectionTitle": "હેપ્પી ટ્રાવેલર એપ પર ઝટપટ ટેમ્પો ગોતો",
     "appSectionDesc": "{{city}} માં આજુબાજુના મિની ટેમ્પો, ટાટા એસ ને ટ્રાવેલર માટે 1-ટેપમાં સીધો ફોન લગાડો.",
     "appGetItOn": "અહીંથી મેળવો",
-    "appGooglePlay": "Google Play",
+    "appGooglePlay": "ગૂગલ પ્લે",
+    "appDownloadOn": "ડાઉનલોડ કરો",
+    "appAppStore": "એપ સ્ટોર",
     "heroSlides": {
       "s1Title": "ટેમ્પો જોઈએ છે? આજુબાજુથી ગોતો!",
       "s1Subtitle": "માલિક હારે સીધી વાત, દલાલી બિલકુલ નહીં",
@@ -383,5 +387,25 @@
     "partnerPrefix": "પાર્ટનર:",
     "manage": "સંભાળો →",
     "copyright": "© {{year}} {{brand}}. બધાય હકો અનામત."
+  },
+  "vehicleTypes": {
+    "mini tempo": "મિની ટેમ્પો",
+    "tata ace": "ટાટા એસ",
+    "pickup": "પિકઅપ",
+    "12 ft": "12 ફૂટ",
+    "14 ft": "14 ફૂટ",
+    "17 ft": "17 ફૂટ",
+    "tempo traveller": "ટેમ્પો ટ્રાવેલર",
+    "goods tempo": "સામાનનો ટેમ્પો",
+    "bus": "બસ",
+    "other": "અન્ય"
+  },
+  "areas": {
+    "Adajan": { "name": "અડાજણ", "subtitle": "કેનાલ રોડ, પાલ ને એલ.પી. સવાણી" },
+    "Udhna": { "name": "ઉધના", "subtitle": "ઉધના દરવાજા ને ઇન્ડસ્ટ્રિયલ ઝોન" },
+    "Varachha": { "name": "વરાછા", "subtitle": "હીરાબાગ, કાપોદ્રા ને મિની બજાર" },
+    "Katargam": { "name": "કતારગામ", "subtitle": "ગજેરા સર્કલ ને સિંગણપોર" },
+    "Vesu": { "name": "વેસુ", "subtitle": "વીઆઈપી રોડ, અલથાણ ને યુનિવર્સિટી" },
+    "Piplod": { "name": "પીપલોદ", "subtitle": "ડુમસ રોડ ને ગૌરવ પથ" }
   }
 }

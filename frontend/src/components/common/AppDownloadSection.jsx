@@ -22,7 +22,7 @@ const MINI_CATEGORIES = [
   { label: 'Traveller', image: VEHICLE_IMAGES.traveller },
 ];
 
-function GooglePlayButton({ onClick }) {
+function GooglePlayButton({ onClick, subtitle, title }) {
   return (
     <button
       type="button"
@@ -51,15 +51,15 @@ function GooglePlayButton({ onClick }) {
       </span>
       <div>
         <div className="text-[10px] font-bold uppercase tracking-wider text-secondary/75">
-          Get it on
+          {subtitle}
         </div>
-        <div className="text-[15px] font-bold leading-tight text-secondary">Google Play</div>
+        <div className="text-[15px] font-bold leading-tight text-secondary">{title}</div>
       </div>
     </button>
   );
 }
 
-function AppStoreButton({ onClick }) {
+function AppStoreButton({ onClick, subtitle, title }) {
   return (
     <button
       type="button"
@@ -73,9 +73,9 @@ function AppStoreButton({ onClick }) {
       </span>
       <div>
         <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-300">
-          Download on the
+          {subtitle}
         </div>
-        <div className="text-[15px] font-bold leading-tight text-white">App Store</div>
+        <div className="text-[15px] font-bold leading-tight text-white">{title}</div>
       </div>
     </button>
   );
@@ -138,8 +138,16 @@ export function AppDownloadSection({ city = APP_CONFIG.defaultCity }) {
 
           {/* Highlighted App Store & Play Store Buttons */}
           <div className="mt-7 flex flex-wrap items-center gap-3.5">
-            <GooglePlayButton onClick={() => handleStoreClick('Android (Google Play)')} />
-            <AppStoreButton onClick={() => handleStoreClick('iOS (App Store)')} />
+            <GooglePlayButton
+              subtitle={t('home.appGetItOn')}
+              title={t('home.appGooglePlay')}
+              onClick={() => handleStoreClick('Android (Google Play)')}
+            />
+            <AppStoreButton
+              subtitle={t('home.appDownloadOn')}
+              title={t('home.appAppStore')}
+              onClick={() => handleStoreClick('iOS (App Store)')}
+            />
           </div>
 
           {storeNotice && (

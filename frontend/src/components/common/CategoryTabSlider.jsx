@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { translateVehicleType } from '../../i18n/i18n';
 
 const AUTO_SCROLL_SPEED_PX_PER_SEC = 32;
 
@@ -13,6 +15,7 @@ export function CategoryTabSlider({
   onSelect,
   className = 'mb-5',
 }) {
+  const { t } = useTranslation();
   const trackRef = useRef(null);
   const firstSetRef = useRef(null);
   const isPausedRef = useRef(false);
@@ -160,7 +163,7 @@ export function CategoryTabSlider({
         onClick={() => handleTabClick(cat)}
         className={pillClasses(activeTab === cat)}
       >
-        {cat}
+        {translateVehicleType(t, cat)}
       </button>
     ));
 
