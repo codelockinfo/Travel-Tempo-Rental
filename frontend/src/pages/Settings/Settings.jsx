@@ -120,7 +120,7 @@ export function Settings() {
         >
           <span className="flex items-center gap-3">
             <BookOpen size={18} />
-            <span>Blogs &amp; Moving Guides</span>
+            <span>{t('blogs.pageTitle')}</span>
           </span>
           <ChevronRight size={16} className="text-muted" />
         </button>

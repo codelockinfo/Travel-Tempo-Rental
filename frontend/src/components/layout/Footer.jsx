@@ -175,7 +175,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to={ROUTES.BLOGS} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
-                  Blogs &amp; Guides
+                  {t('blogs.navLabel')}
                 </Link>
               </li>
               <li>
