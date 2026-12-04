@@ -150,3 +150,29 @@ export function fetchAdminSettings() {
 export function updateAdminSettings(payload) {
   return adminClient.put('/settings', payload);
 }
+
+// Inquiries
+export function fetchAdminInquiries(params = {}) {
+  return adminClient.get('/inquiries', { params });
+}
+
+export function updateAdminInquiryStatus(id, status) {
+  return adminClient.patch(`/inquiries/${id}/status`, { status });
+}
+
+export function deleteAdminInquiry(id) {
+  return adminClient.delete(`/inquiries/${id}`);
+}
+
+// Notifications
+export function fetchAdminNotifications(params = {}) {
+  return adminClient.get('/notifications', { params });
+}
+
+export function markAdminNotificationRead(id) {
+  return adminClient.patch(`/notifications/${id}/read`);
+}
+
+export function markAllAdminNotificationsRead() {
+  return adminClient.patch('/notifications/read-all');
+}

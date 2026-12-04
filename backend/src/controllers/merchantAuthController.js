@@ -6,6 +6,7 @@ const {
   findExistingMerchant,
   findMerchantByMobileOrEmail,
 } = require('../models/merchantAuthModel');
+const { createAdminNotification } = require('../models/adminNotificationModel');
 const { sendError, sendSuccess } = require('../utils/apiResponse');
 
 function signMerchantToken(merchant) {
@@ -60,6 +61,18 @@ async function registerMerchant(req, res, next) {
       city: city.trim() || 'Surat',
       area: area.trim() || null,
     });
+
+    try {
+      await createAdminNotification({
+        type: 'merchant_joined',
+        title: 'New Merchant Joined',
+        message: `${cleanName} (${cleanMobile}) registered as a merchant.`,
+        reference_id: merchant.id,
+        link: `/admin/merchants/${merchant.id}`,
+      });
+    } catch {
+      // Do not block merchant registration if notification insert fails
+    }
 
     const token = signMerchantToken(merchant);
     return sendSuccess(res, {

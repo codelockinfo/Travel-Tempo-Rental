@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Calendar,
-  Star,
+  MessageSquare,
   Tags,
   Truck,
   Users,
@@ -248,7 +248,7 @@ export function AdminDashboard() {
     merchants: { total: 0, active: 0, blocked: 0 },
     tempos: { total: 0, active: 0, inactive: 0 },
     vehicleTypes: { total: 0, active: 0, inactive: 0 },
-    reviews: { total: 0, avgRating: null },
+    inquiries: { total: 0, newCount: 0, resolvedCount: 0 },
     charts: { activityTrend: [], categoryBreakdown: [] },
     recentMerchants: [],
     recentTempos: [],
@@ -354,17 +354,15 @@ export function AdminDashboard() {
 
               <div className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-xs">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
-                  <Star className="h-5 w-5" />
+                  <MessageSquare className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-normal text-gray-500">Customer Reviews</p>
+                  <p className="text-xs font-normal text-gray-500">Inquiries</p>
                   <p className="mt-0.5 text-2xl font-semibold text-[#111111]">
-                    {stats.reviews?.total || 0}
+                    {stats.inquiries?.total || 0}
                   </p>
                   <p className="mt-0.5 text-[11px] font-normal text-gray-500">
-                    {stats.reviews?.avgRating
-                      ? `${stats.reviews.avgRating} ★ Avg Rating`
-                      : 'No ratings yet'}
+                    {stats.inquiries?.newCount || 0} New · {stats.inquiries?.resolvedCount || 0} Resolved
                   </p>
                 </div>
               </div>

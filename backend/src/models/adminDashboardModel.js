@@ -51,11 +51,12 @@ async function getDashboardSummary(range = 'all') {
      WHERE ${buildDateFilter('created_at', safeRange)}`
   );
 
-  const [[reviewStats]] = await pool.query(
+  const [[inquiryStats]] = await pool.query(
     `SELECT
        COUNT(*) AS total,
-       ROUND(AVG(rating), 1) AS avg_rating
-     FROM reviews
+       COALESCE(SUM(status = 'new'), 0) AS new_count,
+       COALESCE(SUM(status = 'resolved'), 0) AS resolved_count
+     FROM inquiries
      WHERE ${buildDateFilter('created_at', safeRange)}`
   );
 
@@ -220,11 +221,10 @@ async function getDashboardSummary(range = 'all') {
       active: Number(vehicleTypeStats?.active || 0),
       inactive: Number(vehicleTypeStats?.inactive || 0),
     },
-    reviews: {
-      total: Number(reviewStats?.total || 0),
-      avgRating: reviewStats?.avg_rating !== null && reviewStats?.avg_rating !== undefined
-        ? Number(reviewStats.avg_rating)
-        : null,
+    inquiries: {
+      total: Number(inquiryStats?.total || 0),
+      newCount: Number(inquiryStats?.new_count || 0),
+      resolvedCount: Number(inquiryStats?.resolved_count || 0),
     },
     charts: {
       activityTrend,

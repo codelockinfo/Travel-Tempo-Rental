@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   ArrowUp,
   CheckCircle2,
-  Clock,
   Facebook,
   Instagram,
   Linkedin,
@@ -24,10 +23,6 @@ import { useAppContext } from '../../context/AppContext';
 import { formatPhoneLink } from '../../utils/formatters';
 import { Button } from '../common/Button';
 
-const SUPPORT_PHONE = '+91 98765 43210';
-const SUPPORT_EMAIL = 'support@happytraveller.in';
-const OFFICE_ADDRESS = 'Adajan, Surat, Gujarat 395009';
-
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
 
 function resolveAssetUrl(val) {
@@ -44,9 +39,9 @@ export function Footer() {
 
   const brandName = siteSettings?.site_name || APP_CONFIG.appName;
   const logoUrl = resolveAssetUrl(siteSettings?.site_logo);
-  const supportPhone = siteSettings?.contact_phone || SUPPORT_PHONE;
-  const supportEmail = siteSettings?.contact_email || SUPPORT_EMAIL;
-  const officeAddress = siteSettings?.office_address || OFFICE_ADDRESS;
+  const supportPhone = siteSettings?.contact_phone?.trim() || '';
+  const supportEmail = siteSettings?.contact_email?.trim() || '';
+  const officeAddress = siteSettings?.office_address?.trim() || '';
   const socialLinks = [
     { key: 'facebook_url', label: 'Facebook', url: siteSettings?.facebook_url, icon: Facebook },
     { key: 'twitter_url', label: 'Twitter (X)', url: siteSettings?.twitter_url, icon: Twitter },
@@ -298,32 +293,34 @@ export function Footer() {
               Support &amp; Office
             </h4>
             <ul className="flex flex-col gap-3 text-[13px]">
-              <li className="flex items-start gap-2.5 text-gray-400">
-                <MapPin size={15} className="mt-0.5 shrink-0 text-primary" />
-                <span>{officeAddress}</span>
-              </li>
-              <li>
-                <a
-                  href={formatPhoneLink(supportPhone)}
-                  className="inline-flex items-center gap-2.5 text-gray-300 transition hover:text-primary"
-                >
-                  <Phone size={15} className="shrink-0 text-primary" />
-                  <span>{supportPhone}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`mailto:${supportEmail}`}
-                  className="inline-flex items-center gap-2.5 text-gray-300 transition hover:text-primary"
-                >
-                  <Mail size={15} className="shrink-0 text-primary" />
-                  <span>{supportEmail}</span>
-                </a>
-              </li>
-              <li className="flex items-center gap-2.5 text-gray-400">
-                <Clock size={15} className="shrink-0 text-primary" />
-                <span>Daily: 6:00 AM – 11:00 PM</span>
-              </li>
+              {officeAddress && (
+                <li className="flex items-start gap-2.5 text-gray-400">
+                  <MapPin size={15} className="mt-0.5 shrink-0 text-primary" />
+                  <span>{officeAddress}</span>
+                </li>
+              )}
+              {supportPhone && (
+                <li>
+                  <a
+                    href={formatPhoneLink(supportPhone)}
+                    className="inline-flex items-center gap-2.5 text-gray-300 transition hover:text-primary"
+                  >
+                    <Phone size={15} className="shrink-0 text-primary" />
+                    <span>{supportPhone}</span>
+                  </a>
+                </li>
+              )}
+              {supportEmail && (
+                <li>
+                  <a
+                    href={`mailto:${supportEmail}`}
+                    className="inline-flex items-center gap-2.5 text-gray-300 transition hover:text-primary"
+                  >
+                    <Mail size={15} className="shrink-0 text-primary" />
+                    <span>{supportEmail}</span>
+                  </a>
+                </li>
+              )}
             </ul>
 
             <div className="mt-4 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5">
