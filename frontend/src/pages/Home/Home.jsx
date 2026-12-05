@@ -36,6 +36,7 @@ import { getFaqItems } from '../../constants/mockData';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 import { localizeDynamicText, translateReviewComment, translateVehicleDesc, translateVehicleType } from '../../i18n/i18n';
+import { filterGoogleBusinesses } from '../../utils/businessFilter';
 import { formatPhoneLink } from '../../utils/formatters';
 
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
@@ -141,13 +142,13 @@ export function Home() {
     featuredCategory === 'All'
       ? homeVehicles
       : homeVehicles.filter((v) => v.vehicleType === featuredCategory);
-  const filteredGoogleBusinesses = searchQuery
-    ? googleBusinesses.filter(
-        (b) =>
-          (b.businessName || '').toLowerCase().includes(searchQuery) ||
-          (b.address || '').toLowerCase().includes(searchQuery)
-      )
-    : googleBusinesses;
+  const filteredGoogleBusinesses = filterGoogleBusinesses(googleBusinesses, {
+    query: searchQuery,
+  });
+  const sliderGoogleBusinesses = filterGoogleBusinesses(googleBusinesses, {
+    query: searchQuery,
+    category: featuredCategory,
+  });
   const featuredTabs = ['All', ...dbVehicleTypes.map((vt) => vt.name).filter(Boolean)];
 
   const totalReviews = reviews.length;
@@ -205,21 +206,12 @@ export function Home() {
                     <VehicleCard key={vehicle.id} vehicle={vehicle} />
                   ))}
 
-                {googleBusinesses.length > 0 && (
-                  <div className="mt-2 flex flex-col gap-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-secondary">
-                        {t('home.otherNearbyBusinesses', { count: googleBusinesses.length })}
-                      </span>
-                      <span className="text-[10px] text-muted">{t('home.sourceGooglePlaces')}</span>
-                    </div>
-                    {googleBusinesses.slice(0, 6).map((biz) => (
-                      <GoogleBusinessCard key={biz.id} business={biz} />
-                    ))}
-                  </div>
-                )}
+                {filteredGoogleBusinesses.length > 0 &&
+                  (searchQuery ? filteredGoogleBusinesses : filteredGoogleBusinesses.slice(0, 8)).map(
+                    (biz) => <GoogleBusinessCard key={`google-${biz.id}`} business={biz} />
+                  )}
 
-                {homeVehicles.length === 0 && googleBusinesses.length === 0 && (
+                {homeVehicles.length === 0 && filteredGoogleBusinesses.length === 0 && (
                   <EmptyState
                     title={t('home.noTemposFoundTitle')}
                     description={
@@ -333,7 +325,9 @@ export function Home() {
             <HomeVehiclesSkeleton variant="desktop" />
           ) : (
             <>
-              {(featuredTabs.length > 1 || featuredFiltered.length > 0) && (
+              {(featuredTabs.length > 1 ||
+                featuredFiltered.length > 0 ||
+                sliderGoogleBusinesses.length > 0) && (
                 <HorizontalSlider
                   headerLeft={
                     featuredTabs.length > 1 ? (
@@ -346,8 +340,8 @@ export function Home() {
                       />
                     ) : null
                   }
-                  resetKey={featuredCategory}
-                  itemCount={featuredFiltered.length}
+                  resetKey={`${featuredCategory}-${searchQuery}`}
+                  itemCount={featuredFiltered.length + sliderGoogleBusinesses.length}
                 >
                   {featuredFiltered.map((vehicle) => (
                     <div
@@ -357,26 +351,18 @@ export function Home() {
                       <VehicleCard vehicle={vehicle} />
                     </div>
                   ))}
+                  {sliderGoogleBusinesses.map((biz) => (
+                    <div
+                      key={`google-${biz.id}`}
+                      className="w-[calc((100%-40px)/3)] shrink-0 snap-start xl:w-[calc((100%-60px)/4)]"
+                    >
+                      <GoogleBusinessCard business={biz} />
+                    </div>
+                  ))}
                 </HorizontalSlider>
               )}
 
-              {filteredGoogleBusinesses.length > 0 && (
-                <div className="mt-8">
-                  <div className="mb-3 flex items-center justify-between">
-                    <span className="text-sm font-bold text-secondary">
-                      {t('home.otherNearbyBusinesses', { count: filteredGoogleBusinesses.length })}
-                    </span>
-                    <span className="text-xs text-muted">{t('home.sourceGooglePlaces')}</span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-5 xl:grid-cols-4">
-                    {filteredGoogleBusinesses.slice(0, 6).map((biz) => (
-                      <GoogleBusinessCard key={biz.id} business={biz} />
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {featuredFiltered.length === 0 && filteredGoogleBusinesses.length === 0 && (
+              {featuredFiltered.length === 0 && sliderGoogleBusinesses.length === 0 && (
                 <EmptyState
                   title={t('home.noTemposFoundTitle')}
                   description={
@@ -1026,7 +1012,7 @@ export function Home() {
                           .toUpperCase();
                         const vehicleLabel = review.vehicleName
                           ? translateVehicleType(t, review.vehicleName)
-                          : localizeDynamicText(review.ownerName, lang) || t('common.tempo');
+                          : localizeDynamicText(review.ownerName, lang) || siteName;
                         return (
                           <article
                             key={`${row.keyPrefix}-${review.id}-${idx}`}

@@ -118,6 +118,7 @@ export function AppProvider({ children }) {
     }
   });
   const [reviews, setReviews] = useState([]);
+  const [reviewRefreshTick, setReviewRefreshTick] = useState(0);
   const { i18n } = useTranslation();
   const language = ['en', 'gu', 'hi'].includes(i18n.language) ? i18n.language : 'en';
   const setLanguage = useCallback(
@@ -200,7 +201,7 @@ export function AppProvider({ children }) {
 
   const refreshReviews = useCallback(async () => {
     try {
-      const res = await fetchReviews();
+      const res = await fetchReviews({ scope: 'platform' });
       const rows = res?.data?.reviews || [];
       setReviews(rows.map(normalizeReview));
     } catch {
@@ -421,7 +422,7 @@ export function AppProvider({ children }) {
     photos,
   }) => {
     const res = await createReviewApi({
-      vehicle_id: Number(vehicleId),
+      vehicle_id: vehicleId ? Number(vehicleId) : null,
       reviewer_name: reviewerName || 'Happy Customer',
       reviewer_mobile: reviewerMobile || '',
       reviewer_email: reviewerEmail || '',
@@ -430,6 +431,7 @@ export function AppProvider({ children }) {
       review_text: comment,
       review_images: Array.isArray(photos) ? photos : [],
     });
+    setReviewRefreshTick((prev) => prev + 1);
     await Promise.all([refreshReviews(), refreshLocationTempos(selectedLocation, merchant?.id)]);
     return res?.data?.review;
   };
@@ -496,6 +498,7 @@ export function AppProvider({ children }) {
         refreshSiteSettings,
         myVehicles,
         reviews,
+        reviewRefreshTick,
         refreshReviews,
         language,
         setLanguage,

@@ -31,6 +31,10 @@ function signMerchantToken(merchant) {
   );
 }
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const NAME_REGEX = /^[a-zA-Z\s.'-]+$/;
+const MOBILE_REGEX = /^[6-9]\d{9}$/;
+
 async function registerMerchant(req, res, next) {
   try {
     const {
@@ -43,17 +47,28 @@ async function registerMerchant(req, res, next) {
       area = '',
     } = req.body;
 
-    const cleanName = name.trim();
-    const cleanMobile = mobile_number.trim();
-    const cleanEmail = email.trim() ? email.trim().toLowerCase() : null;
+    const cleanName = String(name || '').trim();
+    const cleanMobile = String(mobile_number || '').replace(/\D/g, '');
+    const cleanEmail = String(email || '').trim() ? String(email).trim().toLowerCase() : null;
+    const cleanAddress = String(address || '').trim();
 
-    if (!cleanName) {
-      return sendError(res, { statusCode: 400, message: 'Name is required' });
+    const nameLetterCount = (cleanName.match(/[a-zA-Z]/g) || []).length;
+    if (!cleanName || !NAME_REGEX.test(cleanName) || nameLetterCount < 2) {
+      return sendError(res, {
+        statusCode: 400,
+        message: 'Name must contain letters only (at least 2 characters)',
+      });
     }
-    if (!cleanMobile || cleanMobile.replace(/\D/g, '').length < 10) {
+    if (!MOBILE_REGEX.test(cleanMobile)) {
       return sendError(res, { statusCode: 400, message: 'Valid 10-digit mobile number is required' });
     }
-    if (!password || password.length < 6) {
+    if (cleanEmail && !EMAIL_REGEX.test(cleanEmail)) {
+      return sendError(res, { statusCode: 400, message: 'Please enter a valid email address' });
+    }
+    if (cleanAddress && cleanAddress.length < 3) {
+      return sendError(res, { statusCode: 400, message: 'Address must be at least 3 characters' });
+    }
+    if (!password || String(password).length < 6) {
       return sendError(res, { statusCode: 400, message: 'Password must be at least 6 characters' });
     }
 
@@ -104,14 +119,38 @@ async function registerMerchant(req, res, next) {
 async function loginMerchant(req, res, next) {
   try {
     const { identifier = '', password = '' } = req.body;
-    if (!identifier.trim() || !password) {
+    const cleanIdentifier = String(identifier || '').trim();
+    if (!cleanIdentifier || !password) {
       return sendError(res, {
         statusCode: 400,
         message: 'Mobile number/email and password are required',
       });
     }
 
-    const merchantRow = await findMerchantByMobileOrEmail(identifier);
+    const isEmail = cleanIdentifier.includes('@');
+    let digitsOnly = cleanIdentifier.replace(/\D/g, '');
+    if (digitsOnly.length === 12 && digitsOnly.startsWith('91')) {
+      digitsOnly = digitsOnly.slice(2);
+    } else if (digitsOnly.length === 11 && digitsOnly.startsWith('0')) {
+      digitsOnly = digitsOnly.slice(1);
+    }
+    const isPhoneAttempt = !isEmail && /^[+\d\s-]+$/.test(cleanIdentifier);
+    if (
+      (isEmail && !EMAIL_REGEX.test(cleanIdentifier)) ||
+      (isPhoneAttempt && !MOBILE_REGEX.test(digitsOnly)) ||
+      (!isEmail && !isPhoneAttempt)
+    ) {
+      return sendError(res, {
+        statusCode: 400,
+        message: 'Please enter a valid 10-digit mobile number or email address',
+      });
+    }
+    if (String(password).length < 6) {
+      return sendError(res, { statusCode: 400, message: 'Password must be at least 6 characters' });
+    }
+
+    const normalizedLookup = isPhoneAttempt ? digitsOnly : cleanIdentifier.toLowerCase();
+    const merchantRow = await findMerchantByMobileOrEmail(normalizedLookup);
     if (!merchantRow || !merchantRow.password_hash) {
       return sendError(res, { statusCode: 401, message: 'Invalid credentials' });
     }

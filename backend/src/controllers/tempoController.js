@@ -84,8 +84,25 @@ async function proxyPlacePhoto(req, res, next) {
   }
 }
 
+async function getGooglePlaceDetails(req, res, next) {
+  try {
+    const { placeId } = req.params;
+    const business = await googlePlacesService.getTempoPlaceDetails(placeId);
+    return sendSuccess(res, {
+      message: 'Google place details fetched',
+      data: { business },
+    });
+  } catch (error) {
+    if (error.code === 'GOOGLE_API_KEY_MISSING') {
+      return sendError(res, { statusCode: 503, message: error.message });
+    }
+    return next(error);
+  }
+}
+
 module.exports = {
   searchTempos,
   getGoogleTempoRentals,
+  getGooglePlaceDetails,
   proxyPlacePhoto,
 };

@@ -193,7 +193,7 @@ function buildLocationSeoSchemas(seoData, siteSettings, origin, canonicalUrl) {
   const seo = seoData?.seo;
   if (!seo) return [];
 
-  const siteName = siteSettings?.site_name || 'Happy Traveller';
+  const siteName = siteSettings?.site_name || 'TempoWala';
   const loc = seoData?.location || {};
   const breadcrumbItems = [
     { '@type': 'ListItem', position: 1, name: 'Home', item: origin },

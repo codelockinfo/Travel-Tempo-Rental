@@ -205,6 +205,22 @@ export function AdminLocations() {
     );
   };
 
+  const handleToggleSeoGoogleFallback = () => {
+    const nextEnabled = !Boolean(footerConfig.enableGoogleFallbackOnSeoPages);
+    const nextFooterConfig = {
+      ...footerConfig,
+      enableGoogleFallbackOnSeoPages: nextEnabled,
+    };
+    setFooterConfig(nextFooterConfig);
+    runAction(
+      'toggle-google-seo',
+      () => saveAdminFooterAndSeoTemplates({ templates, footerSeoConfig: nextFooterConfig }),
+      nextEnabled
+        ? 'Google Places data enabled on Footer / SEO pages (when DB < 5).'
+        : 'Google Places data disabled on Footer / SEO pages.'
+    );
+  };
+
   const toggleKeywordPattern = (field, idx) => {
     const list = Array.isArray(footerConfig[field]) ? [...footerConfig[field]] : [];
     if (!list[idx]) return;
@@ -265,14 +281,45 @@ export function AdminLocations() {
               Manage State → City → Area hierarchy, indexability rules, metadata templates, and footer discovery.
             </p>
           </div>
-          <Button
-            onClick={handleSync}
-            disabled={syncing || loading}
-            className="gap-2"
-          >
-            <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
-            {syncing ? 'Syncing...' : 'Sync Vehicle Links & Sitemap'}
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handleToggleSeoGoogleFallback}
+              disabled={loading || busyKey === 'toggle-google-seo'}
+              aria-pressed={Boolean(footerConfig.enableGoogleFallbackOnSeoPages)}
+              className={`inline-flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs font-extrabold transition ${
+                footerConfig.enableGoogleFallbackOnSeoPages
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+              title="When ON, footer/SEO pages show Google Places fallback when local DB has fewer than 5 vehicles"
+            >
+              <span>Google Data on SEO Pages</span>
+              <span
+                className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${
+                  footerConfig.enableGoogleFallbackOnSeoPages ? 'bg-emerald-600' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`h-4 w-4 rounded-full bg-white shadow-xs transition-transform ${
+                    footerConfig.enableGoogleFallbackOnSeoPages ? 'translate-x-4' : 'translate-x-0'
+                  }`}
+                />
+              </span>
+              <span className="text-[11px] uppercase tracking-wide">
+                {footerConfig.enableGoogleFallbackOnSeoPages ? 'ON' : 'OFF'}
+              </span>
+            </button>
+
+            <Button
+              onClick={handleSync}
+              disabled={syncing || loading}
+              className="gap-2"
+            >
+              <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
+              {syncing ? 'Syncing...' : 'Sync Vehicle Links & Sitemap'}
+            </Button>
+          </div>
         </div>
 
         {/* Main Card */}
@@ -849,6 +896,20 @@ export function AdminLocations() {
                         className="accent-[#111111]"
                       />
                       Automatically Hide Empty / Zero-Listing Links (SEO Safe)
+                    </label>
+                    <label className="flex items-center gap-3 text-xs font-extrabold text-[#111111] md:col-span-2">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(footerConfig.enableGoogleFallbackOnSeoPages)}
+                        onChange={(e) =>
+                          setFooterConfig((p) => ({
+                            ...p,
+                            enableGoogleFallbackOnSeoPages: e.target.checked,
+                          }))
+                        }
+                        className="accent-[#111111]"
+                      />
+                      Show Google Places Fallback Data on Footer / SEO Pages (only when DB has &lt; 5 vehicles)
                     </label>
                     <div>
                       <label className="block text-xs font-bold text-slate-700">

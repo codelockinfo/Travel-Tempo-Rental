@@ -36,7 +36,8 @@ export function normalizeReview(row) {
 
   return {
     id: row.id,
-    vehicleId: Number(row.vehicle_id),
+    vehicleId: row.vehicle_id ? Number(row.vehicle_id) : null,
+    reviewType: row.review_type || (row.vehicle_id ? 'vehicle' : 'platform'),
     reviewerName: row.reviewer_name || 'Happy Customer',
     mobile: row.reviewer_mobile || '',
     email: row.reviewer_email || '',
@@ -51,8 +52,13 @@ export function normalizeReview(row) {
   };
 }
 
-export async function fetchReviews(vehicleId = null) {
-  const params = vehicleId ? { vehicleId } : {};
+export async function fetchReviews(arg = null) {
+  const params =
+    arg && typeof arg === 'object'
+      ? arg
+      : arg
+      ? { vehicleId: arg }
+      : {};
   return apiClient.get('/reviews', { params });
 }
 

@@ -94,13 +94,13 @@ const POLICY_SECTIONS = [
 export function PrivacyPolicy() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { siteSettings } = useAppContext();
+  const { siteSettings, siteName } = useAppContext();
   const supportPhone = siteSettings?.contact_phone?.trim() || '';
   const supportEmail = siteSettings?.contact_email?.trim() || '';
 
   return (
-    <PageContainer title={t('settings.privacyPolicy')}>
-      <Breadcrumb items={[{ label: t('settings.privacyPolicy') }]} />
+    <PageContainer title={t('navigation.privacyPolicy')}>
+      <Breadcrumb items={[{ label: t('navigation.privacyPolicy') }]} />
 
       {/* Header Banner */}
       <section className="mb-5 rounded-3xl border-t-4 border-primary bg-gradient-to-br from-dark-surface to-[#232730] px-5 py-6 text-white shadow-sm lg:px-8 lg:py-8">
@@ -110,11 +110,11 @@ export function PrivacyPolicy() {
               <ShieldCheck size={13} /> {t('legal.trustedNetwork')}
             </span>
             <h1 className="text-2xl font-bold leading-snug text-white lg:text-3xl">
-              {t('settings.privacyPolicy')}
+              {t('navigation.privacyPolicy')}
             </h1>
             <p className="mt-1.5 max-w-[660px] text-xs leading-relaxed text-gray-300 lg:text-sm">
               {t('legal.privacyBannerDesc', {
-                appName: APP_CONFIG.appName,
+                appName: siteName,
                 city: APP_CONFIG.defaultCity,
               })}
             </p>

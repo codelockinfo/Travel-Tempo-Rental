@@ -12,10 +12,10 @@ import { PageContainer } from '../../components/layout/PageContainer';
 import { GoogleBusinessCard } from '../../components/vehicle/GoogleBusinessCard';
 import { VehicleCard } from '../../components/vehicle/VehicleCard';
 import { VehicleCategoryCard } from '../../components/vehicle/VehicleCategoryCard';
-import { VehicleListItem } from '../../components/vehicle/VehicleListItem';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 import { translateVehicleType } from '../../i18n/i18n';
+import { filterGoogleBusinesses } from '../../utils/businessFilter';
 
 export function NearbyTempos() {
   const { t } = useTranslation();
@@ -31,6 +31,7 @@ export function NearbyTempos() {
     vehiclesLoading,
     filters,
     setFilters,
+    resetFilters,
   } = useAppContext();
 
   const [searchText, setSearchText] = useState(filters.query || '');
@@ -55,8 +56,9 @@ export function NearbyTempos() {
     return vehicles.filter((v) => {
       if (v.status !== 'Active') return false;
       if (selectedCategory !== 'All' && v.vehicleType !== selectedCategory) return false;
-      if (filters.area && filters.area.trim()) {
-        const areaQ = filters.area.trim().toLowerCase();
+      const areaFilter = (filters.area || '').trim();
+      if (areaFilter && areaFilter.toLowerCase() !== 'all areas') {
+        const areaQ = areaFilter.toLowerCase();
         const areaMatch =
           (v.area || '').toLowerCase().includes(areaQ) ||
           (v.address || '').toLowerCase().includes(areaQ);
@@ -81,15 +83,16 @@ export function NearbyTempos() {
     });
   }, [vehicles, selectedCategory, searchText, filters.area, filters.minRating]);
 
-  const filteredGoogleBusinesses = useMemo(() => {
-    if (!searchText.trim()) return googleBusinesses;
-    const q = searchText.toLowerCase();
-    return googleBusinesses.filter(
-      (b) =>
-        b.businessName.toLowerCase().includes(q) ||
-        (b.address || '').toLowerCase().includes(q)
-    );
-  }, [googleBusinesses, searchText]);
+  const filteredGoogleBusinesses = useMemo(
+    () =>
+      filterGoogleBusinesses(googleBusinesses, {
+        query: searchText,
+        category: selectedCategory,
+        area: filters.area,
+        minRating: filters.minRating,
+      }),
+    [googleBusinesses, searchText, selectedCategory, filters.area, filters.minRating]
+  );
 
   return (
     <PageContainer title={t('nearby.title')}>
@@ -144,6 +147,7 @@ export function NearbyTempos() {
                 onClick={() => {
                   setSelectedCategory('All');
                   setSearchText('');
+                  resetFilters();
                 }}
               >
                 {t('nearby.clearFilters')}
@@ -153,40 +157,16 @@ export function NearbyTempos() {
         />
       ) : (
         <>
-          {filteredVehicles.length > 0 && (
-            <section className="mb-5">
-              <div className="lg:hidden">
-                <div className="flex flex-col gap-3">
-                  {filteredVehicles.map((vehicle) => (
-                    <VehicleListItem key={vehicle.id} vehicle={vehicle} />
-                  ))}
-                </div>
-              </div>
-
-              <div className="hidden lg:grid lg:grid-cols-3 lg:gap-5">
-                {filteredVehicles.map((vehicle) => (
-                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
-                ))}
-              </div>
-            </section>
-          )}
-
-          {filteredGoogleBusinesses.length > 0 && (
-            <section className="mb-5">
-              <div className="mb-2.5 flex items-center justify-between">
-                <span className="text-xs font-bold text-secondary">
-                  {t('home.otherNearbyBusinesses', { count: filteredGoogleBusinesses.length })}
-                </span>
-                <span className="text-[11px] text-muted">{t('home.sourceGooglePlaces')}</span>
-              </div>
-
-              <div className="flex flex-col gap-3 lg:grid lg:grid-cols-3 lg:gap-5">
-                {filteredGoogleBusinesses.map((biz) => (
-                  <GoogleBusinessCard key={biz.id} business={biz} />
-                ))}
-              </div>
-            </section>
-          )}
+          <section className="mb-5">
+            <div className="flex flex-col gap-3 lg:grid lg:grid-cols-3 lg:gap-5">
+              {filteredVehicles.map((vehicle) => (
+                <VehicleCard key={vehicle.id} vehicle={vehicle} />
+              ))}
+              {filteredGoogleBusinesses.map((biz) => (
+                <GoogleBusinessCard key={`google-${biz.id}`} business={biz} />
+              ))}
+            </div>
+          </section>
 
           <div className="mt-4 lg:hidden">
             <Button

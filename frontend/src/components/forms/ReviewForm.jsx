@@ -33,7 +33,7 @@ export function ReviewForm({ onSubmit, submitting = false }) {
     }
     if (field === 'reviewerMobile') {
       const digits = val.replace(/\D/g, '');
-      if (!digits) return 'Please enter your mobile number.';
+      if (!digits) return '';
       if (!/^[6-9]\d{9}$/.test(digits)) return 'Please enter a valid 10-digit mobile number.';
       return '';
     }
@@ -124,7 +124,6 @@ export function ReviewForm({ onSubmit, submitting = false }) {
         <Input
           id="reviewerMobile"
           label={t('addTempo.mobileNumber')}
-          required
           type="tel"
           inputMode="numeric"
           maxLength={10}

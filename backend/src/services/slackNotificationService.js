@@ -226,12 +226,17 @@ async function notifyNewReview(review) {
   if (!review) return { ok: false, skipped: true };
   const stars = '⭐'.repeat(Math.min(Math.max(Number(review.rating || 5), 1), 5));
 
+  const isPlatform = review.review_type === 'platform' || !review.vehicle_id;
   const text = [
-    '⭐ *NEW CUSTOMER REVIEW*',
+    isPlatform ? '⭐ *NEW PLATFORM REVIEW*' : '⭐ *NEW CUSTOMER REVIEW*',
     '',
     `*Customer:* ${review.reviewer_name || 'Guest'}`,
-    `*Vehicle:* ${review.vehicle_name || `Vehicle #${review.vehicle_id}`}`,
-    `*Owner:* ${review.owner_name || 'N/A'}`,
+    ...(isPlatform
+      ? ['*Scope:* Website Platform']
+      : [
+          `*Vehicle:* ${review.vehicle_name || `Vehicle #${review.vehicle_id}`}`,
+          `*Owner:* ${review.owner_name || 'N/A'}`,
+        ]),
     `*Rating:* ${review.rating}/5 ${stars}`,
     `*Review:* ${review.review_text || ''}`,
     `*Date:* ${formatDateTime(review.created_at || new Date())}`,

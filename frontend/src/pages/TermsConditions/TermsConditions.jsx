@@ -97,13 +97,13 @@ const TERMS_SECTIONS = [
 export function TermsConditions() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { siteSettings } = useAppContext();
+  const { siteSettings, siteName } = useAppContext();
   const supportPhone = siteSettings?.contact_phone?.trim() || '';
   const supportEmail = siteSettings?.contact_email?.trim() || '';
 
   return (
-    <PageContainer title={t('settings.termsConditions')}>
-      <Breadcrumb items={[{ label: t('settings.termsConditions') }]} />
+    <PageContainer title={t('navigation.termsConditions')}>
+      <Breadcrumb items={[{ label: t('navigation.termsConditions') }]} />
 
       {/* Header Banner */}
       <section className="mb-5 rounded-3xl border-t-4 border-primary bg-gradient-to-br from-dark-surface to-[#232730] px-5 py-6 text-white shadow-sm lg:px-8 lg:py-8">
@@ -113,11 +113,11 @@ export function TermsConditions() {
               <FileText size={13} /> {t('legal.guidelinesBadge')}
             </span>
             <h1 className="text-2xl font-bold leading-snug text-white lg:text-3xl">
-              {t('settings.termsConditions')}
+              {t('navigation.termsConditions')}
             </h1>
             <p className="mt-1.5 max-w-[680px] text-xs leading-relaxed text-gray-300 lg:text-sm">
               {t('legal.termsBannerDesc', {
-                appName: APP_CONFIG.appName,
+                appName: siteName,
                 city: APP_CONFIG.defaultCity,
               })}
             </p>
@@ -170,7 +170,7 @@ export function TermsConditions() {
 
               <p className="mb-3 text-xs leading-relaxed text-gray-700 lg:text-[13px]">
                 {t(section.descKey, {
-                  appName: APP_CONFIG.appName,
+                  appName: siteName,
                   city: APP_CONFIG.defaultCity,
                 })}
               </p>
@@ -237,7 +237,7 @@ export function TermsConditions() {
             size="md"
             onClick={() => navigate(ROUTES.PRIVACY_POLICY)}
           >
-            {t('settings.privacyPolicy')}
+            {t('navigation.privacyPolicy')}
           </Button>
         </div>
       </section>

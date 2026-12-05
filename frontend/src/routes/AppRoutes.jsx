@@ -3,6 +3,7 @@ import { ROUTES } from '../constants/routes';
 import { Home } from '../pages/Home/Home';
 import { NearbyTempos } from '../pages/NearbyTempos/NearbyTempos';
 import { TempoDetails } from '../pages/TempoDetails/TempoDetails';
+import { GooglePlaceDetails } from '../pages/GooglePlaceDetails/GooglePlaceDetails';
 import { AddTempo } from '../pages/AddTempo/AddTempo';
 import { MyVehicles } from '../pages/MyVehicles/MyVehicles';
 import { Settings } from '../pages/Settings/Settings';
@@ -30,6 +31,7 @@ export function AppRoutes() {
       <Route path={ROUTES.HOME} element={<Home />} />
       <Route path={ROUTES.NEARBY_TEMPOS} element={<NearbyTempos />} />
       <Route path={ROUTES.TEMPO_DETAILS} element={<TempoDetails />} />
+      <Route path={ROUTES.GOOGLE_PLACE_DETAILS} element={<GooglePlaceDetails />} />
       <Route path={ROUTES.ADD_TEMPO} element={<AddTempo />} />
       <Route path={ROUTES.MY_VEHICLES} element={<MyVehicles />} />
       <Route path={ROUTES.SETTINGS} element={<Settings />} />

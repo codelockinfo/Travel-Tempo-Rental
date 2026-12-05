@@ -2,6 +2,7 @@ export const ROUTES = {
   HOME: '/',
   NEARBY_TEMPOS: '/nearby',
   TEMPO_DETAILS: '/tempo/:id',
+  GOOGLE_PLACE_DETAILS: '/place/:placeId',
   ADD_TEMPO: '/add-tempo',
   MY_VEHICLES: '/my-vehicles',
   SETTINGS: '/settings',

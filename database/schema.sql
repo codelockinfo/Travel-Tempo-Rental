@@ -93,7 +93,8 @@ CREATE TABLE IF NOT EXISTS vehicles (
 -- 3. Reviews Table (Customer Ratings & Feedback)
 CREATE TABLE IF NOT EXISTS reviews (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  vehicle_id INT UNSIGNED NOT NULL,
+  vehicle_id INT UNSIGNED DEFAULT NULL,
+  review_type ENUM('platform', 'vehicle') NOT NULL DEFAULT 'vehicle',
   reviewer_name VARCHAR(120) NOT NULL DEFAULT 'Guest',
   reviewer_mobile VARCHAR(20) DEFAULT NULL,
   reviewer_email VARCHAR(150) DEFAULT NULL,
@@ -106,6 +107,7 @@ CREATE TABLE IF NOT EXISTS reviews (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   INDEX idx_reviews_vehicle (vehicle_id),
+  INDEX idx_reviews_type (review_type),
   INDEX idx_reviews_rating (rating),
   INDEX idx_reviews_status (status),
   CONSTRAINT fk_reviews_vehicle

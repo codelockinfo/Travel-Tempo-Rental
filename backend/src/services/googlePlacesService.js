@@ -2,8 +2,10 @@ const env = require('../config/env');
 
 const PLACES_BASE_URL = 'https://places.googleapis.com/v1';
 const CACHE_TTL_MS = 5 * 60 * 1000;
+const DETAILS_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const autocompleteCache = new Map();
 const searchCache = new Map();
+const placeDetailsCache = new Map();
 
 const RELEVANT_KEYWORDS = [
   'tempo',
@@ -49,12 +51,12 @@ function getCached(cache, key) {
   return entry.value;
 }
 
-function setCached(cache, key, value) {
+function setCached(cache, key, value, ttlMs = CACHE_TTL_MS) {
   if (cache.size > 200) {
     const firstKey = cache.keys().next().value;
     cache.delete(firstKey);
   }
-  cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
+  cache.set(key, { value, expiresAt: Date.now() + ttlMs });
 }
 
 function haversineDistanceKm(lat1, lon1, lat2, lon2) {
@@ -363,9 +365,95 @@ async function fetchPlacePhoto(photoName, maxWidthPx = 500) {
   return res;
 }
 
+async function getTempoPlaceDetails(placeId) {
+  const cleanId = String(placeId || '').trim();
+  if (!cleanId) {
+    const err = new Error('Valid placeId is required');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const cached = getCached(placeDetailsCache, cleanId);
+  if (cached) return cached;
+
+  const apiKey = getApiKey();
+  const url = `${PLACES_BASE_URL}/places/${encodeURIComponent(cleanId)}`;
+  const res = await fetchWithTimeout(url, {
+    method: 'GET',
+    headers: {
+      'X-Goog-Api-Key': apiKey,
+      'X-Goog-FieldMask': [
+        'id',
+        'displayName',
+        'formattedAddress',
+        'location',
+        'rating',
+        'userRatingCount',
+        'nationalPhoneNumber',
+        'internationalPhoneNumber',
+        'googleMapsUri',
+        'photos',
+        'primaryTypeDisplayName',
+        'regularOpeningHours',
+        'websiteUri',
+        'reviews',
+      ].join(','),
+    },
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    const err = new Error(`Google Place Details error (${res.status}): ${errText}`);
+    err.statusCode = res.status === 404 ? 404 : 502;
+    throw err;
+  }
+
+  const place = await res.json();
+  const photoNames = Array.isArray(place.photos)
+    ? place.photos.slice(0, 6).map((p) => p?.name).filter(Boolean)
+    : [];
+
+  const details = {
+    id: place.id || cleanId,
+    source: 'google_places',
+    businessName: place.displayName?.text || '',
+    categoryLabel: place.primaryTypeDisplayName?.text || null,
+    address: place.formattedAddress || '',
+    phoneNumber: place.internationalPhoneNumber || place.nationalPhoneNumber || null,
+    rating: typeof place.rating === 'number' ? place.rating : null,
+    reviewCount: typeof place.userRatingCount === 'number' ? place.userRatingCount : null,
+    latitude: place.location?.latitude ?? null,
+    longitude: place.location?.longitude ?? null,
+    photoName: photoNames[0] || null,
+    photoNames,
+    googleMapsUri: place.googleMapsUri || null,
+    websiteUri: place.websiteUri || null,
+    openingHours: Array.isArray(place.regularOpeningHours?.weekdayDescriptions)
+      ? place.regularOpeningHours.weekdayDescriptions
+      : [],
+    openNow:
+      typeof place.regularOpeningHours?.openNow === 'boolean'
+        ? place.regularOpeningHours.openNow
+        : null,
+    reviews: Array.isArray(place.reviews)
+      ? place.reviews.slice(0, 6).map((r, idx) => ({
+          id: `${cleanId}-rev-${idx}`,
+          reviewerName: r.authorAttribution?.displayName || 'Google User',
+          rating: Number(r.rating || 5),
+          comment: r.text?.text || r.originalText?.text || '',
+          dateLabel: r.relativePublishTimeDescription || '',
+        }))
+      : [],
+  };
+
+  setCached(placeDetailsCache, cleanId, details, DETAILS_CACHE_TTL_MS);
+  return details;
+}
+
 module.exports = {
   autocompleteLocations,
   getPlaceDetails,
+  getTempoPlaceDetails,
   searchTempoRentals,
   fetchPlacePhoto,
   haversineDistanceKm,

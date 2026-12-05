@@ -5,6 +5,7 @@ import { Button } from '../../components/common/Button';
 import { InputField } from '../../components/forms/InputField';
 import { APP_CONFIG } from '../../constants/appConfig';
 import { ROUTES } from '../../constants/routes';
+import { useAppContext } from '../../context/AppContext';
 import {
   getAdminToken,
   saveAdminSession,
@@ -14,6 +15,7 @@ import {
 
 export function AdminLogin() {
   const navigate = useNavigate();
+  const { siteName } = useAppContext();
   const [email, setEmail] = useState(APP_CONFIG.adminDefaultEmail);
   const [otp, setOtp] = useState('');
   const [step, setStep] = useState('email'); // 'email' | 'otp'
@@ -82,7 +84,7 @@ export function AdminLogin() {
           </div>
           <div>
             <h1 className="text-lg font-semibold text-[#111111]">
-              {APP_CONFIG.appName} Admin
+              {siteName} Admin
             </h1>
             <p className="text-xs font-normal text-gray-500">Sign in with Email OTP</p>
           </div>

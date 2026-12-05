@@ -29,19 +29,26 @@ async function findMerchantById(id) {
 
 async function findMerchantByMobileOrEmail(identifier) {
   const clean = String(identifier || '').trim();
+  const digits = clean.replace(/\D/g, '').slice(-10);
   const [rows] = await pool.query(
     `SELECT id, name, mobile_number, email, password_hash, status, profile_image, address, city, area
      FROM merchants
-     WHERE mobile_number = ? OR LOWER(email) = LOWER(?)
+     WHERE mobile_number = ?
+        OR (? <> '' AND RIGHT(REPLACE(REPLACE(REPLACE(mobile_number, '+', ''), '-', ''), ' ', ''), 10) = ?)
+        OR LOWER(email) = LOWER(?)
      LIMIT 1`,
-    [clean, clean]
+    [clean, digits, digits, clean]
   );
   return rows[0] || null;
 }
 
 async function findExistingMerchant({ mobile_number, email }) {
-  const conditions = ['mobile_number = ?'];
-  const params = [mobile_number];
+  const digits = String(mobile_number || '').replace(/\D/g, '').slice(-10);
+  const conditions = [
+    'mobile_number = ?',
+    "RIGHT(REPLACE(REPLACE(REPLACE(mobile_number, '+', ''), '-', ''), ' ', ''), 10) = ?",
+  ];
+  const params = [mobile_number, digits];
 
   if (email) {
     conditions.push('LOWER(email) = LOWER(?)');

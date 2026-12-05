@@ -17,17 +17,16 @@ export function Reviews() {
   const { id } = useParams();
   const { vehicles, reviews, addReview } = useAppContext();
   const [selectedVehicleId, setSelectedVehicleId] = useState(
-    id ? Number(id) : vehicles[0]?.id || 1
+    id ? String(id) : vehicles[0]?.id ? String(vehicles[0].id) : ''
   );
   const [submittedNotice, setSubmittedNotice] = useState(false);
 
   const selectedVehicle =
-    vehicles.find((v) => v.id === Number(selectedVehicleId)) || vehicles[0];
+    vehicles.find((v) => String(v.id) === String(selectedVehicleId)) || null;
 
   const handleReviewSubmit = async (data) => {
-    if (!selectedVehicle) return;
     await addReview({
-      vehicleId: selectedVehicle.id,
+      vehicleId: selectedVehicle ? selectedVehicle.id : null,
       ...data,
     });
     setSubmittedNotice(true);
@@ -67,13 +66,16 @@ export function Reviews() {
         {!id && (
           <Select
             id="reviewVehicle"
-            label={t('reviews.selectTempo')}
+            label={t('reviews.selectTempoOptional')}
             value={selectedVehicleId}
-            options={vehicles.map((v) => ({
-              value: v.id,
-              label: `${localizeDynamicText(v.ownerName, lang)} (${translateVehicleType(t, v.vehicleName)})`,
-            }))}
-            onChange={(e) => setSelectedVehicleId(Number(e.target.value))}
+            options={[
+              { value: '', label: t('reviews.generalExperience') },
+              ...vehicles.map((v) => ({
+                value: String(v.id),
+                label: `${localizeDynamicText(v.ownerName, lang)} (${translateVehicleType(t, v.vehicleName)})`,
+              })),
+            ]}
+            onChange={(e) => setSelectedVehicleId(e.target.value)}
           />
         )}
 

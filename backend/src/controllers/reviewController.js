@@ -16,7 +16,8 @@ const CITY_REGEX = /^[a-zA-Z\s.-]+$/;
 async function getReviews(req, res, next) {
   try {
     const vehicleId = req.query.vehicleId ? Number(req.query.vehicleId) : null;
-    const reviews = await listReviews({ vehicleId });
+    const scope = req.query.scope ? String(req.query.scope).trim().toLowerCase() : null;
+    const reviews = await listReviews({ vehicleId, scope });
     return sendSuccess(res, {
       message: 'Reviews fetched successfully',
       data: { reviews },
@@ -47,7 +48,11 @@ async function addReview(req, res, next) {
     const cleanCity = String(reviewer_city).trim();
     const cleanReviewText = String(review_text).trim();
 
-    if (!vehicle_id || !Number(vehicle_id)) {
+    const parsedVehicleId =
+      vehicle_id !== undefined && vehicle_id !== null && String(vehicle_id).trim() !== ''
+        ? Number(vehicle_id)
+        : null;
+    if (parsedVehicleId !== null && (!Number.isInteger(parsedVehicleId) || parsedVehicleId <= 0)) {
       return sendError(res, { statusCode: 400, message: 'Valid vehicle_id is required' });
     }
     const nameLetterCount = (cleanName.match(/[a-zA-Z]/g) || []).length;
@@ -57,10 +62,10 @@ async function addReview(req, res, next) {
         message: 'Please enter a valid name (letters only, at least 2 characters)',
       });
     }
-    if (!/^[6-9]\d{9}$/.test(mobileDigits)) {
+    if (mobileDigits && !/^[6-9]\d{9}$/.test(mobileDigits)) {
       return sendError(res, {
         statusCode: 400,
-        message: 'Valid 10-digit mobile number is required',
+        message: 'Please enter a valid 10-digit mobile number',
       });
     }
     if (cleanEmail && !EMAIL_REGEX.test(cleanEmail)) {
@@ -89,9 +94,9 @@ async function addReview(req, res, next) {
       : [];
 
     const review = await createReview({
-      vehicle_id,
+      vehicle_id: parsedVehicleId,
       reviewer_name: cleanName,
-      reviewer_mobile: mobileDigits,
+      reviewer_mobile: mobileDigits || null,
       reviewer_email: cleanEmail || null,
       reviewer_city: cleanCity || null,
       rating: numericRating,
@@ -99,23 +104,29 @@ async function addReview(req, res, next) {
       review_images: photosList,
     });
 
-    try {
-      await createAdminNotification({
-        type: 'new_review',
-        title: 'New Review Pending Approval',
-        message: `${cleanName} (${numericRating}★) reviewed ${review?.vehicle_name || 'a tempo'}${cleanCity ? ` · ${cleanCity}` : ''}`,
-        reference_id: review?.id || null,
-        link: '/admin/reviews',
-      });
-    } catch {
-      // Do not fail review submission if notification creation fails
-    }
+    const isPlatformReview = review?.review_type === 'platform';
 
-    void notifyNewReview(review);
+    if (isPlatformReview) {
+      try {
+        await createAdminNotification({
+          type: 'new_review',
+          title: 'New Platform Review Pending Approval',
+          message: `${cleanName} (${numericRating}★) submitted a TempoWala platform review${cleanCity ? ` · ${cleanCity}` : ''}`,
+          reference_id: review?.id || null,
+          link: '/admin/reviews',
+        });
+      } catch {
+        // Do not fail review submission if notification creation fails
+      }
+
+      void notifyNewReview(review);
+    }
 
     return sendSuccess(res, {
       statusCode: 201,
-      message: 'Review submitted! It will appear publicly once approved by admin.',
+      message: isPlatformReview
+        ? 'Review submitted! It will appear publicly once approved by admin.'
+        : 'Thank you! Your review has been published.',
       data: { review },
     });
   } catch (error) {

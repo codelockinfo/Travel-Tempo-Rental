@@ -227,33 +227,16 @@ export function SearchFilter() {
           }
         />
       ) : (
-        <div className="space-y-5">
-          {activeDbResults.length > 0 && (
-            <section>
-              <div className="flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-                {activeDbResults.map((vehicle) => (
-                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
-                ))}
-              </div>
-            </section>
-          )}
-
-          {activeGoogleResults.length > 0 && (
-            <section>
-              <div className="mb-2.5 flex items-center justify-between">
-                <span className="text-[13px] font-bold text-secondary">
-                  Other Nearby Rental Businesses ({activeGoogleResults.length})
-                </span>
-                <span className="text-[11px] text-muted">Source: Google Places</span>
-              </div>
-              <div className="flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-                {activeGoogleResults.map((biz) => (
-                  <GoogleBusinessCard key={biz.id} business={biz} />
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
+        <section>
+          <div className="flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            {activeDbResults.map((vehicle) => (
+              <VehicleCard key={vehicle.id} vehicle={vehicle} />
+            ))}
+            {activeGoogleResults.map((biz) => (
+              <GoogleBusinessCard key={`google-${biz.id}`} business={biz} />
+            ))}
+          </div>
+        </section>
       )}
     </PageContainer>
   );

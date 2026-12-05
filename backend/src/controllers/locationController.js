@@ -44,7 +44,35 @@ async function selectLocation(req, res, next) {
   }
 }
 
+async function getNearbyAreas(req, res, next) {
+  try {
+    const {
+      city = '',
+      area = '',
+      lat = null,
+      lng = null,
+      limit = 7,
+    } = req.query;
+
+    const result = await locationService.getNearbyAreas({
+      city,
+      area,
+      lat,
+      lng,
+      limit,
+    });
+
+    return sendSuccess(res, {
+      message: 'Nearby areas fetched',
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   getAutocomplete,
   selectLocation,
+  getNearbyAreas,
 };

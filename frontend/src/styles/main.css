@@ -44,8 +44,62 @@
   }
 }
 
+@keyframes tempoDriveGlide {
+  0% {
+    transform: translateX(-18px);
+  }
+  100% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes tempoWheelSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes roadDashMove {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-28px);
+  }
+}
+
+@keyframes loaderBarSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
 .animate-dropdown-reveal {
   animation: dropdownReveal 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-tempo-glide {
+  animation: tempoDriveGlide 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-tempo-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tempoWheelSpin 0.65s linear infinite;
+}
+
+.animate-road-dash {
+  animation: roadDashMove 0.65s linear infinite;
+}
+
+.animate-loader-bar {
+  animation: loaderBarSlide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .animate-marquee-left {
@@ -64,6 +118,10 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-slide-up,
   .animate-dropdown-reveal,
+  .animate-tempo-glide,
+  .animate-tempo-wheel,
+  .animate-road-dash,
+  .animate-loader-bar,
   .animate-marquee-left,
   .animate-marquee-right {
     animation: none;

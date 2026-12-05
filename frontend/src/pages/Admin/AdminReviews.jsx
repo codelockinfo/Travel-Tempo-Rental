@@ -167,7 +167,7 @@ export function AdminReviews() {
   return (
     <AdminLayout
       title="Reviews"
-      subtitle="Approve, reject, or manage customer reviews before they appear publicly"
+      subtitle="Approve, reject, or manage website platform reviews before they appear on homepage"
     >
       <div className="space-y-4">
         {/* Search & Filter Bar */}
@@ -178,7 +178,7 @@ export function AdminReviews() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by customer, mobile, city, tempo, owner..."
+              placeholder="Search by customer, mobile, email, city, or review..."
               className="w-full rounded-xl border border-gray-300 bg-white py-2 pl-10 pr-3.5 text-sm font-normal text-[#111111] placeholder:text-gray-400 focus:border-[#FFB900] focus:outline-none"
             />
           </div>
@@ -245,7 +245,6 @@ export function AdminReviews() {
                 <thead className="border-b border-gray-100 bg-[#F5F5F5]/70 text-xs font-medium uppercase tracking-wide text-gray-500">
                   <tr>
                     <th className="px-5 py-3.5">Customer</th>
-                    <th className="px-4 py-3.5">Tempo / Owner</th>
                     <th className="px-4 py-3.5">Rating</th>
                     <th className="px-4 py-3.5">Review</th>
                     <th className="px-4 py-3.5">Submitted</th>
@@ -272,10 +271,6 @@ export function AdminReviews() {
                           <p className="text-xs font-normal text-gray-500">
                             {[item.reviewer_mobile, item.reviewer_email].filter(Boolean).join(' · ') || '—'}
                           </p>
-                        </td>
-                        <td className="px-4 py-3.5 text-xs">
-                          <p className="font-medium text-[#111111]">{item.vehicle_name}</p>
-                          <p className="font-normal text-gray-500">{item.owner_name}</p>
                         </td>
                         <td className="px-4 py-3.5">
                           <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
@@ -422,14 +417,6 @@ export function AdminReviews() {
                 <p className="font-normal text-gray-500">City</p>
                 <p className="mt-0.5 font-medium text-[#111111]">
                   {viewItem.reviewer_city || '—'}
-                </p>
-              </div>
-              <div className="rounded-xl border border-gray-100 p-3 sm:col-span-2">
-                <p className="font-normal text-gray-500">Tempo &amp; Owner</p>
-                <p className="mt-0.5 font-medium text-[#111111]">
-                  {viewItem.vehicle_name}
-                  {viewItem.vehicle_capacity ? ` (${viewItem.vehicle_capacity})` : ''} · Owner:{' '}
-                  {viewItem.owner_name}
                 </p>
               </div>
             </div>

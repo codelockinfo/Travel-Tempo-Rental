@@ -25,7 +25,11 @@ export async function searchTemposByLocation({
   return apiClient.get('/tempos/search', { params });
 }
 
-export function getGooglePlacePhotoUrl(photoName) {
+export async function fetchGooglePlaceDetails(placeId) {
+  return apiClient.get(`/places/details/${encodeURIComponent(placeId)}`);
+}
+
+export function getGooglePlacePhotoUrl(photoName, maxWidthPx = 500) {
   if (!photoName) return null;
-  return `${APP_CONFIG.apiBaseUrl}/places/photo?name=${encodeURIComponent(photoName)}&maxWidthPx=500`;
+  return `${APP_CONFIG.apiBaseUrl}/places/photo?name=${encodeURIComponent(photoName)}&maxWidthPx=${maxWidthPx}`;
 }

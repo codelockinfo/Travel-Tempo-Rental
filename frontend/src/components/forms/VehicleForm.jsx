@@ -11,6 +11,9 @@ import { ImageUploader } from './ImageUploader';
 import { OwnerInformationForm } from './OwnerInformationForm';
 
 const OTHER_OPTION = 'Other';
+const LETTERS_ONLY_NAME = /[^a-zA-Z\s.'-]/g;
+const MOBILE_REGEX = /^[6-9]\d{9}$/;
+
 const PRESET_AVAILABLE_FOR = [
   'Shipping',
   'Traveller',
@@ -19,6 +22,16 @@ const PRESET_AVAILABLE_FOR = [
   'Commercial Goods',
   'Group Travel',
 ];
+
+function normalizeMobileDigits(raw = '') {
+  let digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    digits = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+  return digits.slice(0, 10);
+}
 
 export function VehicleForm({
   initialValues = null,
@@ -40,13 +53,13 @@ export function VehicleForm({
     initialType && initialType !== OTHER_OPTION && !vehicleTypes.includes(initialType)
   );
   const matchedInitialMeta = dbVehicleTypes.find(
-    (t) => t.name.toLowerCase() === String(initialType).toLowerCase()
+    (vt) => vt.name.toLowerCase() === String(initialType).toLowerCase()
   );
 
   const [capacityEdited, setCapacityEdited] = useState(Boolean(initialValues?.vehicleCapacity));
   const [values, setValues] = useState({
-    ownerName: initialValues?.ownerName || '',
-    mobileNumber: initialValues?.mobileNumber || '',
+    ownerName: String(initialValues?.ownerName || '').replace(LETTERS_ONLY_NAME, ''),
+    mobileNumber: normalizeMobileDigits(initialValues?.mobileNumber || ''),
     address: initialValues?.address || '',
     vehicleType: isCustomInitial ? OTHER_OPTION : initialType,
     customVehicleType: isCustomInitial ? initialType : '',
@@ -73,7 +86,7 @@ export function VehicleForm({
 
   const handleAddCustomAvailableFor = () => {
     const clean = customAvailableInput.trim();
-    if (!clean) return;
+    if (!clean || clean.length < 2) return;
     setAvailableFor((prev) => {
       if (prev.some((item) => item.toLowerCase() === clean.toLowerCase())) return prev;
       return [...prev, clean];
@@ -81,22 +94,80 @@ export function VehicleForm({
     setCustomAvailableInput('');
   };
 
+  const validateField = (field, rawVal, currentValues = values) => {
+    const val = String(rawVal ?? '');
+    if (field === 'ownerName') {
+      const clean = val.trim();
+      if (!clean) return t('validation.ownerNameRequired');
+      if ((clean.match(/[a-zA-Z]/g) || []).length < 2) {
+        return t('validation.merchantNameInvalid');
+      }
+      return '';
+    }
+    if (field === 'mobileNumber') {
+      const digits = val.replace(/\D/g, '');
+      if (!digits || !MOBILE_REGEX.test(digits)) {
+        return t('validation.mobileRequired');
+      }
+      return '';
+    }
+    if (field === 'address') {
+      const clean = val.trim();
+      if (!clean) return t('validation.addressRequired');
+      if (clean.length < 3) return t('validation.addressMinLength');
+      return '';
+    }
+    if (field === 'customVehicleType') {
+      if (currentValues.vehicleType !== OTHER_OPTION) return '';
+      const clean = val.trim();
+      if (!clean) return t('validation.customVehicleRequired');
+      if ((clean.match(/[a-zA-Z0-9]/g) || []).length < 2) {
+        return t('validation.customVehicleInvalid');
+      }
+      return '';
+    }
+    if (field === 'vehicleCapacity') {
+      const clean = val.trim();
+      if (!clean) return t('validation.capacityRequired');
+      if ((clean.match(/[a-zA-Z0-9]/g) || []).length < 2) {
+        return t('validation.capacityInvalid');
+      }
+      return '';
+    }
+    return '';
+  };
+
+  const handleBlur = (field) => {
+    const msg = validateField(field, values[field]);
+    setErrors((prev) => ({ ...prev, [field]: msg }));
+  };
+
   const handleChange = (field, val) => {
+    let nextVal = val;
+    if (field === 'ownerName') {
+      nextVal = String(val || '').replace(LETTERS_ONLY_NAME, '');
+    } else if (field === 'mobileNumber') {
+      nextVal = String(val || '').replace(/\D/g, '').slice(0, 10);
+    }
+
     if (field === 'vehicleCapacity') {
       setCapacityEdited(true);
     }
 
     if (field === 'vehicleType' && !capacityEdited) {
       const matched = dbVehicleTypes.find(
-        (t) => t.name.toLowerCase() === String(val).toLowerCase()
+        (vt) => vt.name.toLowerCase() === String(nextVal).toLowerCase()
       );
       setValues((prev) => ({
         ...prev,
-        vehicleType: val,
+        vehicleType: nextVal,
         vehicleCapacity: matched?.default_capacity || '',
       }));
+      if (matched?.default_capacity && errors.vehicleCapacity) {
+        setErrors((prev) => ({ ...prev, vehicleCapacity: '' }));
+      }
     } else {
-      setValues((prev) => ({ ...prev, [field]: val }));
+      setValues((prev) => ({ ...prev, [field]: nextVal }));
     }
 
     if (errors[field]) {
@@ -105,18 +176,18 @@ export function VehicleForm({
   };
 
   const validate = () => {
-    const next = {};
-    if (!values.ownerName.trim()) next.ownerName = t('validation.ownerNameRequired');
-    if (!values.mobileNumber.trim() || values.mobileNumber.replace(/\D/g, '').length < 10) {
-      next.mobileNumber = t('validation.mobileRequired');
-    }
-    if (!values.address.trim()) next.address = t('validation.addressRequired');
-    if (values.vehicleType === OTHER_OPTION && !values.customVehicleType.trim()) {
-      next.customVehicleType = t('validation.customVehicleRequired');
-    }
-    if (!values.vehicleCapacity.trim()) next.vehicleCapacity = t('validation.capacityRequired');
-    setErrors(next);
-    return Object.keys(next).length === 0;
+    const next = {
+      ownerName: validateField('ownerName', values.ownerName),
+      mobileNumber: validateField('mobileNumber', values.mobileNumber),
+      address: validateField('address', values.address),
+      customVehicleType: validateField('customVehicleType', values.customVehicleType),
+      vehicleCapacity: validateField('vehicleCapacity', values.vehicleCapacity),
+    };
+    const filtered = Object.fromEntries(
+      Object.entries(next).filter(([, msg]) => Boolean(msg))
+    );
+    setErrors(filtered);
+    return Object.keys(filtered).length === 0;
   };
 
   const handleSubmit = (e) => {
@@ -130,6 +201,11 @@ export function VehicleForm({
 
     onSubmit?.({
       ...values,
+      ownerName: values.ownerName.trim(),
+      mobileNumber: values.mobileNumber.replace(/\D/g, '').slice(0, 10),
+      address: values.address.trim(),
+      vehicleCapacity: values.vehicleCapacity.trim(),
+      description: values.description.trim(),
       vehicleType: finalVehicleType,
       photos,
       availableFor,
@@ -192,6 +268,7 @@ export function VehicleForm({
       <div className="flex items-center gap-2">
         <input
           type="text"
+          maxLength={40}
           value={customAvailableInput}
           onChange={(e) => setCustomAvailableInput(e.target.value)}
           onKeyDown={(e) => {
@@ -217,38 +294,51 @@ export function VehicleForm({
 
   if (layout === 'grid') {
     return (
-      <form onSubmit={handleSubmit} className="flex flex-col">
+      <form onSubmit={handleSubmit} className="flex flex-col" noValidate>
         <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
           <Input
             id="ownerName"
             label={t('addTempo.ownerName')}
+            required
+            maxLength={60}
             placeholder={t('addTempo.ownerNamePlaceholder')}
             value={values.ownerName}
             onChange={(e) => handleChange('ownerName', e.target.value)}
+            onBlur={() => handleBlur('ownerName')}
             error={errors.ownerName}
           />
           <Input
             id="mobileNumber"
             label={t('addTempo.mobileNumber')}
+            required
             type="tel"
+            inputMode="numeric"
+            maxLength={10}
             placeholder={t('addTempo.mobileNumberPlaceholder')}
             value={values.mobileNumber}
             onChange={(e) => handleChange('mobileNumber', e.target.value)}
+            onBlur={() => handleBlur('mobileNumber')}
             error={errors.mobileNumber}
           />
         </div>
 
         <div className="mb-3.5 flex flex-col gap-1.5">
           <label htmlFor="address" className="text-xs font-semibold text-secondary">
-            {t('addTempo.address')}
+            {t('addTempo.address')} <span className="text-red-500">*</span>
           </label>
           <textarea
             id="address"
             rows={3}
+            maxLength={250}
             placeholder={t('addTempo.addressPlaceholder')}
             value={values.address}
             onChange={(e) => handleChange('address', e.target.value)}
-            className="w-full rounded-xl border-[1.5px] border-border-light bg-white px-3.5 py-2.5 text-[13px] text-secondary transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            onBlur={() => handleBlur('address')}
+            className={`w-full rounded-xl border-[1.5px] bg-white px-3.5 py-2.5 text-[13px] text-secondary transition focus:outline-none focus:ring-2 ${
+              errors.address
+                ? 'border-red-400 focus:border-red-500 focus:ring-red-100'
+                : 'border-border-light focus:border-primary focus:ring-primary/20'
+            }`}
           />
           {errors.address && (
             <span className="text-[11px] font-medium text-red-600">{errors.address}</span>
@@ -259,6 +349,7 @@ export function VehicleForm({
           <Select
             id="vehicleType"
             label={t('addTempo.vehicleType')}
+            required
             value={values.vehicleType}
             options={typeOptions}
             onChange={(e) => handleChange('vehicleType', e.target.value)}
@@ -266,9 +357,12 @@ export function VehicleForm({
           <Input
             id="vehicleCapacity"
             label={t('addTempo.vehicleCapacity')}
+            required
+            maxLength={50}
             placeholder={t('addTempo.vehicleCapacityPlaceholder')}
             value={values.vehicleCapacity}
             onChange={(e) => handleChange('vehicleCapacity', e.target.value)}
+            onBlur={() => handleBlur('vehicleCapacity')}
             error={errors.vehicleCapacity}
           />
         </div>
@@ -277,10 +371,13 @@ export function VehicleForm({
           <Input
             id="customVehicleType"
             label={t('addTempo.customVehicleType')}
+            required
+            maxLength={60}
             placeholder={t('addTempo.customVehicleTypePlaceholder')}
             icon={<Truck size={16} />}
             value={values.customVehicleType}
             onChange={(e) => handleChange('customVehicleType', e.target.value)}
+            onBlur={() => handleBlur('customVehicleType')}
             error={errors.customVehicleType}
           />
         )}
@@ -302,8 +399,13 @@ export function VehicleForm({
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <OwnerInformationForm values={values} errors={errors} onChange={handleChange} />
+    <form onSubmit={handleSubmit} noValidate>
+      <OwnerInformationForm
+        values={values}
+        errors={errors}
+        onChange={handleChange}
+        onBlur={handleBlur}
+      />
 
       <Select
         id="vehicleType"
@@ -316,20 +418,24 @@ export function VehicleForm({
       {values.vehicleType === OTHER_OPTION && (
         <Input
           id="customVehicleType"
+          maxLength={60}
           placeholder={t('addTempo.customVehicleTypePlaceholder')}
           icon={<Truck size={16} />}
           value={values.customVehicleType}
           onChange={(e) => handleChange('customVehicleType', e.target.value)}
+          onBlur={() => handleBlur('customVehicleType')}
           error={errors.customVehicleType}
         />
       )}
 
       <Input
         id="vehicleCapacity"
+        maxLength={50}
         placeholder={t('addTempo.vehicleCapacityStackPlaceholder')}
         icon={<Package size={16} />}
         value={values.vehicleCapacity}
         onChange={(e) => handleChange('vehicleCapacity', e.target.value)}
+        onBlur={() => handleBlur('vehicleCapacity')}
         error={errors.vehicleCapacity}
       />
 

@@ -5,8 +5,8 @@ import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
 import { PageContainer } from '../../components/layout/PageContainer';
+import { GoogleBusinessCard } from '../../components/vehicle/GoogleBusinessCard';
 import { VehicleCard } from '../../components/vehicle/VehicleCard';
-import { VehicleListItem } from '../../components/vehicle/VehicleListItem';
 import { ROUTES } from '../../constants/routes';
 import { normalizeVehicle } from '../../services/vehicleService';
 
@@ -24,6 +24,11 @@ export function SeoLandingPage({ seoResolution }) {
     const rawList = seoResolution?.vehicles || [];
     return rawList.map((row) => normalizeVehicle(row));
   }, [seoResolution?.vehicles]);
+
+  const googleBusinesses = useMemo(
+    () => (Array.isArray(seoResolution?.googleBusinesses) ? seoResolution.googleBusinesses : []),
+    [seoResolution?.googleBusinesses]
+  );
 
   const breadcrumbItems = useMemo(
     () =>
@@ -97,7 +102,7 @@ export function SeoLandingPage({ seoResolution }) {
       )}
 
       {/* Vehicle Listings */}
-      {vehicles.length === 0 ? (
+      {vehicles.length === 0 && googleBusinesses.length === 0 ? (
         <div className="mb-8">
           <EmptyState
             title={`No Active ${vehicleType ? vehicleType.name : 'Vehicles'} Listed in ${location.area?.name || location.city?.name || location.state?.name || 'This Location'} Yet`}
@@ -134,17 +139,12 @@ export function SeoLandingPage({ seoResolution }) {
             </Link>
           </div>
 
-          <div className="lg:hidden">
-            <div className="flex flex-col gap-3">
-              {vehicles.map((vehicle) => (
-                <VehicleListItem key={vehicle.id} vehicle={vehicle} />
-              ))}
-            </div>
-          </div>
-
-          <div className="hidden lg:grid lg:grid-cols-3 lg:gap-5">
+          <div className="flex flex-col gap-3 lg:grid lg:grid-cols-3 lg:gap-5">
             {vehicles.map((vehicle) => (
               <VehicleCard key={vehicle.id} vehicle={vehicle} />
+            ))}
+            {googleBusinesses.map((biz) => (
+              <GoogleBusinessCard key={`google-${biz.id}`} business={biz} />
             ))}
           </div>
         </section>

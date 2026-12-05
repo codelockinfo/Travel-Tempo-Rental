@@ -81,11 +81,11 @@ export function VehicleCard({ vehicle }) {
           </span>
         </div>
 
-        <div className="mt-1 flex items-center gap-2 lg:mt-0.5 lg:pt-1">
+        <div className="mt-1 flex items-center gap-2 lg:mt-0.5 lg:grid lg:grid-cols-2 lg:pt-1">
           <a
             href={formatPhoneLink(vehicle.mobileNumber)}
             onClick={() => trackCallNowClick(vehicle.id, resolveCallSourceLabel(pathname))}
-            className="flex-1"
+            className="block w-full min-w-0 flex-1"
           >
             <Button variant="primary" size="sm" fullWidth icon={<Phone size={14} />}>
               {t('common.callNow')}
@@ -95,7 +95,7 @@ export function VehicleCard({ vehicle }) {
             type="button"
             onClick={goToDetails}
             aria-label={`View ${vehicle.ownerName} details`}
-            className="hidden h-9 cursor-pointer items-center justify-center gap-1 rounded-full border-[1.5px] border-border-light bg-white px-3.5 text-xs font-semibold text-secondary transition hover:border-secondary hover:bg-body-bg lg:inline-flex"
+            className="hidden h-9 w-full min-w-0 cursor-pointer items-center justify-center gap-1 rounded-full border-[1.5px] border-border-light bg-white px-3 text-xs font-semibold whitespace-nowrap text-secondary transition hover:border-secondary hover:bg-body-bg lg:inline-flex"
           >
             <span>{t('common.details')}</span>
             <ArrowUpRight size={14} />

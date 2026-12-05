@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { APP_CONFIG } from '../../constants/appConfig';
 import { VEHICLE_IMAGES } from '../../constants/images';
 import { ROUTES } from '../../constants/routes';
+import { useAppContext } from '../../context/AppContext';
 
 const MINI_CATEGORIES = [
   { label: 'Mini', image: VEHICLE_IMAGES.mini },
@@ -112,11 +113,12 @@ function PhoneStatusBar({ dark = false }) {
 export function AppDownloadSection({ city = APP_CONFIG.defaultCity }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { siteName } = useAppContext();
   const [storeNotice, setStoreNotice] = useState('');
 
   const handleStoreClick = (storeName) => {
     setStoreNotice(
-      `${APP_CONFIG.appName} ${storeName} app is launching soon! Meanwhile, browse all verified tempos directly on mobile.`
+      `${siteName} ${storeName} app is launching soon! Meanwhile, browse all verified tempos directly on mobile.`
     );
   };
 
@@ -188,7 +190,7 @@ export function AppDownloadSection({ city = APP_CONFIG.defaultCity }) {
                 <div>
                   <div className="text-[7.5px] font-medium text-muted">Good Morning</div>
                   <div className="text-[10px] font-bold text-secondary">
-                    {APP_CONFIG.appName}
+                    {siteName}
                   </div>
                 </div>
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-body-bg text-secondary">
@@ -288,7 +290,7 @@ export function AppDownloadSection({ city = APP_CONFIG.defaultCity }) {
                     <Truck size={11} />
                   </span>
                   <span className="text-[9.5px] font-bold text-white">
-                    {APP_CONFIG.appName}
+                    {siteName}
                   </span>
                 </div>
                 <Menu size={11} className="text-gray-400" />

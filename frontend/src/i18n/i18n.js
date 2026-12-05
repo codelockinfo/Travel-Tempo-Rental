@@ -28,6 +28,8 @@ i18n
       escapeValue: false,
       defaultVariables: {
         siteName: APP_CONFIG.appName,
+        appName: APP_CONFIG.appName,
+        brand: APP_CONFIG.appName,
       },
     },
   });
@@ -38,6 +40,8 @@ export function syncI18nSiteName(siteName) {
     i18n.options.interpolation.defaultVariables = {
       ...(i18n.options.interpolation.defaultVariables || {}),
       siteName: resolved,
+      appName: resolved,
+      brand: resolved,
     };
   }
   i18n.emit('languageChanged', i18n.language);

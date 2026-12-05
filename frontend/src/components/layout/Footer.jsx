@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowUp,
@@ -19,6 +19,7 @@ import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 import { ExploreOptionsFooter } from './ExploreOptionsFooter';
 import { localizeDynamicText, translateVehicleType } from '../../i18n/i18n';
+import { fetchNearbyAreas } from '../../services/locationService';
 import { formatPhoneLink } from '../../utils/formatters';
 
 const BACKEND_ORIGIN = APP_CONFIG.apiBaseUrl.replace(/\/api\/?$/, '');
@@ -34,8 +35,20 @@ export function Footer() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const navigate = useNavigate();
-  const { merchant, vehicleTypes, siteSettings, siteSettingsLoaded, setFilters, requireMerchantAuth } = useAppContext();
+  const {
+    merchant,
+    vehicleTypes,
+    siteSettings,
+    siteSettingsLoaded,
+    selectedLocation,
+    selectedCity,
+    googleBusinesses,
+    setFilters,
+    requireMerchantAuth,
+  } = useAppContext();
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const activeCity = selectedLocation?.city || selectedCity || APP_CONFIG.defaultCity || 'Surat';
+  const [nearbyAreasData, setNearbyAreasData] = useState({ city: activeCity, areas: [] });
 
   const brandName = siteSettings?.site_name || APP_CONFIG.appName;
   const logoUrl = resolveAssetUrl(siteSettings?.footer_logo || siteSettings?.site_logo);
@@ -57,8 +70,87 @@ export function Footer() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    fetchNearbyAreas({
+      city: activeCity,
+      area: selectedLocation?.area || '',
+      lat: selectedLocation?.latitude ?? null,
+      lng: selectedLocation?.longitude ?? null,
+      limit: 6,
+    })
+      .then((res) => {
+        if (!active) return;
+        const data = res?.data;
+        if (data && Array.isArray(data.areas)) {
+          setNearbyAreasData({
+            city: data.city || activeCity,
+            areas: data.areas,
+          });
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setNearbyAreasData({ city: activeCity, areas: [] });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [activeCity, selectedLocation?.area, selectedLocation?.latitude, selectedLocation?.longitude]);
+
   const fleetTypes = vehicleTypes.slice(0, 6);
-  const serviceAreas = SURAT_AREAS.filter((area) => area !== 'All Areas');
+  const serviceAreas = useMemo(() => {
+    const seen = new Set();
+    const result = [];
+    const currentAreaLower = String(selectedLocation?.area || '').trim().toLowerCase();
+    const cityLower = String(nearbyAreasData.city || activeCity || '').trim().toLowerCase();
+
+    const addArea = (raw) => {
+      const clean = String(raw || '').trim();
+      if (!clean) return;
+      const lower = clean.toLowerCase();
+      if (lower === 'all areas' || lower === cityLower || lower === 'india' || lower === 'gujarat') {
+        return;
+      }
+      if (/^\d{5,6}$/.test(clean) || clean.length < 3 || clean.length > 36) return;
+      if (seen.has(lower)) return;
+      seen.add(lower);
+      result.push(clean);
+    };
+
+    for (const a of nearbyAreasData.areas || []) {
+      addArea(a);
+    }
+
+    // Supplement from already-loaded Google Businesses addresses if an unlisted city has < 6 areas
+    if (result.length < 6 && Array.isArray(googleBusinesses) && googleBusinesses.length > 0) {
+      for (const biz of googleBusinesses) {
+        const parts = String(biz.address || '')
+          .split(',')
+          .map((p) => p.trim())
+          .filter(Boolean);
+        for (const part of parts) {
+          if (part.toLowerCase() === currentAreaLower) continue;
+          if (/gujarat|india|\d{6}/i.test(part)) continue;
+          if (/road|rd|plot|shop|floor|opp|near|nr\.|behind|complex|arcade|building|tower|mart/i.test(part)) {
+            continue;
+          }
+          addArea(part);
+          if (result.length >= 6) break;
+        }
+        if (result.length >= 6) break;
+      }
+    }
+
+    if (result.length === 0 && cityLower === 'surat') {
+      return SURAT_AREAS.filter((area) => area !== 'All Areas').slice(0, 6);
+    }
+
+    return result.slice(0, 6);
+  }, [nearbyAreasData.areas, nearbyAreasData.city, activeCity, selectedLocation?.area, googleBusinesses]);
+
+  const areasHeadingCity = nearbyAreasData.city || activeCity;
 
   const handleCategoryClick = (category) => {
     setFilters((prev) => ({
@@ -146,11 +238,6 @@ export function Footer() {
             </h4>
             <ul className="flex flex-col gap-2.5 text-[13px]">
               <li>
-                <Link to={ROUTES.HOME} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
-                  {t('navigation.home')}
-                </Link>
-              </li>
-              <li>
                 <Link to={ROUTES.NEARBY_TEMPOS} onClick={scrollToTop} className="text-gray-400 transition hover:text-primary">
                   {t('navigation.nearbyTempos')}
                 </Link>
@@ -214,24 +301,26 @@ export function Footer() {
               )}
             </ul>
           </div>
-          <div>
-            <h4 className="mb-3.5 text-[13px] font-bold uppercase tracking-wider text-white">
-              {t('navigation.suratAreas')}
-            </h4>
-            <ul className="flex flex-col gap-2.5 text-[13px]">
-              {serviceAreas.map((area) => (
-                <li key={area}>
-                  <button
-                    type="button"
-                    onClick={() => handleAreaClick(area)}
-                    className="cursor-pointer border-0 bg-transparent p-0 text-left text-gray-400 transition hover:text-primary"
-                  >
-                    {localizeDynamicText(area, lang)}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {serviceAreas.length > 0 && (
+            <div>
+              <h4 className="mb-3.5 text-[13px] font-bold uppercase tracking-wider text-white">
+                {t('navigation.cityAreas', { city: localizeDynamicText(areasHeadingCity, lang) })}
+              </h4>
+              <ul className="flex flex-col gap-2.5 text-[13px]">
+                {serviceAreas.map((area) => (
+                  <li key={area}>
+                    <button
+                      type="button"
+                      onClick={() => handleAreaClick(area)}
+                      className="cursor-pointer border-0 bg-transparent p-0 text-left text-gray-400 transition hover:text-primary"
+                    >
+                      {localizeDynamicText(area, lang)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div>
             <h4 className="mb-3.5 text-[13px] font-bold uppercase tracking-wider text-white">
               {t('navigation.supportOffice')}

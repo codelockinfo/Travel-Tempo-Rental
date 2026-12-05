@@ -1,9 +1,12 @@
 const { pool } = require('../config/db');
+const env = require('../config/env');
+const googlePlacesService = require('../services/googlePlacesService');
 const { getSiteSettings } = require('./siteSettingsModel');
 
 const SEO_CACHE_TTL_MS = 5 * 60 * 1000;
 const resolveCache = new Map();
 const footerCache = new Map();
+const seoGoogleCache = new Map();
 let sitemapDirty = true;
 
 const RESERVED_SLUGS = new Set([
@@ -11,6 +14,7 @@ const RESERVED_SLUGS = new Set([
   'api',
   'uploads',
   'nearby',
+  'place',
   'search',
   'tempo',
   'add-tempo',
@@ -41,6 +45,7 @@ const FOOTER_SEO_DEFAULTS = {
   maxAreaLinks: 15,
   maxPopularSearchLinks: 12,
   hideEmptyLinks: true,
+  enableGoogleFallbackOnSeoPages: false,
   defaultStateSlug: '',
   sectionOrder: ['vehicle_types', 'cities', 'areas', 'popular_searches'],
   keywordTemplates: [
@@ -104,6 +109,7 @@ function cachedSet(store, key, value, ttlMs = SEO_CACHE_TTL_MS) {
 function invalidateSeoCaches() {
   resolveCache.clear();
   footerCache.clear();
+  seoGoogleCache.clear();
   sitemapDirty = true;
 }
 
@@ -131,7 +137,7 @@ function renderMetaTemplate(template = '', vars = {}) {
   const countVal = Number.isFinite(Number(vars.count))
     ? Number(vars.count).toLocaleString()
     : 'top';
-  const siteVal = vars.siteName || vars.website_name || 'Happy Traveller';
+  const siteVal = vars.siteName || vars.website_name || 'TempoWala';
 
   const entries = {
     state: vars.state || '',
@@ -193,7 +199,7 @@ async function getSeoGlobalConfig() {
       .catch(() => [[]]),
   ]);
 
-  const siteName = siteSettings?.site_name || 'Happy Traveller';
+  const siteName = siteSettings?.site_name || 'TempoWala';
   const saved = parseJsonSafe(cfgRows?.[0]?.seo_programmatic_config, {}) || {};
   const locationSeo = saved.templates || {};
   const footerSaved = saved.footerSeoConfig || {};
@@ -606,6 +612,43 @@ async function assembleResolvedPayload({
   const vehicles = await queryMatchingVehicles(scope, 60);
   const listingCount = vehicles.length;
 
+  let googleBusinesses = [];
+  const googleFallbackEnabled = Boolean(footerSeoConfig.enableGoogleFallbackOnSeoPages);
+  const minDbThreshold = env.search.minDbResultsBeforeFallback || 5;
+
+  if (googleFallbackEnabled && listingCount < minDbThreshold && (state || city || area)) {
+    const gCity = city?.name || state?.name || '';
+    const gArea = area?.name || '';
+    const gCacheKey = `${toSlug(gCity)}|${toSlug(gArea)}`;
+    let rawGoogle = cachedGet(seoGoogleCache, gCacheKey);
+    if (!rawGoogle) {
+      try {
+        rawGoogle = await googlePlacesService.searchTempoRentals({
+          city: gCity,
+          area: gArea,
+        });
+        cachedSet(seoGoogleCache, gCacheKey, rawGoogle, 6 * 60 * 60 * 1000);
+      } catch {
+        rawGoogle = [];
+      }
+    }
+    if (Array.isArray(rawGoogle) && rawGoogle.length > 0) {
+      if (vehicleType?.name) {
+        const vtLower = vehicleType.name.toLowerCase();
+        const matched = [];
+        const others = [];
+        for (const biz of rawGoogle) {
+          const txt = `${biz.businessName || ''} ${biz.categoryLabel || ''}`.toLowerCase();
+          if (txt.includes(vtLower)) matched.push(biz);
+          else others.push(biz);
+        }
+        googleBusinesses = [...matched, ...others];
+      } else {
+        googleBusinesses = rawGoogle;
+      }
+    }
+  }
+
   const [ruleRows] = canonicalPath
     ? await pool
         .query('SELECT * FROM seo_landing_rules WHERE canonical_path = ? LIMIT 1', [canonicalPath])
@@ -822,6 +865,8 @@ async function assembleResolvedPayload({
       keywords,
     },
     vehicles,
+    googleBusinesses,
+    googleFallbackEnabled,
     providers: Array.from(providerMap.values()),
     internalLinks,
   };

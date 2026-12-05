@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useParams, useNavigate } from 'react-router-dom';
 import { BadgeCheck, Star } from 'lucide-react';
@@ -14,6 +14,7 @@ import { VehicleOwnerInfo } from '../../components/vehicle/VehicleOwnerInfo';
 import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 import { localizeDynamicText, translateReviewComment } from '../../i18n/i18n';
+import { fetchReviews, normalizeReview } from '../../services/reviewService';
 import { normalizeVehicle } from '../../services/vehicleService';
 
 function getReviewerInitials(name = '') {
@@ -28,7 +29,8 @@ export function TempoDetails({ vehicleOverride = null }) {
   const lang = i18n.language;
   const { id } = useParams();
   const navigate = useNavigate();
-  const { vehicles, vehiclesLoading, reviews, openReviewPopup, refreshReviews } = useAppContext();
+  const { vehicles, vehiclesLoading, openReviewPopup, reviewRefreshTick } = useAppContext();
+  const [vehicleReviews, setVehicleReviews] = useState([]);
 
   const normalizedOverride = useMemo(
     () => (vehicleOverride ? normalizeVehicle(vehicleOverride) : null),
@@ -40,17 +42,29 @@ export function TempoDetails({ vehicleOverride = null }) {
   const activeVehicleId = vehicle?.id || id;
 
   useEffect(() => {
-    refreshReviews();
-  }, [activeVehicleId, refreshReviews]);
+    if (!activeVehicleId || Number.isNaN(Number(activeVehicleId))) {
+      setVehicleReviews([]);
+      return undefined;
+    }
+    let active = true;
+    fetchReviews(Number(activeVehicleId))
+      .then((res) => {
+        if (!active) return;
+        const rows = res?.data?.reviews || [];
+        setVehicleReviews(rows.map(normalizeReview));
+      })
+      .catch(() => {
+        if (active) setVehicleReviews([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeVehicleId, reviewRefreshTick]);
 
   // Redirect legacy /tempo/:id URL to canonical /<vehicle-slug>
   if (!normalizedOverride && id && vehicle?.slug) {
     return <Navigate replace to={`/${vehicle.slug}`} />;
   }
-
-  const vehicleReviews = reviews.filter(
-    (r) => String(r.vehicleId) === String(activeVehicleId)
-  );
 
   const handleShare = async () => {
     const shareText = `${vehicle?.ownerName} - ${vehicle?.vehicleName} (${vehicle?.mobileNumber})`;

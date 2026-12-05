@@ -70,16 +70,24 @@ async function addVehicle(req, res, next) {
       address = '',
     } = req.body;
 
-    const resolvedName = (vehicle_name || vehicle_type).trim();
-    if (!resolvedName || !vehicle_capacity.trim()) {
+    const resolvedName = String(vehicle_name || vehicle_type || '').trim();
+    const cleanCapacity = String(vehicle_capacity || '').trim();
+    const cleanAddress = String(address || '').trim();
+
+    if (
+      !resolvedName ||
+      (resolvedName.match(/[a-zA-Z0-9]/g) || []).length < 2 ||
+      !cleanCapacity ||
+      (cleanCapacity.match(/[a-zA-Z0-9]/g) || []).length < 2
+    ) {
       return sendError(res, {
         statusCode: 400,
-        message: 'Vehicle name and capacity are required',
+        message: 'Valid vehicle type and capacity are required (at least 2 characters)',
       });
     }
 
-    if (!address.trim()) {
-      return sendError(res, { statusCode: 400, message: 'Address is required' });
+    if (!cleanAddress || cleanAddress.length < 3) {
+      return sendError(res, { statusCode: 400, message: 'Valid address is required (at least 3 characters)' });
     }
 
     const vehicle = await createVehicle(req.merchant.id, req.body);
