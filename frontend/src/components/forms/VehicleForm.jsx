@@ -107,7 +107,7 @@ export function VehicleForm({
   const validate = () => {
     const next = {};
     if (!values.ownerName.trim()) next.ownerName = t('validation.ownerNameRequired');
-    if (!values.mobileNumber.trim() || values.mobileNumber.replace(/\D/g, '').length < 10) {
+    if (!/^\d{10}$/.test(values.mobileNumber.trim())) {
       next.mobileNumber = t('validation.mobileRequired');
     }
     if (!values.address.trim()) next.address = t('validation.addressRequired');
@@ -231,9 +231,13 @@ export function VehicleForm({
             id="mobileNumber"
             label={t('addTempo.mobileNumber')}
             type="tel"
+            inputMode="numeric"
+            maxLength={10}
             placeholder={t('addTempo.mobileNumberPlaceholder')}
             value={values.mobileNumber}
-            onChange={(e) => handleChange('mobileNumber', e.target.value)}
+            onChange={(e) =>
+              handleChange('mobileNumber', e.target.value.replace(/\D/g, '').slice(0, 10))
+            }
             error={errors.mobileNumber}
           />
         </div>

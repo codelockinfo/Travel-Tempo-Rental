@@ -141,8 +141,8 @@
     "appSectionBadge": "मोबाइल ऐप अनुभव",
     "appSectionTitle": "टेम्पोवाला ऐप पर तेज़ी से टेम्पो बुक करें",
     "appSectionDesc": "{{city}} में 1-टैप कॉलिंग के साथ आस-पास के मिनी टेम्पो, टाटा एस और ट्रैवलर खोजें।",
-    "appGetItOn": "यहाँ से पाएं",
-    "appGooglePlay": "गूगल प्ले",
+    "appGetItOn": "डाउनलोड करें",
+    "appGooglePlay": "गूगल प्ले स्टोर",
     "appDownloadOn": "डाउनलोड करें",
     "appAppStore": "ऐप स्टोर",
     "heroSlides": {
@@ -310,7 +310,7 @@
     "logoutConfirm": "क्या आप वाकई {{siteName}} से लॉग आउट करना चाहते हैं?",
     "languages": {
       "en": "English",
-      "gu": "ગુજરાતી (કાઠિયાવાડી)",
+      "gu": "ગુજરાતી",
       "hi": "हिन्दी (Hindi)"
     }
   },

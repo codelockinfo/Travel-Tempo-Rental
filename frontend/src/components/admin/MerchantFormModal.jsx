@@ -48,7 +48,7 @@ export function MerchantFormModal({ open, merchant = null, onClose, onSubmit }) 
     if (!form.name.trim()) {
       nextErrors.name = 'Owner / Merchant name is required.';
     }
-    if (!form.mobile_number.trim() || form.mobile_number.replace(/\D/g, '').length < 10) {
+    if (!/^\d{10}$/.test(form.mobile_number.trim())) {
       nextErrors.mobile_number = 'Valid 10-digit mobile number is required.';
     }
     if (form.email.trim() && !EMAIL_REGEX.test(form.email.trim())) {
@@ -122,10 +122,14 @@ export function MerchantFormModal({ open, merchant = null, onClose, onSubmit }) 
           id="adminMerchantMobile"
           label="Mobile Number *"
           type="tel"
-          placeholder="Mobile Number (e.g. +91 98765 43210)"
+          inputMode="numeric"
+          maxLength={10}
+          placeholder="10-digit mobile number"
           icon={<Phone size={16} />}
           value={form.mobile_number}
-          onChange={(e) => updateField('mobile_number', e.target.value)}
+          onChange={(e) =>
+            updateField('mobile_number', e.target.value.replace(/\D/g, '').slice(0, 10))
+          }
           error={errors.mobile_number}
         />
 

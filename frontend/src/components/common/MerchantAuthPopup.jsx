@@ -32,7 +32,7 @@ export function MerchantAuthPopup() {
     address: '',
     password: '',
   });
-  const [forgotStep, setForgotStep] = useState('request'); // 'request' | 'reset'
+  const [forgotStep, setForgotStep] = useState('request'); 
   const [forgotForm, setForgotForm] = useState({
     identifier: '',
     otp: '',
@@ -91,7 +91,7 @@ export function MerchantAuthPopup() {
       setError(t('validation.merchantNameRequired'));
       return;
     }
-    if (!registerForm.mobile_number.trim() || registerForm.mobile_number.replace(/\D/g, '').length < 10) {
+    if (!/^\d{10}$/.test(registerForm.mobile_number.trim())) {
       setError(t('validation.mobileRequired'));
       return;
     }
@@ -373,10 +373,17 @@ export function MerchantAuthPopup() {
             <Input
               id="merchantRegMobile"
               type="tel"
+              inputMode="numeric"
+              maxLength={10}
               placeholder={t('auth.mobilePlaceholder')}
               icon={<Phone size={16} />}
               value={registerForm.mobile_number}
-              onChange={(e) => setRegisterForm((p) => ({ ...p, mobile_number: e.target.value }))}
+              onChange={(e) =>
+                setRegisterForm((p) => ({
+                  ...p,
+                  mobile_number: e.target.value.replace(/\D/g, '').slice(0, 10),
+                }))
+              }
             />
             <Input
               id="merchantRegEmail"

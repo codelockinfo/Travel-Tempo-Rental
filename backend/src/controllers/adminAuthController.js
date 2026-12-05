@@ -61,8 +61,6 @@ async function sendOtp(req, res, next) {
       otpMode: env.otp.mode,
       expiresInMinutes: env.otp.expiryMinutes,
     };
-
-    // Only expose test OTP in local test mode
     if (isTestMode && env.nodeEnv !== 'production') {
       responseData.testOtp = otp;
     }

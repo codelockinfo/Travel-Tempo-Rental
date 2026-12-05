@@ -455,8 +455,6 @@ async function refreshAllSeoLandingCounts() {
   const cityById = new Map(cities.map((c) => [Number(c.id), c]));
 
   let totalRulesUpdated = 0;
-
-  // Deactivate stale rules (such as old country-prefixed paths) before refreshing
   await pool.query('UPDATE seo_landing_rules SET is_active = 0');
 
   const evaluateVehicleCombos = async ({ scope, pageType, ids }) => {
@@ -852,8 +850,6 @@ async function resolveDynamicPath(rawPath = '/') {
   const { vehicleType: seg1VehicleType, isAliasMatch: seg1AliasMatch } = !state
     ? await findVehicleTypeBySlugSegment(seg1)
     : { vehicleType: null, isAliasMatch: false };
-
-  // 1-Segment: /:stateSlug OR /:vehicleTypeSlug OR /:singleVehicleSlug
   if (segments.length === 1) {
     if (state) {
       const canonical = buildStateBasePath(state);
@@ -1030,8 +1026,6 @@ async function resolveDynamicPath(rawPath = '/') {
     );
     return r[0] || null;
   };
-
-  // CASE A: Vehicle-First URLs -> /:vehicleType/:state, /:vehicleType/:state/:city, /:vehicleType/:state/:city/:area
   if (seg1VehicleType) {
     if (segments.length === 2) {
       const targetState = await findStateBySlug(seg2);
@@ -1047,8 +1041,6 @@ async function resolveDynamicPath(rawPath = '/') {
         cachedSet(resolveCache, cacheKey, payload);
         return payload;
       }
-
-      // Shortcut /:vehicleType/:city -> canonical /:vehicleType/:state/:city
       const { city: matchedCity, state: matchedState } = await findAnyCityBySlug(seg2);
       if (matchedCity && matchedState) {
         const canonical = buildVehicleLocationPath(seg1VehicleType, matchedState, matchedCity);
@@ -1084,8 +1076,6 @@ async function resolveDynamicPath(rawPath = '/') {
           return payload;
         }
       }
-
-      // Shortcut /:vehicleType/:city/:area -> canonical /:vehicleType/:state/:city/:area
       const { city: matchedCity, state: matchedState } = await findAnyCityBySlug(seg2);
       if (matchedCity && matchedState) {
         const matchedArea = await findArea(matchedCity.id, seg3);
@@ -1138,8 +1128,6 @@ async function resolveDynamicPath(rawPath = '/') {
       return { kind: 'NOT_FOUND' };
     }
   }
-
-  // CASE B: Location URLs (/:state/:city, /:state/:city/:area) & clean redirect for legacy /:state/.../:vt
   if (!state) return { kind: 'NOT_FOUND' };
 
   if (segments.length === 2) {
@@ -1320,7 +1308,6 @@ async function getDynamicFooterContext({
       .replace(/\s+/g, ' ')
       .trim();
 
-  // Compute nearby areas in current resolved city
   let areaLinks = [];
   if (resolvedCity && resolvedState && footerSeoConfig.showAreasSection !== false) {
     const [areaRows] = await pool.query(
@@ -1344,7 +1331,6 @@ async function getDynamicFooterContext({
     }
   }
 
-  // Compute other cities in the SAME state (based on current city/state)
   let otherCityLinks = [];
   if (resolvedState && footerSeoConfig.showCitiesSection !== false) {
     const [cityRows] = await pool.query(

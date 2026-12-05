@@ -141,8 +141,8 @@
     "appSectionBadge": "મોબાઈલ એપનો અનુભવ",
     "appSectionTitle": "ટેમ્પોવાલા એપ પર ઝટપટ ટેમ્પો ગોતો",
     "appSectionDesc": "{{city}} માં આજુબાજુના મિની ટેમ્પો, ટાટા એસ ને ટ્રાવેલર માટે 1-ટેપમાં સીધો ફોન લગાડો.",
-    "appGetItOn": "અહીંથી મેળવો",
-    "appGooglePlay": "ગૂગલ પ્લે",
+    "appGetItOn": "ડાઉનલોડ કરો",
+    "appGooglePlay": "ગૂગલ પ્લે સ્ટોર",
     "appDownloadOn": "ડાઉનલોડ કરો",
     "appAppStore": "એપ સ્ટોર",
     "heroSlides": {
@@ -310,7 +310,7 @@
     "logoutConfirm": "શું તમે ચોક્કસ {{siteName}} માંથી બહાર નીકળવા માંગો છો?",
     "languages": {
       "en": "English",
-      "gu": "ગુજરાતી (કાઠિયાવાડી)",
+      "gu": "ગુજરાતી",
       "hi": "हिन्दी (Hindi)"
     }
   },

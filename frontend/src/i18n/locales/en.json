@@ -141,8 +141,8 @@
     "appSectionBadge": "MOBILE APP EXPERIENCE",
     "appSectionTitle": "Book Tempos Faster on the {{siteName}} App",
     "appSectionDesc": "Find nearby Mini Tempos, Tata Ace & Travellers in {{city}} with 1-tap owner calling.",
-    "appGetItOn": "GET IT ON",
-    "appGooglePlay": "Google Play",
+    "appGetItOn": "Download on the",
+    "appGooglePlay": "Google Play Store",
     "appDownloadOn": "Download on the",
     "appAppStore": "App Store",
     "heroSlides": {
@@ -310,7 +310,7 @@
     "logoutConfirm": "Are you sure you want to logout from {{siteName}}?",
     "languages": {
       "en": "English",
-      "gu": "ગુજરાતી (કાઠિયાવાડી)",
+      "gu": "ગુજરાતી",
       "hi": "हिन्दी (Hindi)"
     }
   },

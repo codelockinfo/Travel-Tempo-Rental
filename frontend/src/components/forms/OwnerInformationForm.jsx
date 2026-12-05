@@ -19,6 +19,7 @@ export function OwnerInformationForm({ values, errors, onChange }) {
       <Input
         id="mobileNumber"
         type="tel"
+        inputMode="numeric"
         placeholder={t('addTempo.mobileNumber')}
         icon={<Phone size={16} />}
         maxLength={10}
