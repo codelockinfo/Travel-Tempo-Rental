@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { APP_CONFIG } from '../../constants/appConfig';
 import { VEHICLE_IMAGES } from '../../constants/images';
 import { ROUTES } from '../../constants/routes';
+import { isFlutterWebView } from '../../utils/nativeBridge';
 
 const MINI_CATEGORIES = [
   { label: 'Mini', image: VEHICLE_IMAGES.mini },
@@ -113,6 +114,10 @@ export function AppDownloadSection({ city = APP_CONFIG.defaultCity }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [storeNotice, setStoreNotice] = useState('');
+
+  if (isFlutterWebView()) {
+    return null;
+  }
 
   const handleStoreClick = (storeName) => {
     setStoreNotice(

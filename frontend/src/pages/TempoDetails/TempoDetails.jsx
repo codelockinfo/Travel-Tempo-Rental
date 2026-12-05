@@ -15,6 +15,7 @@ import { ROUTES } from '../../constants/routes';
 import { useAppContext } from '../../context/AppContext';
 import { localizeDynamicText, translateReviewComment } from '../../i18n/i18n';
 import { normalizeVehicle } from '../../services/vehicleService';
+import { shareContent } from '../../utils/nativeBridge';
 
 function getReviewerInitials(name = '') {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
@@ -54,15 +55,11 @@ export function TempoDetails({ vehicleOverride = null }) {
 
   const handleShare = async () => {
     const shareText = `${vehicle?.ownerName} - ${vehicle?.vehicleName} (${vehicle?.mobileNumber})`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: vehicle?.ownerName, text: shareText, url: window.location.href });
-      } catch {
-        // User cancelled share
-      }
-    } else if (navigator.clipboard) {
-      await navigator.clipboard.writeText(window.location.href);
-    }
+    await shareContent({
+      title: vehicle?.ownerName || 'TempoWala',
+      text: shareText,
+      url: window.location.href,
+    });
   };
 
   if (!vehicle && vehiclesLoading) {

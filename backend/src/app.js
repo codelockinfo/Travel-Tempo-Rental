@@ -32,13 +32,33 @@ app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
 app.get('/robots.txt', getRobotsTxt);
 app.get('/sitemap.xml', getSitemapXml);
 
+// Android Digital Asset Links verification
+app.get('/.well-known/assetlinks.json', (req, res) => {
+  const { packageName, sha256Fingerprints } = env.androidAppLinks;
+  res.setHeader('Content-Type', 'application/json');
+  res.status(200).json([
+    {
+      relation: ['delegate_permission/common.handle_all_urls'],
+      target: {
+        namespace: 'android_app',
+        package_name: packageName,
+        sha256_cert_fingerprints: sha256Fingerprints,
+      },
+    },
+  ]);
+});
+
 app.use('/api', apiRoutes);
 
 if (fs.existsSync(FRONTEND_DIST_INDEX)) {
   app.use(express.static(FRONTEND_DIST_DIR, { index: false }));
 
   app.get('*', async (req, res, next) => {
-    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+    if (
+      req.path.startsWith('/api') ||
+      req.path.startsWith('/uploads') ||
+      req.path.startsWith('/.well-known')
+    ) {
       return next();
     }
     try {

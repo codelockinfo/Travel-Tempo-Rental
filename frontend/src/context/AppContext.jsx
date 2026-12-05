@@ -9,6 +9,7 @@ import { createReviewApi, fetchReviews, normalizeReview } from '../services/revi
 import { fetchPublicVehicleTypes } from '../services/vehicleTypeService';
 import { fetchPublicSiteSettings } from '../services/siteSettingsService';
 import { searchTemposByLocation } from '../services/tempoSearchService';
+import { clearNativeAuthToken, syncAuthTokenToNative } from '../utils/nativeBridge';
 import {
   createVehicleApi,
   deleteVehicleApi,
@@ -269,6 +270,7 @@ export function AppProvider({ children }) {
         .then((res) => {
           const m = res?.data?.merchant;
           if (m) {
+            syncAuthTokenToNative(token);
             setMerchant(m);
             localStorage.setItem('merchant_data', JSON.stringify(m));
             setUserProfile({
@@ -282,6 +284,7 @@ export function AppProvider({ children }) {
         .catch(() => {
           localStorage.removeItem('merchant_token');
           localStorage.removeItem('merchant_data');
+          clearNativeAuthToken();
           setMerchant(null);
           setUserProfile(GUEST_PROFILE);
         });
@@ -315,6 +318,7 @@ export function AppProvider({ children }) {
   const completeMerchantAuth = async ({ token, merchant: loggedMerchant }, navigate) => {
     localStorage.setItem('merchant_token', token);
     localStorage.setItem('merchant_data', JSON.stringify(loggedMerchant));
+    syncAuthTokenToNative(token);
     setMerchant(loggedMerchant);
     setUserProfile({
       name: loggedMerchant.name,
@@ -336,6 +340,7 @@ export function AppProvider({ children }) {
   const logoutMerchant = () => {
     localStorage.removeItem('merchant_token');
     localStorage.removeItem('merchant_data');
+    clearNativeAuthToken();
     setMerchant(null);
     setMyVehiclesList([]);
     setPendingAuthRoute(null);

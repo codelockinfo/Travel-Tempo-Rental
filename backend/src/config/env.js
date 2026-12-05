@@ -51,6 +51,13 @@ const env = {
     timeoutMs: Number(process.env.SLACK_REQUEST_TIMEOUT_MS) || 5000,
     maxRetries: Number(process.env.SLACK_MAX_RETRIES) || 2,
   },
+  androidAppLinks: {
+    packageName: (process.env.ANDROID_APP_PACKAGE || 'com.tempowala.app').trim(),
+    sha256Fingerprints: (process.env.ANDROID_SHA256_CERT_FINGERPRINTS || '')
+      .split(',')
+      .map((fp) => fp.trim())
+      .filter(Boolean),
+  },
 };
 
 module.exports = env;

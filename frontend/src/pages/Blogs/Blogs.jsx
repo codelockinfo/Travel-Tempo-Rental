@@ -26,6 +26,7 @@ import {
   resolveBlogMediaUrl,
 } from '../../services/blogService';
 import { getFallbackVehicleImage } from '../../utils/formatters';
+import { shareContent } from '../../utils/nativeBridge';
 
 const BLOGS_PER_PAGE = 9;
 
@@ -257,20 +258,14 @@ export function Blogs() {
 
   const handleShare = async () => {
     const url = window.location.href;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: blog?.title || `${brandName} Blog`, url });
-        return;
-      } catch {
-        // User cancelled share
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
+    const result = await shareContent({
+      title: blog?.title || `${brandName} Blog`,
+      text: blog?.title || `${brandName} Blog`,
+      url,
+    });
+    if (result?.method === 'clipboard') {
       setShareCopied(true);
       setTimeout(() => setShareCopied(false), 2500);
-    } catch {
-      // Ignore clipboard fallback error
     }
   };
 
